@@ -29,6 +29,7 @@ BRAND_RE = r'seleznev|селезн|r4marketing|acpgram|rgoogleads|rfacebookstat|
 EVENTS = [
     ('2026-11-21', 'SEO-правки блога, llms.txt'),
     ('2026-11-22', 'Canonical на курсах и пакетах, плашки на старом блоге'),
+    ('2026-11-28', 'Запуск 3 Telegram-каналов и 2 Facebook-страниц AcpGram с авто-анонсами релизов'),
     ('2026-11-29', 'GEO: Bing Webmaster, запрос индексации 3 курсов, FAQ на курсах и пакетах'),
 ]
 # Точка отсчёта на 21.11.2026 (Search Console 2026-08-21..2026-11-18, GA4 за 90 дней до 20.11.2026)
@@ -280,6 +281,7 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     if a.offline:
         D = json.load(open(data_path, encoding='utf-8'))
+        D['events'] = EVENTS
         D['goals_start'], D['goal_metrics'], D['goals'] = GOALS_START, GOAL_METRICS, GOALS
     else:
         D = collect()

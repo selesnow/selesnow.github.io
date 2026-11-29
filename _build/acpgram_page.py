@@ -320,6 +320,13 @@ def build_acpgram():
          'applicationCategory': 'DeveloperApplication', 'operatingSystem': 'Windows, Linux, macOS',
          'url': 'https://alexey-seleznev.pro/acpgram/', 'codeRepository': REPO,
          'license': REPO + '/blob/main/LICENSE', 'downloadUrl': NPM,
+         'sameAs': [
+             'https://t.me/acpgram',
+             'https://t.me/acpgram_ru',
+             'https://t.me/acpgram_ua',
+             'https://www.facebook.com/share/1FGj73Y2kC/',
+             'https://www.facebook.com/share/19vdxHLC7X/',
+         ],
          'author': {'@type': 'Person', 'name': 'Alexey Seleznev', 'url': 'https://alexey-seleznev.pro/'}},
         {'@type': 'FAQPage', 'mainEntity': [{'@type': 'Question', 'name': q[0], 'acceptedAnswer': {'@type': 'Answer', 'text': a[0]}} for q, a in FAQ]}]}
     page = head('acpgram', 'AcpGram — кодинг-агенты в Telegram', desc,
@@ -480,19 +487,31 @@ def build_acpgram():
         f'<a href="{href}" class="bento-glass ap-card ap-press ap-reveal"><div class="bento-content"><span class="ap-eyebrow">{text(*date)}</span><h3>{text(*title)}</h3>{p(*desc)}<span aria-hidden="true">→</span></div></a>'
         for date, href, title, desc in NEWS[:2])
     news += f'<a href="/blog/?tag=acpgram#posts" class="bento-glass ap-card ap-press ap-reveal"><div class="bento-content"><span class="ap-eyebrow">{text("Блог", "Блог", "Blog")}</span><h3>{text("Все статьи об AcpGram", "Усі статті про AcpGram", "All posts about AcpGram")}</h3>{p("Обзоры версий, инструкции и ответы на вопросы.", "Огляди версій, інструкції й відповіді на запитання.", "Release write-ups, how-tos and answers to questions.")}<span aria-hidden="true">→</span></div></a>'
-    channel = (
-        '<a class="bento-glass ap-channel-card ap-reveal" href="https://t.me/acpgram_ru" data-lang-href-ru="https://t.me/acpgram_ru" data-lang-href-ua="https://t.me/acpgram_ua" data-lang-href-en="https://t.me/acpgram">'
+    channels = (
+        '<div class="ap-channels-grid">'
+        '<a class="bento-glass ap-channel-card ap-reveal" href="https://t.me/acpgram" target="_blank" rel="noopener" data-lang-href-ru="https://t.me/acpgram_ru" data-lang-href-ua="https://t.me/acpgram_ua" data-lang-href-en="https://t.me/acpgram">'
         '<div class="bento-content ap-channel-card-inner">'
         '<span class="ap-channel-icon" aria-hidden="true"><i class="fa-brands fa-telegram"></i></span>'
         '<div class="ap-channel-copy">'
         '<span class="ap-eyebrow">' + text('Telegram-канал', 'Telegram-канал', 'Telegram channel') + '</span>'
         '<h3>' + text('Новости AcpGram', 'Новини AcpGram', 'AcpGram news') + '</h3>'
         '<p>' + text('Релизы, заметки и советы по новой версии — на вашем языке.', 'Релізи, нотатки й поради щодо нових версій — вашою мовою.', 'Release notes, tips and updates in your language.') + '</p>'
-        '</div>'
         '<span class="ap-channel-cta"><span class="ru-text">@acpgram_ru</span><span class="ua-text">@acpgram_ua</span><span class="en-text">@acpgram</span> <i aria-hidden="true" class="fa-solid fa-arrow-right"></i></span>'
+        '</div>'
         '</div></a>'
+        '<a class="bento-glass ap-channel-card is-fb ap-reveal" href="https://www.facebook.com/share/1FGj73Y2kC/" target="_blank" rel="noopener" data-lang-href-ru="https://www.facebook.com/share/19vdxHLC7X/" data-lang-href-ua="https://www.facebook.com/share/1FGj73Y2kC/" data-lang-href-en="https://www.facebook.com/share/1FGj73Y2kC/">'
+        '<div class="bento-content ap-channel-card-inner">'
+        '<span class="ap-channel-icon" aria-hidden="true"><i class="fa-brands fa-facebook-f"></i></span>'
+        '<div class="ap-channel-copy">'
+        '<span class="ap-eyebrow">Facebook</span>'
+        '<h3>' + text('Страница AcpGram', 'Сторінка AcpGram', 'AcpGram Page') + '</h3>'
+        '<p>' + text('Анонсы релизов и главные обновления проекта в ленте Facebook.', 'Анонси релізів і головні оновлення проєкту у стрічці Facebook (EN).', 'Release announcements and major updates in your Facebook feed.') + '</p>'
+        '<span class="ap-channel-cta">' + text('Открыть страницу', 'Відкрити сторінку (EN)', 'Open page') + ' <i aria-hidden="true" class="fa-solid fa-arrow-up-right-from-square"></i></span>'
+        '</div>'
+        '</div></a>'
+        '</div>'
     )
-    page += section('news', ('Новости', 'Новини', 'News'), '<div class="ap-grid ap-three">' + news + '</div>' + channel,
+    page += section('news', ('Новости', 'Новини', 'News'), '<div class="ap-grid ap-three">' + news + '</div>' + channels,
                     ('Что появилось в последних версиях — в блоге автора.', 'Що з’явилося в останніх версіях — у блозі автора.', 'What the latest versions brought, from the author’s blog.'))
 
     content = '<div class="ap-faq">' + ''.join(f'<details class="bento-glass"><summary>{text(*q)}<span aria-hidden="true">+</span></summary>{p(*a)}</details>' for q, a in FAQ) + f'</div><a class="ap-text-link" href="{REPO}/issues">GitHub Issues ↗</a>'
