@@ -2,7 +2,7 @@
 
 ## What AcpGram is {#intro}
 
-AcpGram is a bridge between Telegram and coding agents. You install it on your computer or server, and it runs an agent there: Claude Code, OpenAI Codex, Gemini CLI, Antigravity CLI, OpenCode or Qwen Code. You send a task to the bot in Telegram, the agent reads files, runs commands and edits code in the selected project, and the progress, confirmation requests and result arrive in the chat.
+AcpGram is a bridge between Telegram and coding agents. You install it on your computer or server, and it runs an agent there: Claude Code, OpenAI Codex, Gemini CLI, Antigravity CLI, OpenCode, Qwen Code or Grok Build CLI. You send a task to the bot in Telegram, the agent reads files, runs commands and edits code in the selected project, and the progress, confirmation requests and result arrive in the chat.
 
 AcpGram does not replace the agent and does no “thinking” of its own. It is a remote control: one bot with a shared interface and commands, in which you switch the agent, model, project and session.
 
@@ -29,6 +29,7 @@ To control several machines, create a separate bot for each one and install AcpG
 | Antigravity CLI | Antigravity CLI 1.5 or later | Google sign-in or a Gemini API key |
 | OpenCode | OpenCode only | free models without a key, or provider keys |
 | Qwen Code | Qwen Code only | OpenAI-compatible API: OpenRouter, your own endpoint, or provider keys |
+| Grok Build CLI | Grok Build CLI 1.0.92 | `XAI_API_KEY` or an existing local sign-in; selected with `/engine` |
 
 One agent is enough. You can connect the others later: AcpGram finds the installed ones by itself.
 
@@ -101,6 +102,15 @@ agy acp --login
 ```
 
 Instead of signing in, you can work with a Gemini API key: set `GEMINI_API_KEY` and add `"modelProvider": "gemini"` to the Antigravity `settings.json` (`~/.gemini/antigravity-cli/settings.json`).
+
+**Grok Build CLI.** AcpGram supports version 1.0.92 and starts the agent with `grok agent stdio`. No bridge is needed. Enter `XAI_API_KEY` in the AcpGram wizard, or use an existing local sign-in; the `grok.com` browser login is not used. In Docker, `GROK_DISABLE_AUTOUPDATER=1` keeps the version fixed.
+
+```sh
+npm install -g @xai-official/grok@1.0.92
+grok version
+```
+
+Grok cannot be set through `DEFAULT_ENGINE`: select it with `/engine`.
 
 ### Step 2. Create a bot in Telegram {#install-bot}
 
@@ -195,7 +205,7 @@ The installer and `acpgram update` download the latest public GitHub release, no
 
 ### Docker {#docker}
 
-The image already contains all six agents and the bridges: you do not need to install anything on the host, and the wizard is not needed either. You need Git and Docker with Docker Compose.
+The image already contains all seven agents and the bridges: you do not need to install anything on the host, and the wizard is not needed either. You need Git and Docker with Docker Compose.
 
 ```sh
 git clone https://github.com/selesnow/acpgram.git
@@ -210,6 +220,7 @@ TELEGRAM_BOT_TOKEN=YOUR_BOT_TOKEN
 ALLOWED_USER_ID=YOUR_TELEGRAM_ID
 DEFAULT_ENGINE=gemini
 GEMINI_API_KEY=YOUR_API_KEY
+GROK_DISABLE_AUTOUPDATER=1
 PROJECTS_DIR=./projects
 ```
 
@@ -219,9 +230,10 @@ docker compose logs -f
 ```
 
 - `PROJECTS_DIR` is the projects folder on the host. In the container it becomes `/projects`: this is the root for `/project`. The agent sees only this folder.
-- Authorization uses the keys from `.env`: Gemini — `GEMINI_API_KEY`, Claude Code — `ANTHROPIC_API_KEY`, Codex — `OPENAI_API_KEY`. OpenCode also works without a key, on free models.
+- Authorization uses the keys from `.env`: Gemini — `GEMINI_API_KEY`, Claude Code — `ANTHROPIC_API_KEY`, Codex — `OPENAI_API_KEY`, Grok Build CLI — `XAI_API_KEY`. OpenCode also works without a key, on free models.
 - Antigravity CLI: after startup, run `docker compose exec -it bot agy acp --login` once, or work with a Gemini API key.
-- To build a lighter image, list the agents you need in `ENGINES` (`ENGINES=gemini claude`); `DEFAULT_ENGINE` must be one of those built.
+- Grok Build CLI is selected with `/engine`, not `DEFAULT_ENGINE`; `GROK_DISABLE_AUTOUPDATER=1` keeps version 1.0.92.
+- To build a lighter image, list the agents you need in `ENGINES` (`ENGINES=gemini claude`); `DEFAULT_ENGINE` must be one of those built. Grok cannot be set as `DEFAULT_ENGINE`.
 - The bot in the container runs as the `node` user (uid 1000). For the agent to be able to change files, the projects folder must be writable by this uid: `sudo chown -R 1000:1000 <folder>`.
 - Settings, sign-ins and agent history are stored in volumes and survive a container update. `docker compose down -v` deletes them.
 - If you need R, Python or other tools, make your own `Dockerfile` on top of the image.
@@ -425,13 +437,14 @@ The `/engine` command shows the agents available to you on this machine. The cho
 ```text
 /engine claude
 /engine opencode
+/engine grok
 ```
 
-Agents that are not on the server are not offered. An agent that starts but is not authorized (no sign-in or API key) is marked “⚠️ sign-in needed”. The default agent is set with the `DEFAULT_ENGINE` setting.
+Agents that are not on the server are not offered. An agent that starts but is not authorized (no sign-in or API key) is marked “⚠️ sign-in needed”. The default agent is set with the `DEFAULT_ENGINE` setting, but Grok cannot be chosen that way — use `/engine`.
 
 ### Choosing a model {#model}
 
-The `/model` command shows the models of the current agent (the agent itself sends the list) and the reasoning level where there is one: in Claude Code and Antigravity CLI.
+The `/model` command shows the models of the current agent (the agent itself sends the list) and the reasoning level where there is one: in Claude Code and Antigravity CLI. Grok Build CLI has no reasoning level.
 
 - The default is “Auto”: the agent chooses the model itself.
 - The choice is remembered separately for each agent and applies from the next request, without restarting the session.
@@ -458,6 +471,15 @@ Qwen Code runs over ACP with an OpenAI-compatible API. AcpGram manages Qwen sett
 - Set `OPENROUTER_API_KEY` for the default OpenRouter setup, or `QWEN_BASE_URL` for another OpenAI-compatible endpoint.
 - Use `QWEN_MODELS` (`id|Name;id|Name`) to define your own model list. Model priority is `QWEN_MODELS` > per-user `settings.json` > global `~/.qwen/settings.json`/`QWEN_SETTINGS_FILE` > defaults.
 - Be careful with secrets in free models: they may use requests for training.
+
+### Grok Build CLI {#grok}
+
+Grok Build CLI connects over ACP and reports its model list itself. AcpGram does not set a reasoning level for it and hides image, video and multi-agent models.
+
+- The version is pinned: `1.0.92`; check it with `grok version`.
+- Authorization: `XAI_API_KEY` or an existing local `auth.json`; the `grok.com` browser login is not used.
+- Sessions and settings are stored separately for each teammate in `homes/<id>/.grok`.
+- Grok is selected with `/engine`; `DEFAULT_ENGINE=grok` does not work.
 
 ## Files {#files}
 
@@ -636,16 +658,16 @@ The `/users` command shows the list of teammates. A teammate’s card has the ac
 
 Each level corresponds to its own mode in each agent:
 
-| Level | Gemini CLI | Claude Code | Antigravity CLI | Codex | OpenCode | Qwen Code |
-|---|---|---|---|---|---|
-| Read-only | `plan` | `plan` | `plan` | `read-only` | `plan` |
-| Standard | `default` | `default` | `default` | `workspace-write` | `build` |
-| Full | `autoEdit` | `bypassPermissions` | `accept-edits` | `agent-full-access` | `build` |
-| Administrator | `autoEdit` | `bypassPermissions` | `accept-edits` | `agent-full-access` | `build` |
+| Level | Gemini CLI | Claude Code | Antigravity CLI | Codex | OpenCode | Qwen Code | Grok Build CLI |
+|---|---|---|---|---|---|---|---|
+| Read-only | `plan` | `plan` | `plan` | `read-only` | `plan` | `plan` | `plan` |
+| Standard | `default` | `default` | `default` | `workspace-write` | `build` | `default` | `default` |
+| Full | `autoEdit` | `bypassPermissions` | `accept-edits` | `agent-full-access` | `build` | `auto` | `default` |
+| Administrator | `autoEdit` | `bypassPermissions` | `accept-edits` | `agent-full-access` | `build` | `yolo` | `default` |
 
-At the “Full” level, Gemini CLI and Antigravity CLI edit files without confirmation and run commands with confirmation; Claude Code works with no confirmations at all. OpenCode has two modes, and what the agent may do is set by the bot: “Read-only” — edits and commands are denied, “Standard” — edits, commands and page fetches need confirmation, “Full” — everything without confirmation.
+At the “Full” level, Gemini CLI and Antigravity CLI edit files without confirmation and run commands with confirmation; Claude Code works with no confirmations at all. OpenCode has two modes, and what the agent may do is set by the bot: “Read-only” — edits and commands are denied, “Standard” — edits, commands and page fetches need confirmation, “Full” — everything without confirmation. For Grok, “Read-only” leaves only `read_file`, `grep` and `list_dir`, while “Full” adds `--always-approve` and `yoloMode` — edits and commands run without prompts.
 
-The administrator’s mode can be changed in `.env`: `ACP_MODE`, `CLAUDE_ADMIN_MODE`, `AGY_ADMIN_MODE`, `CODEX_ADMIN_MODE`, `OPENCODE_ADMIN_MODE`.
+The administrator’s mode can be changed in `.env`: `ACP_MODE`, `CLAUDE_ADMIN_MODE`, `AGY_ADMIN_MODE`, `CODEX_ADMIN_MODE`, `OPENCODE_ADMIN_MODE`, `QWEN_ADMIN_MODE`. Grok has no separate variable.
 
 > Give the “Full” level only to people you trust. Without the [sandbox](#sandbox), the agent runs with the rights of the bot’s account and can change files outside the project.
 
@@ -710,8 +732,8 @@ The bot’s settings and database, the home folder of the bot’s account, other
 
 What else matters:
 
-- **Everyone has their own agent settings.** Each teammate has a home folder of their own, so session history, settings and agent sign-ins are separate for everyone.
-- **The agent must work without a subscription sign-in.** A sign-in saved in the home folder of the bot’s account (`codex login`, Google sign-in, a Claude subscription) is not visible in the sandbox. OpenCode on free models works with no keys at all; the other agents use an API key from `.env`.
+- **Everyone has their own agent settings.** Each teammate has a home folder of their own, so session history, settings and agent sign-ins are separate for everyone. For Grok it is `homes/<id>/.grok`.
+- **The agent must work without a subscription sign-in.** A sign-in saved in the home folder of the bot’s account (`codex login`, Google sign-in, a Claude subscription) is not visible in the sandbox. OpenCode on free models works with no keys at all; the other agents use an API key from `.env`; for Grok it is `XAI_API_KEY`.
 - **The “Full” level becomes safer.** The agent asks for no permissions, but can change only its teammate’s workspace.
 - **The administrator works without the sandbox** unless `ADMIN_SANDBOX=1` is set. With it, the administrator’s agent is also isolated in folders inside `PROJECTS_ROOT`: a teammate cannot leave an agent config file in a shared folder that would run with the bot’s rights. The bot tells the administrator once in the chat when teammates have no sandbox, when the administrator works without one in a shared folder, or when `.env` is readable by local user groups on Windows.
 - **Startup check.** The bot checks that bubblewrap runs, that the bot’s secrets are not visible from inside, and that the agents start in the sandbox. If the sandbox or the default agent does not work, the bot does not start and writes the reason. The other agents that did not start in the sandbox are not offered to teammates. Without `PROJECTS_ROOT`, the bot with `AGENT_SANDBOX=bwrap` does not start; the bot’s data folders and other teammates’ folders are not mounted into the sandbox.
@@ -749,7 +771,7 @@ The `.env` file contains the token and keys: do not commit it or send it to anyo
 |---|---|
 | `TELEGRAM_BOT_TOKEN` | the bot token. Required |
 | `ALLOWED_USER_ID` | the numeric Telegram ID of the main administrator. Required |
-| `DEFAULT_ENGINE` | the default agent: `gemini`, `claude`, `agy`, `codex`, `opencode` or `qwen`. If it is not installed, the bot does not start |
+| `DEFAULT_ENGINE` | the default agent: `gemini`, `claude`, `agy`, `codex`, `opencode` or `qwen`. If it is not installed, the bot does not start. Grok cannot be set here — select it with `/engine` |
 | `DEFAULT_LANG` | the bot language when the user’s Telegram language is not Russian, Ukrainian or English: `en` (default), `ru` or `uk` |
 | `ACPGRAM_LANG` | the language of the `acpgram` commands in the terminal: `ru`, `uk` or `en`. Usually not needed: the language is taken from the system |
 | `ACPGRAM_HOME` | the data folder when installed through npm (`~/.acpgram` by default) |
@@ -763,6 +785,7 @@ The `.env` file contains the token and keys: do not commit it or send it to anyo
 | `GOOGLE_API_KEY` | an alternative Google key for Google provider models in OpenCode (instead of `GEMINI_API_KEY`); the bot passes it to the OpenCode process as `GOOGLE_GENERATIVE_AI_API_KEY` |
 | `ANTHROPIC_API_KEY` | Anthropic API key for Claude Code (API billing instead of a subscription) |
 | `OPENAI_API_KEY` | OpenAI API key for Codex and for OpenAI models in OpenCode |
+| `XAI_API_KEY` | xAI key for Grok Build CLI; not needed if the agent is already authorized through a local `auth.json` |
 | `OPENROUTER_API_KEY`, `GROQ_API_KEY`, `DEEPSEEK_API_KEY`, `MISTRAL_API_KEY` | provider keys for OpenCode: each adds a group of models to `/model`. Other OpenCode providers work too, with their own variables |
 | `GEMINI_COMMAND` | full path to Gemini CLI. Under a service, global npm packages are often not in `PATH` |
 | `CLAUDE_COMMAND` | the Claude Code bridge command (`claude-agent-acp` by default) |
@@ -770,6 +793,8 @@ The `.env` file contains the token and keys: do not commit it or send it to anyo
 | `AGY_COMMAND` | full path to Antigravity CLI (`agy` by default) |
 | `OPENCODE_COMMAND` | full path to OpenCode (`opencode` by default) |
 | `QWEN_COMMAND` | full path to Qwen Code (`qwen` by default) |
+| `GROK_COMMAND` | full path to Grok Build CLI (`grok` by default); under a service, global npm packages are often not in `PATH` |
+| `GROK_DISABLE_AUTOUPDATER=1` | pins Grok to `1.0.92` in Docker; without it, the agent may update and stop matching AcpGram |
 | `QWEN_MODELS` | Qwen model list: `id|Name;id|Name`. By default, free OpenRouter models |
 | `QWEN_BASE_URL` | OpenAI-compatible base URL for Qwen Code. If omitted and `OPENROUTER_API_KEY` is set, AcpGram uses OpenRouter |
 | `QWEN_SETTINGS_FILE` | path to global Qwen `settings.json` to read as a fallback model source |
@@ -777,7 +802,7 @@ The `.env` file contains the token and keys: do not commit it or send it to anyo
 | `AGENT_ENV_HIDE`, `AGENT_ENV_PASS` | extra environment variables to hide from the agent or, respectively, to pass through (comma-separated lists) |
 | `AGENT_START_TIMEOUT` | how many seconds to wait for the agent to start (120 by default) |
 
-Of the API keys, the agent process gets only the keys of its own agent: Claude Code — `ANTHROPIC_API_KEY`, Codex — `OPENAI_API_KEY`, Gemini CLI and Antigravity CLI — the Google keys, OpenCode — all of them. The bot token is not passed to the agent. In the sandbox, only a minimal set of system variables and the agent’s keys are passed.
+Of the API keys, the agent process gets only the keys of its own agent: Claude Code — `ANTHROPIC_API_KEY`, Codex — `OPENAI_API_KEY`, Gemini CLI and Antigravity CLI — the Google keys, Grok Build CLI — `XAI_API_KEY`, OpenCode — all of them. The bot token is not passed to the agent. In the sandbox, only a minimal set of system variables and the agent’s keys are passed.
 
 ### Projects and team {#env-team}
 
@@ -934,7 +959,7 @@ If you cannot change this setting, add `.cmd` to the commands: `npm.cmd install 
 
 **An agent is marked “⚠️ sign-in needed”.** The agent starts but is not authorized. Sign in to it in the terminal under the same account the bot runs under, or add an API key to `.env`.
 
-**An agent is not found under the service.** Under a service, global npm packages are often not in `PATH`. Run `acpgram setup` again (the wizard writes the full paths) or set the path in `GEMINI_COMMAND`, `CLAUDE_COMMAND`, `CODEX_COMMAND`, `AGY_COMMAND` or `OPENCODE_COMMAND`.
+**An agent is not found under the service.** Under a service, global npm packages are often not in `PATH`. Run `acpgram setup` again (the wizard writes the full paths) or set the path in `GEMINI_COMMAND`, `CLAUDE_COMMAND`, `CODEX_COMMAND`, `AGY_COMMAND`, `OPENCODE_COMMAND`, `QWEN_COMMAND` or `GROK_COMMAND`.
 
 **The service does not start on Windows.** The service needs the account password, not the Windows PIN. Run `acpgram service install` from an administrator terminal and enter the password. If NSSM is not found: the one-command installer sets it up by itself; with npm, run `winget install --id NSSM.NSSM -e`. If the utility is in a non-standard location, set `NSSM_PATH`. NSSM is not needed for console runs.
 
