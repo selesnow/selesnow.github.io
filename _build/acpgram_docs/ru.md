@@ -29,7 +29,7 @@ AcpGram не заменяет агента и сам ничего не «дум�
 | Gemini CLI | только Gemini CLI | вход в аккаунт или `GEMINI_API_KEY` |
 | Antigravity CLI | Antigravity CLI 1.5 или новее | вход через Google или ключ Gemini API |
 | OpenCode | только OpenCode | бесплатные модели без ключа или ключи провайдеров |
-| Qwen Code | только Qwen Code | OpenAI-совместимый API: OpenRouter, свой endpoint или ключи провайдера |
+| Qwen Code | только Qwen Code 0.29.0 | `OPENROUTER_API_KEY` или `OPENAI_API_KEY`; свой endpoint — `QWEN_BASE_URL` |
 | Grok Build CLI | Grok Build CLI 1.0.92 | `XAI_API_KEY` или сохранённый локальный вход; выбирается через `/engine` |
 
 Достаточно одного агента. Остальные можно подключить позже: AcpGram сам находит установленные.
@@ -61,13 +61,13 @@ npm install -g opencode-ai
 
 Этот шаг можно пропустить: если на машине нет ни одного агента, мастер настройки AcpGram сам предложит установить OpenCode.
 
-**Qwen Code.** Ставится через npm и подключается по ACP через OpenAI-совместимый API. Проще всего начать с бесплатных моделей OpenRouter: укажите `OPENROUTER_API_KEY` в `.env`, и AcpGram сам подготовит настройки Qwen.
+**Qwen Code.** Ставится через npm и подключается по ACP через OpenAI-совместимый API. Нужна версия 0.29.0: AcpGram проверяет её при старте и отключает автообновление CLI. Проще всего начать с бесплатных моделей OpenRouter: укажите `OPENROUTER_API_KEY` в `.env`, и AcpGram сам подготовит настройки Qwen.
 
 ```sh
-npm install -g @qwen-code/qwen-code
+npm install -g @qwen-code/qwen-code@0.29.0
 ```
 
-По умолчанию AcpGram использует бесплатные модели OpenRouter: Nemotron 3.5 Lightning, Nemotron 3 Ultra 550B и ERNIE 5.5 Flash Preview. Свой список моделей можно задать в `QWEN_MODELS`, а другой OpenAI-совместимый endpoint — через `QWEN_BASE_URL`.
+По умолчанию AcpGram использует бесплатные модели OpenRouter: Nemotron 3.5 Lightning, Nemotron 3 Ultra 550B и ERNIE 5.5 Flash Preview. Свой список моделей можно задать в `QWEN_MODELS`, а другой OpenAI-совместимый endpoint — через `QWEN_BASE_URL`. Поддерживаются только `OPENROUTER_API_KEY` и `OPENAI_API_KEY`; для другого ключа нужно расширить ключи движка или передать его через `AGENT_ENV_PASS`.
 
 **Claude Code.** Нужен сам Claude Code и мост, через который AcpGram с ним общается:
 
@@ -503,8 +503,8 @@ OpenCode берёт модели тех провайдеров, чьи ключ�
 Qwen Code работает по ACP через OpenAI-совместимый API. AcpGram управляет настройками Qwen в отдельном Qwen home пользователя и не требует нативного Qwen OAuth.
 
 - По умолчанию AcpGram добавляет бесплатные модели OpenRouter: Nemotron 3.5 Lightning, Nemotron 3 Ultra 550B и ERNIE 5.5 Flash Preview.
-- Для настройки по умолчанию укажите `OPENROUTER_API_KEY`, для другого OpenAI-совместимого endpoint — `QWEN_BASE_URL`.
-- Свой список моделей задаётся в `QWEN_MODELS` (`id|Название;id|Название`). Приоритет: `QWEN_MODELS` > per-user `settings.json` > глобальный `~/.qwen/settings.json`/`QWEN_SETTINGS_FILE` > значения по умолчанию.
+- Для настройки по умолчанию укажите `OPENROUTER_API_KEY` или `OPENAI_API_KEY`, для другого OpenAI-совместимого endpoint — `QWEN_BASE_URL`. Другие ключи провайдеров движок не понимает: нужно расширить его ключи или передать неизвестный `*_KEY` через `AGENT_ENV_PASS`.
+- Свой список моделей задаётся в `QWEN_MODELS` (`id|Название;id|Название`). Приоритет: `QWEN_MODELS` > per-user `settings.json` > глобальный `~/.qwen/settings.json`/`QWEN_SETTINGS_FILE` > значения по умолчанию. Из глобального `settings.json` берутся только id, названия и безопасные параметры генерации; секреты, чужие адреса API и image/live-маршруты не копируются, выбранная модель сохраняется.
 - С бесплатными моделями будьте осторожны с секретами: провайдер может использовать запросы для обучения.
 
 ### Grok Build CLI {#grok}
@@ -734,6 +734,8 @@ AcpGram можно поставить на общий сервер и выдат
 
 На уровне «Полный» Gemini CLI и Antigravity CLI правят файлы без подтверждений, а команды выполняют с подтверждением; Claude Code работает вообще без подтверждений. У OpenCode режимов два, а что агенту можно, задаёт бот: «Чтение» — правки и команды запрещены, «Обычный» — правки, команды и загрузка страниц с подтверждением, «Полный» — всё без подтверждений. У Grok «Чтение» оставляет только `read_file`, `grep` и `list_dir`, а «Полный» добавляет `--always-approve` и `yoloMode` — правки и команды идут без запросов.
 
+У Qwen Code уровень «Чтение» запрещает запись и скрывает варианты выхода из плана `proceed_always`, `proceed_once`, `restore_previous`: доступен только отказ.
+
 Режим администратора можно изменить в `.env`: `ACP_MODE`, `CLAUDE_ADMIN_MODE`, `AGY_ADMIN_MODE`, `CODEX_ADMIN_MODE`, `OPENCODE_ADMIN_MODE`, `QWEN_ADMIN_MODE`. У Grok отдельной переменной нет.
 
 > Уровень «Полный» выдавайте только тем, кому доверяете. Без [песочницы](#sandbox) агент работает с правами учётной записи бота и может менять файлы за пределами проекта.
@@ -863,12 +865,12 @@ sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
 | `CODEX_COMMAND` | полный путь к мосту Codex (по умолчанию `codex-acp`) |
 | `AGY_COMMAND` | полный путь к Antigravity CLI (по умолчанию `agy`) |
 | `OPENCODE_COMMAND` | полный путь к OpenCode (по умолчанию `opencode`) |
-| `QWEN_COMMAND` | полный путь к Qwen Code (по умолчанию `qwen`) |
+| `QWEN_COMMAND` | полный путь к Qwen Code (по умолчанию `qwen`); нужна версия 0.29.0+, проверяется при старте |
 | `GROK_COMMAND` | полный путь к Grok Build CLI (по умолчанию `grok`); под службой глобальные пакеты npm часто не в `PATH` |
 | `GROK_DISABLE_AUTOUPDATER=1` | фиксирует версию Grok `1.0.92` в Docker; без неё агент может обновиться и перестать соответствовать AcpGram |
 | `QWEN_MODELS` | список моделей Qwen: `id|Название;id|Название`. По умолчанию — бесплатные модели OpenRouter |
-| `QWEN_BASE_URL` | базовый URL OpenAI-совместимого API для Qwen Code. Если не задан, а `OPENROUTER_API_KEY` есть, AcpGram использует OpenRouter |
-| `QWEN_SETTINGS_FILE` | путь к глобальному `settings.json` Qwen для чтения как резервного источника моделей |
+| `QWEN_BASE_URL` | базовый URL OpenAI-совместимого API для Qwen Code. Если не задан, ключ `OPENROUTER_API_KEY` выбирает OpenRouter, `OPENAI_API_KEY` — API OpenAI. Другие ключи движок не поддерживает: для известного провайдера нужно расширить ключи, для неизвестного `*_KEY` — `AGENT_ENV_PASS` |
+| `QWEN_SETTINGS_FILE` | путь к глобальному `settings.json` Qwen (по умолчанию `~/.qwen/settings.json`): откуда импортируются модели; секреты и адреса API не копируются |
 | `ACP_MODE`, `CLAUDE_ADMIN_MODE`, `AGY_ADMIN_MODE`, `CODEX_ADMIN_MODE`, `OPENCODE_ADMIN_MODE`, `QWEN_ADMIN_MODE` | режим каждого агента для администратора (см. [уровни доступа](#access-levels)) |
 | `AGENT_ENV_HIDE`, `AGENT_ENV_PASS` | дополнительные переменные окружения, которые соответственно скрыть от агента или передать ему (списки через запятую) |
 | `AGENT_START_TIMEOUT` | сколько секунд ждать запуска агента (по умолчанию 120) |
