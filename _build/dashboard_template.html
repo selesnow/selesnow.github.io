@@ -37,6 +37,16 @@ canvas{max-width:100%}
 .empty{color:var(--mut);padding:18px 0;font-size:14px}
 a{color:#93c5fd}
 .bar{height:8px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;min-width:90px}.bar i{display:block;height:100%;background:var(--pur)}
+.badge{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:99px;white-space:nowrap}
+.b-ok{background:rgba(52,211,153,.14);color:var(--grn);border:1px solid rgba(52,211,153,.35)}
+.b-warn{background:rgba(251,191,36,.14);color:var(--amb);border:1px solid rgba(251,191,36,.35)}
+.b-bad{background:rgba(248,113,113,.14);color:var(--red);border:1px solid rgba(248,113,113,.35)}
+.b-new{background:rgba(96,165,250,.14);color:var(--blu);border:1px solid rgba(96,165,250,.35)}
+.outcome{margin:10px 0 14px;padding:12px 14px;border-radius:12px;background:rgba(168,85,247,.08);border:1px solid rgba(168,85,247,.25);font-size:13.5px;color:#e2e8f0}
+.k3{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.tab{background:rgba(255,255,255,.04);border:1px solid var(--line);color:var(--mut);padding:5px 10px;border-radius:99px;font:500 12.5px Inter,sans-serif;cursor:pointer}
+.tab.on{background:rgba(168,85,247,.2);border-color:rgba(168,85,247,.55);color:#fff}
 </style>
 </head>
 <body>
@@ -45,6 +55,8 @@ a{color:#93c5fd}
   <div class="sub" id="meta"></div>
   <h2>Последние 28 дней к предыдущим 28</h2>
   <div class="grid k4" id="kpi"></div>
+  <h2>Цели SEO и GEO: трек на 3–6–9–12 месяцев</h2>
+  <div id="goals_sec"></div>
   <h2>Точка отсчёта и сейчас</h2>
   <div class="card"><div id="base"></div></div>
   <h2>Поиск Google: клики и показы по дням</h2>
@@ -209,6 +221,113 @@ if (!D.bing_enabled) {
   }
   $('t_bpages').innerHTML = table(D.bing_pages, ['Страница', 'клики', 'показы', 'позиция'], r => `<tr><td class="u">${path(r[0])}</td><td class="n">${fmt(r[1])}</td><td class="n">${fmt(r[2])}</td><td class="n">${fmt(r[3], 'pos')}</td></tr>`);
   $('t_bqueries').innerHTML = table(D.bing_queries, ['Запрос', 'клики', 'показы', 'позиция'], r => `<tr><td>${esc(r[0])}</td><td class="n">${fmt(r[1])}</td><td class="n">${fmt(r[2])}</td><td class="n">${fmt(r[3], 'pos')}</td></tr>`);
+}
+
+// Цели SEO и GEO (3–6–9–12 месяцев)
+const GS = $('goals_sec');
+if (D.goals && D.goals.length && D.goal_metrics) {
+  const gh = D.goal_history || [];
+  const curSnap = gh.length ? gh[gh.length - 1] : {
+    date: (D.generated || '').slice(0, 10),
+    gsc_clicks: (D.gsc_cur && D.gsc_cur.clicks) || 0,
+    gsc_impressions: (D.gsc_cur && D.gsc_cur.impressions) || 0,
+    bing_clicks: (D.bing_cur && D.bing_cur.clicks) || 0,
+    bing_index: (D.bing_crawl && D.bing_crawl.in_index) || 0,
+    ga_ai: (D.ga_ai_cur && D.ga_ai_cur.sessions) || 0,
+    gsc_brand: (D.gsc_brand_28 && D.gsc_brand_28.impressions) || 0,
+  };
+  const startSnap = gh.length ? gh[0] : curSnap;
+  const todayStr = curSnap.date || new Date().toISOString().slice(0, 10);
+  const toMs = s => new Date(s + 'T00:00:00Z').getTime();
+  const activeIdx = Math.max(0, D.goals.findIndex(x => x.date >= todayStr));
+  const M = D.goals[activeIdx === -1 ? D.goals.length - 1 : activeIdx];
+  const prevDate = activeIdx > 0 ? D.goals[activeIdx - 1].date : (D.goals_start || todayStr);
+  const totalDays = Math.max(1, Math.round((toMs(M.date) - toMs(prevDate)) / 86400000));
+  const elapsedDays = Math.max(0, Math.min(totalDays, Math.round((toMs(todayStr) - toMs(prevDate)) / 86400000)));
+  const timeFrac = elapsedDays / totalDays;
+  const dRu = s => s.split('-').reverse().join('.');
+
+  function paceBadge(actual, startVal, target) {
+    if (actual >= target) return '<span class="badge b-ok">Цель достигнута</span>';
+    if (elapsedDays < 14) return '<span class="badge b-new">Старт этапа</span>';
+    const expected = startVal + (target - startVal) * timeFrac;
+    if (actual >= expected * 0.95) return '<span class="badge b-ok">В графике</span>';
+    if (actual >= expected * 0.6) return '<span class="badge b-warn">Чуть отстаёт</span>';
+    return '<span class="badge b-bad">Отстаёт</span>';
+  }
+
+  const cards = D.goal_metrics.map(m => {
+    const val = Number(curSnap[m.key] || 0), st = Number(startSnap[m.key] || 0), tgt = Number(M.targets[m.key] || 0);
+    const pct = tgt ? Math.min(100, Math.round(val / tgt * 100)) : 0;
+    const expected = Math.round(st + (tgt - st) * timeFrac);
+    return `<div class="card kpi">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div class="l">${esc(m.label)}</div>${paceBadge(val, st, tgt)}</div>
+      <div class="v">${fmt(val)} <span style="font-size:15px;font-weight:500;color:var(--mut)">/ ${fmt(tgt)}</span></div>
+      <div class="bar" style="margin:6px 0"><i style="width:${pct}%;background:${val >= tgt ? 'var(--grn)' : 'var(--pur)'}"></i></div>
+      <div class="sub">${pct}% от цели · ориентир к сегодня: ~${fmt(expected)}</div>
+    </div>`;
+  }).join('');
+
+  const tabsHtml = D.goal_metrics.map((m, i) => `<button type="button" class="tab${i === 0 ? ' on' : ''}" data-gm="${m.key}">${esc(m.label)}</button>`).join('');
+  const roadRows = D.goals.map(g => {
+    const isAct = g.date === M.date;
+    const cols = D.goal_metrics.map(m => `<td class="n">${fmt(g.targets[m.key])}</td>`).join('');
+    return `<tr${isAct ? ' style="background:rgba(168,85,247,.07)"' : ''}><td><b>${esc(g.label)}</b><div class="sub">до ${dRu(g.date)} · ${esc(g.title)}</div><div class="note" style="margin-top:4px;color:#cbd5e1">${esc(g.outcome)}</div></td>${cols}</tr>`;
+  }).join('');
+
+  GS.innerHTML =
+    `<div class="card" style="margin-bottom:12px">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px">
+        <div><b>Текущая веха: ${esc(M.label)}</b> <span class="sub">(до ${dRu(M.date)} — ${esc(M.title)})</span></div>
+        <div class="sub">День ${elapsedDays} из ${totalDays} (${Math.round(timeFrac * 100)}% срока)</div>
+      </div>
+      <div class="outcome"><b>Что это даёт вам лично:</b> ${esc(M.outcome)}</div>
+      <div class="grid k3">${cards}</div>
+    </div>` +
+    `<div class="card" style="margin-bottom:12px">
+      <div class="tabs" id="g_tabs">${tabsHtml}</div>
+      <div class="chart"><canvas id="c_goals"></canvas></div>
+      <div class="note">Пунктир — целевая траектория на 3–6–9–12 месяцев; сплошная линия — реальные снимки при каждом обновлении дашборда (<code>dashboard/goal_history.json</code>).</div>
+    </div>` +
+    `<div class="card"><b>Дорожная карта целей (окно 28 дней)</b>
+      <table><thead><tr><th>Этап и результат для вас</th>${D.goal_metrics.map(m => `<th class="n">${esc(m.label.replace(' (28 дн.)', ''))}</th>`).join('')}</tr></thead><tbody>${roadRows}</tbody></table>
+    </div>`;
+
+  let gChart = null;
+  function drawGoalChart(key) {
+    const meta = D.goal_metrics.find(m => m.key === key) || D.goal_metrics[0];
+    const targetPts = [{x: D.goals_start || todayStr, y: Number(startSnap[key] || 0)}].concat(D.goals.map(g => ({x: g.date, y: Number(g.targets[key] || 0)})));
+    const actualPts = gh.map(s => ({x: s.date, y: Number(s[key] || 0)}));
+    const allDates = Array.from(new Set(targetPts.map(p => p.x).concat(actualPts.map(p => p.x)))).sort();
+    const interpTarget = d => {
+      const t = toMs(d);
+      for (let i = 0; i < targetPts.length - 1; i++) {
+        const a = toMs(targetPts[i].x), b = toMs(targetPts[i + 1].x);
+        if (t >= a && t <= b) return +(targetPts[i].y + (targetPts[i + 1].y - targetPts[i].y) * ((t - a) / Math.max(1, b - a))).toFixed(1);
+      }
+      return targetPts[targetPts.length - 1].y;
+    };
+    const actMap = Object.fromEntries(actualPts.map(p => [p.x, p.y]));
+    if (gChart) gChart.destroy();
+    gChart = new Chart($('c_goals'), {
+      type: 'line',
+      data: {
+        labels: allDates,
+        datasets: [
+          {label: 'Цель: ' + meta.label, data: allDates.map(interpTarget), borderColor: '#fbbf24', borderDash: [6, 4], pointRadius: 4, tension: .2, fill: false},
+          {label: 'Факт: ' + meta.label, data: allDates.map(d => d in actMap ? actMap[d] : null), borderColor: '#34d399', backgroundColor: 'rgba(52,211,153,.18)', pointRadius: 5, spanGaps: true, tension: .2, fill: true},
+        ],
+      },
+      options: {maintainAspectRatio: false, interaction: {mode: 'index', intersect: false}, scales: {y: {beginAtZero: true}}},
+    });
+  }
+  drawGoalChart(D.goal_metrics[0].key);
+  $('g_tabs').addEventListener('click', e => {
+    const btn = e.target.closest('[data-gm]');
+    if (!btn) return;
+    $('g_tabs').querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b === btn));
+    drawGoalChart(btn.dataset.gm);
+  });
 }
 </script>
 </body>

@@ -35,6 +35,43 @@ EVENTS = [
 BASELINE = {'date': '2026-11-21', 'gsc_clicks': 2, 'gsc_impressions': 192, 'gsc_position': 10.3,
             'ga_organic': 787, 'ga_google': 186, 'ga_ai': 3, 'ga_sessions': 2233}
 
+# Цели SEO и GEO на 3–6–9–12 месяцев (все трафиковые метрики — за окно 28 дней; старт трека — 2026-11-29)
+GOALS_START = '2026-11-29'
+GOAL_METRICS = [
+    {'key': 'gsc_clicks', 'label': 'Клики Google (28 дн.)', 'source': 'GSC'},
+    {'key': 'gsc_impressions', 'label': 'Показы Google (28 дн.)', 'source': 'GSC'},
+    {'key': 'bing_clicks', 'label': 'Клики Bing (28 дн.)', 'source': 'Bing'},
+    {'key': 'bing_index', 'label': 'В индексе Bing', 'source': 'Bing'},
+    {'key': 'ga_ai', 'label': 'AI-ассистенты (28 дн.)', 'source': 'GA4'},
+    {'key': 'gsc_brand', 'label': 'Брендовый поиск (показы, 28 дн.)', 'source': 'GSC'},
+]
+GOALS = [
+    {
+        'months': 3, 'date': '2027-02-28', 'label': '3 месяца',
+        'title': 'Техническое выравнивание и выход блога',
+        'outcome': 'Сайт виден во всех 3 индексах (Google, Bing, Brave); дубли курсов склеены; блог даёт первый стабильный поток читателей, а AI перестают путать AcpGram с R-пакетами.',
+        'targets': {'gsc_clicks': 40, 'gsc_impressions': 1800, 'bing_clicks': 10, 'bing_index': 150, 'ga_ai': 5, 'gsc_brand': 80},
+    },
+    {
+        'months': 6, 'date': '2027-05-29', 'label': '6 месяцев',
+        'title': 'Закрепление ядра и первые регулярные AI-переходы',
+        'outcome': 'Стабильный приток целевых аналитиков и разработчиков из Google и Bing + регулярные рекомендации в ChatGPT и Perplexity → рост установок R-пакетов, звёзд AcpGram и подписчиков R4marketing.',
+        'targets': {'gsc_clicks': 110, 'gsc_impressions': 4000, 'bing_clicks': 30, 'bing_index': 185, 'ga_ai': 15, 'gsc_brand': 140},
+    },
+    {
+        'months': 9, 'date': '2027-08-29', 'label': '9 месяцев',
+        'title': 'Переток веса и выход в англоязычный GEO',
+        'outcome': 'Основной домен полностью забирает вес старых площадок; растёт узнаваемость личного бренда и международная аудитория продуктов (AcpGram, R-пакеты).',
+        'targets': {'gsc_clicks': 200, 'gsc_impressions': 7000, 'bing_clicks': 60, 'bing_index': 200, 'ga_ai': 30, 'gsc_brand': 220},
+    },
+    {
+        'months': 12, 'date': '2027-11-29', 'label': '12 месяцев',
+        'title': 'Устойчивый экспертный хаб в 3 поисковиках и AI',
+        'outcome': 'Постоянный бесплатный поток целевой аудитории из поиска и AI-ассистентов → усиление личного бренда, входящие запросы на рекламу/выступления и органический рост open-source проектов.',
+        'targets': {'gsc_clicks': 320, 'gsc_impressions': 10000, 'bing_clicks': 100, 'bing_index': 210, 'ga_ai': 45, 'gsc_brand': 320},
+    },
+]
+
 
 def load(name, rel):
     spec = importlib.util.spec_from_file_location(name, os.path.join(SKILLS, rel))
@@ -99,7 +136,7 @@ def collect():
     a_end = today - dt.timedelta(days=1)
     d28 = lambda end, n=28, back=0: (end - dt.timedelta(days=back + n - 1), end - dt.timedelta(days=back))
     D = {'generated': dt.datetime.now().strftime('%Y-%m-%d %H:%M'), 'gsc_end': g_end.isoformat(), 'ga_end': a_end.isoformat(),
-         'events': EVENTS, 'baseline': BASELINE}
+         'events': EVENTS, 'baseline': BASELINE, 'goals_start': GOALS_START, 'goal_metrics': GOAL_METRICS, 'goals': GOALS}
     print('Search Console…')
     cur, prev = d28(g_end), d28(g_end, back=28)
     D['gsc_cur'] = safe('gsc cur', lambda: totals(gsc_query(*cur)))
@@ -112,6 +149,7 @@ def collect():
     D['gsc_pages'], D['gsc_queries'], D['gsc_countries'] = pick('page', 15), pick('query', 15), pick('country', 10)
     D['gsc_blog'] = safe('gsc blog', lambda: totals(gsc_query(*d28(g_end, 90), filters=['page~/blog/'])))
     D['gsc_brand'] = safe('gsc brand', lambda: totals(gsc_query(*d28(g_end, 90), filters=[f'query=~(?i)({BRAND_RE})'])))
+    D['gsc_brand_28'] = safe('gsc brand 28', lambda: totals(gsc_query(*cur, filters=[f'query=~(?i)({BRAND_RE})'])))
     print('GA4…')
     sess = ['sessions', 'activeUsers', 'engagedSessions']
     def ga_tot(rng, filters=()):
@@ -219,18 +257,39 @@ def render(D):
     print(f'dashboard/index.html: {len(tpl) + len(blob)} байт')
 
 
+def goal_snapshot(D):
+    """Текущий срез целевых метрик (окно 28 дн.) для трекинга целей 3–6–9–12 мес."""
+    return {
+        'date': dt.date.today().isoformat(),
+        'gsc_clicks': int((D.get('gsc_cur') or {}).get('clicks') or 0),
+        'gsc_impressions': int((D.get('gsc_cur') or {}).get('impressions') or 0),
+        'bing_clicks': int((D.get('bing_cur') or {}).get('clicks') or 0),
+        'bing_index': int((D.get('bing_crawl') or {}).get('in_index') or 0),
+        'ga_ai': int((D.get('ga_ai_cur') or {}).get('sessions') or 0),
+        'gsc_brand': int((D.get('gsc_brand_28') or {}).get('impressions') or 0),
+    }
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument('--index', action='store_true')
     p.add_argument('--offline', action='store_true')
     a = p.parse_args()
     data_path, hist_path = os.path.join(OUT, 'data.json'), os.path.join(OUT, 'history.json')
+    goals_hist_path = os.path.join(OUT, 'goal_history.json')
     os.makedirs(OUT, exist_ok=True)
     if a.offline:
         D = json.load(open(data_path, encoding='utf-8'))
+        D['goals_start'], D['goal_metrics'], D['goals'] = GOALS_START, GOAL_METRICS, GOALS
     else:
         D = collect()
         D['index_history'] = json.load(open(hist_path, encoding='utf-8')) if os.path.exists(hist_path) else []
+        gh = json.load(open(goals_hist_path, encoding='utf-8')) if os.path.exists(goals_hist_path) else []
+        snap = goal_snapshot(D)
+        gh = [x for x in gh if x.get('date') != snap['date']] + [snap]
+        gh.sort(key=lambda x: x['date'])
+        json.dump(gh, open(goals_hist_path, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+        D['goal_history'] = gh
     if a.index and not a.offline:
         D['index_history'].append(index_snapshot())
         json.dump(D['index_history'], open(hist_path, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
