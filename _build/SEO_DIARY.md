@@ -25,7 +25,7 @@
 
 | Дата | Что проверить | Инструмент | Статус |
 |---|---|---|---|
-| **~2026-12-06** | Полный срез индексации 211 URL: ушли ли 3 дубля курсов (`r_package_course/`, `build_telegram_bot_using_r/`, `r4excel_users/`) и проиндексировались ли 3 оставшиеся статьи блога | `python _build/dashboard.py --index` | Ожидает |
+| **~2026-12-06** | Полный срез индексации 211 URL в GSC (ушли ли 3 дубля курсов и проиндексировались ли 3 статьи блога) + первые данные из Bing Webmaster API (`InIndex`, клики, показы) | `python _build/dashboard.py --index` | Ожидает |
 | **~2026-12-20** | Разбор CTR страниц в топ-5–10 с нулевыми кликами (главная `/`, `/rgoogleads/ru.html`, топ-статьи блога) и план правок `title`/`description` | `gsc.py query --dims page,query` | Ожидает |
 | **~2027-01-03** | Сравнение с точкой отсчёта (накопится ~2 месяца истории GSC): клики, показы, позиции, блог, AI-переходы | `python _build/dashboard.py` | Ожидает |
 
@@ -34,8 +34,9 @@
 ## Бэклог и рекомендации на будущее
 
 ### Высокий приоритет
-- [ ] **Ускорить переобход 3 корней курсов в GSC UI:** вручную нажать «Запросить индексирование» для `r_package_course/`, `build_telegram_bot_using_r/`, `r4excel_users/` — на 2026-11-29 Google их ещё не переобходил после правки canonical от 22.11.
-- [ ] **Проверить индексацию в Bing Webmaster Tools и Brave Search (AI SEO):** ChatGPT и Copilot берут индекс из Bing (в GA4 из Bing за 28 дн. всего 6 сессий), Claude — из Brave. Добавить сайт и `sitemap.xml` в Bing Webmaster Tools и проверить наличие ключевых страниц в Brave.
+- [x] **Ускорить переобход 3 корней курсов в GSC UI (2026-11-29):** вручную запрошена индексация для `r_package_course/`, `build_telegram_bot_using_r/`, `r4excel_users/`. Проверить результат на срезе `~2026-12-06`.
+- [x] **Импорт в Bing Webmaster Tools (2026-11-29):** сайт импортирован в Bing, `sitemap.xml` принят (`Success`, 212 URL), добавлен навык `bing-data`, подключён API-ключ (`~/.config/seo-access/bing-api-key.txt`) и блок Bing в `/dashboard/`. Первые цифры кликов/показов и `InIndex` проверить на срезе `~2026-12-06`.
+- [ ] **Индексация в Brave Search (AI SEO для Claude):** проверка `site:alexey-seleznev.pro` от 2026-11-29 показала всего 5 старых страниц (`appauth`, `galigor`, `rgoogleads/ru.html`, `build_telegram_bot_using_r/решение-задач.html`, `rtgstat`) — нет главной, `/acpgram/`, `/courses/`, `/opensource/` и `/blog/`. Отправить ключевые URL на `https://search.brave.com/submit-url` и перепроверить на срезе `~2026-12-20`.
 
 ### Средний приоритет (после накопления данных)
 - [ ] **Оптимизация `title` и `meta description` для повышения CTR** у страниц в топ-5–10 с показами без кликов:
@@ -43,7 +44,7 @@
   - `/rgoogleads/ru.html` (55 показов, 0 кликов, поз. 6.4)
   - `/blog/kak-uskorit-rabotu-s-api-na-yazyke-r-s-pomoschyu-parallelnyh-vychislen-2/` (39 показов, 0 кликов, поз. 4.7)
 - [ ] **Проверить 3 непроиндексированные статьи блога** (`pishem-telegram-bota-...`, `keys-kak-provesti-analiz-konkurentov-...`, `kak-postroit-svodnye-tablitsy-...`) на срезе `~2026-12-06`; если останутся «просканирована, но не проиндексирована», усилить внутреннюю перелинковку и/или доработать текст.
-- [ ] **AI SEO — структура ответов на ключевых страницах:** после подтверждения индексации в Bing/Google оценить добавление кратких 40–60 слов answer-блоков / FAQ на флагманские страницы (`/acpgram/`, `/courses/`, `/opensource/`, топ-статьи блога).
+- [x] **AI SEO / GEO — FAQ и `FAQPage` JSON-LD на флагманских страницах (2026-11-29):** проверено, что `robots.txt` открыт для всех AI-краулеров и `/acpgram/` уже имеет FAQ + `FAQPage`; добавлены трёхъязычные FAQ-блоки и `FAQPage` JSON-LD на `/courses/` и `/opensource/`, а в `/dashboard/` добавлен расчёт брендовых запросов (`gsc_brand`) как косвенного индикатора AI-упоминаний. Для новых статей блога — продолжать добавлять краткий answer-блок в начале.
 
 ---
 
@@ -53,8 +54,15 @@
 
 **Что сделано:**
 - Обновлён дашборд (`python _build/dashboard.py`, данные GSC до `2026-11-26`, GA4 до `2026-11-28`).
-- Проведён точечный `gsc.py inspect` трёх корней курсов после правки canonical от 22.11.
-- Заведён этот SEO-дневник (`_build/SEO_DIARY.md`) и навык `.claude/skills/seo-diary/`.
+- Проведён точечный `gsc.py inspect` трёх корней курсов после правки canonical от 22.11; вручную в Google Search Console UI запрошена переиндексация для:
+  - `https://alexey-seleznev.pro/r_package_course/`
+  - `https://alexey-seleznev.pro/build_telegram_bot_using_r/`
+  - `https://alexey-seleznev.pro/r4excel_users/`
+- Сайт импортирован в **Bing Webmaster Tools** (`https://alexey-seleznev.pro/` подтверждён, `sitemap.xml` принят со статусом `Success`, **212 URL**, `lastCrawled=2026-11-29`).
+- Добавлен навык `bing-data` (`.claude/skills/bing-data/`), подключён Bing Webmaster API в `_build/dashboard.py` и добавлен блок Bing на `/dashboard/` (важно для AI SEO — индекс Bing используют ChatGPT и Copilot). Событие `2026-11-29` добавлено в `EVENTS` дашборда.
+- **GEO-оптимизация флагманских страниц:** добавлены трёхъязычные FAQ-аккордеоны (`<details>`) и разметка `schema.org` `FAQPage` JSON-LD на `/courses/` и `/opensource/` (на `/acpgram/` FAQ + `FAQPage` уже есть, `robots.txt` открыт для всех AI-краулеров). В дашборд добавлен расчёт брендовых запросов Google (`gsc_brand`) как косвенный индикатор AI-упоминаний.
+- **Проверка Brave Search (индекс для Claude):** `site:alexey-seleznev.pro` показывает всего 5 старых подстраниц (`appauth`, `galigor`, `rgoogleads/ru.html`, `build_telegram_bot_using_r/решение-задач.html`, `rtgstat`); главная, `/acpgram/`, `/courses/`, `/opensource/` и `/blog/` отсутствуют в индексе Brave.
+- Заведён этот SEO-дневник (`_build/SEO_DIARY.md`), навык `.claude/skills/seo-diary/` и единый файл инструкций `AGENTS.md`.
 
 **Динамика GSC (90 дн. / с 2026-10-24, к точке отсчёта 21.11):**
 - Клики: **4** (было 2, ×2). Показы: **403** (было 192, ×2.1; за 28 дн. — 395). CTR: **1.0%**. Средняя позиция: **10.5** (было 10.3).

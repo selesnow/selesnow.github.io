@@ -23,11 +23,13 @@ SITE = 'https://alexey-seleznev.pro'
 GSC_SITE = os.environ.get('GSC_SITE', 'sc-domain:alexey-seleznev.pro')
 GA4_PROPERTY = os.environ.get('GA4_PROPERTY', '282495698')
 AI_RE = r'chatgpt|openai|perplexity|claude|anthropic|gemini|copilot|bard|you\.com|phind|kagi|deepseek|grok'
+BRAND_RE = r'seleznev|селезн|r4marketing|acpgram|rgoogleads|rfacebookstat|timeperiodsr|rtgstat|rytstat|rym|ryandexdirect|rmytarget|rvkstat'
 
 # Правки сайта: вертикальные линии на графиках, чтобы видеть эффект. Добавляй новые строки сюда.
 EVENTS = [
     ('2026-11-21', 'SEO-правки блога, llms.txt'),
     ('2026-11-22', 'Canonical на курсах и пакетах, плашки на старом блоге'),
+    ('2026-11-29', 'GEO: Bing Webmaster, запрос индексации 3 курсов, FAQ на курсах и пакетах'),
 ]
 # Точка отсчёта на 21.11.2026 (Search Console 2026-08-21..2026-11-18, GA4 за 90 дней до 20.11.2026)
 BASELINE = {'date': '2026-11-21', 'gsc_clicks': 2, 'gsc_impressions': 192, 'gsc_position': 10.3,
@@ -43,6 +45,7 @@ def load(name, rel):
 
 gsc = load('gsc', 'gsc-data/scripts/gsc.py')
 ga4 = load('ga4', 'ga4-data/scripts/ga4.py')
+bing = load('bing', 'bing-data/scripts/bing.py')
 _gs, _ga = None, None
 
 
@@ -108,6 +111,7 @@ def collect():
                                                        sorted(gsc_query(*d28(g_end, 90), dims=[dim]), key=lambda r: -r['impressions'])[:n]], [])
     D['gsc_pages'], D['gsc_queries'], D['gsc_countries'] = pick('page', 15), pick('query', 15), pick('country', 10)
     D['gsc_blog'] = safe('gsc blog', lambda: totals(gsc_query(*d28(g_end, 90), filters=['page~/blog/'])))
+    D['gsc_brand'] = safe('gsc brand', lambda: totals(gsc_query(*d28(g_end, 90), filters=[f'query=~(?i)({BRAND_RE})'])))
     print('GA4…')
     sess = ['sessions', 'activeUsers', 'engagedSessions']
     def ga_tot(rng, filters=()):
@@ -140,6 +144,35 @@ def collect():
     D['ga_countries'] = safe('ga countries', lambda: by('country', 12), [])
     D['ga_languages'] = safe('ga languages', lambda: by('language', 8), [])
     D['ga_landing'] = safe('ga landing', lambda: by('landingPage', 15, ['sessionDefaultChannelGroup=Organic Search']), [])
+
+    D['bing_enabled'] = bing.has_key()
+    if D['bing_enabled']:
+        print('Bing Webmaster…')
+        b_site = os.environ.get('BING_SITE', SITE + '/')
+        b_daily = safe('bing traffic', lambda: bing.traffic_rows(b_site), [])
+        b_crawl = safe('bing crawl', lambda: bing.crawl_rows(b_site), [])
+        D['bing_daily'] = b_daily[-180:]
+        def b_sum(start, end):
+            cl = sum(r[1] for r in b_daily if start <= r[0] <= end)
+            im = sum(r[2] for r in b_daily if start <= r[0] <= end)
+            return {'clicks': cl, 'impressions': im, 'ctr': (cl / im) if im else 0}
+        b_end_date = dt.date.fromisoformat(b_daily[-1][0]) if b_daily else a_end
+        b_c_start, b_c_end = d28(b_end_date)
+        b_p_start, b_p_end = d28(b_end_date, back=28)
+        b_90_start, b_90_end = d28(b_end_date, 90)
+        D['bing_end'] = b_daily[-1][0] if b_daily else (b_crawl[-1][0] if b_crawl else None)
+        D['bing_cur'] = b_sum(b_c_start.isoformat(), b_c_end.isoformat())
+        D['bing_prev'] = b_sum(b_p_start.isoformat(), b_p_end.isoformat())
+        D['bing_90'] = b_sum(b_90_start.isoformat(), b_90_end.isoformat())
+        D['bing_pages'] = safe('bing pages', lambda: bing.page_rows(b_site, 90, 15), [])
+        D['bing_queries'] = safe('bing queries', lambda: bing.query_rows(b_site, 90, 15), [])
+        if b_crawl:
+            last = b_crawl[-1]
+            D['bing_crawl'] = {'date': last[0], 'in_index': last[1], 'crawled': last[2], 'errors': last[3], 'in_links': last[4]}
+        else:
+            D['bing_crawl'] = None
+    else:
+        print('Bing Webmaster: ключ не найден (~/.config/seo-access/bing-api-key.txt), пропускаю…')
     return D
 
 

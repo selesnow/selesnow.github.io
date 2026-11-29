@@ -89,18 +89,20 @@ GitHub Actions (`.github/workflows/update-stats.yml`) каждый день в 0
 - `sitemap.xml` правится вручную: страницы сайта, сайты курсов на этом домене (отдельные репозитории),
   `publications/`. Проверяй, что все адреса отдают 200.
 
-## Аналитика сайта: Search Console и GA4
+## Аналитика сайта: Search Console, Bing Webmaster и GA4
 
-Эффективность сайта оцениваем по реальным данным, а не по догадкам. Для этого есть два навыка со скриптами (`.claude/skills/gsc-data/`, `.claude/skills/ga4-data/`;
-агентам без поддержки навыков — запускать скрипты напрямую). Они читают данные через сервисный аккаунт и **только читают**: изменить Search Console или GA4 они не могут.
+Эффективность сайта оцениваем по реальным данным, а не по догадкам. Для этого есть три навыка со скриптами (`.claude/skills/gsc-data/`, `.claude/skills/bing-data/`, `.claude/skills/ga4-data/`;
+агентам без поддержки навыков — запускать скрипты напрямую). Они **только читают**: изменить Search Console, Bing или GA4 они не могут.
 
 ```
 python .claude/skills/gsc-data/scripts/gsc.py sites | query | sitemaps | inspect URL
+python .claude/skills/bing-data/scripts/bing.py sites | traffic | queries | pages | crawl | sitemaps
 python .claude/skills/ga4-data/scripts/ga4.py properties | preset NAME | report --dims … --metrics …
 ```
 
 - **Search Console** (`gsc.py`): клики, показы, CTR и позиция по запросам, страницам, странам, устройствам и дням; проверка индексации URL (`inspect`: индексирован ли,
   какой canonical выбрал Google, когда обходил); состояние sitemap. Ресурс `sc-domain:alexey-seleznev.pro`. Данные запаздывают на 2–3 дня.
+- **Bing Webmaster Tools** (`bing.py`): клики, показы, запросы, страницы, статистика обхода/индексации (`InIndex`, `CrawlErrors`) и sitemap в Bing (индекс Bing используют ChatGPT и Copilot). Ключ — `~/.config/seo-access/bing-api-key.txt` (или `$BING_API_KEY`, вне репозитория).
 - **GA4** (`ga4.py`): сессии и пользователи по странам, языкам браузера, каналам, источникам, посадочным страницам; отдельный отчёт `preset ai` — переходы из AI-ассистентов
   (ChatGPT, Perplexity, Claude, Gemini и др.). ID ресурса — `282495698` (`--property` или переменная `GA4_PROPERTY`).
 - **Для чего это нужно:** оценивать SEO-правки (title, description, превью, `llms.txt`), следить за индексацией блога, решать вопросы с языками сайта,
@@ -121,14 +123,15 @@ python .claude/skills/ga4-data/scripts/ga4.py properties | preset NAME | report 
   4. перед обсуждением эффективности сайта, трафика или SEO: сначала свежие данные, потом выводы.
   После обновления коммить только `dashboard/` и `_build/dashboard.py`; пуш — по просьбе пользователя. Контрольные даты: **~06.12.2026** — снимок индексации (проверить, что три корня курсов
   «копия, канонический не выбран» ушли после исправления canonical от 22.11); **~03.01.2027** — сравнить клики, показы, позицию и AI-переходы с точкой отсчёта (к этому времени у Search Console накопится ~2 месяца истории).
-- **SEO-дневник** (`_build/SEO_DIARY.md`, навык `.claude/skills/seo-diary/`): единый журнал между сессиями — история выполненных SEO/AI-SEO работ,
-  замеры GSC/GA4 в динамике, контрольные даты и бэклог рекомендаций. Перед началом любой SEO-задачи или анализа читай `_build/SEO_DIARY.md`,
-  а после правок или замеров добавляй новую запись сверху (и дублируй правки сайта в `EVENTS` в `_build/dashboard.py`). В дневнике храним только
-  агрегированные цифры и технические заметки — без ключей, токенов и сырых CSV.
-- **Доступ и секреты:** ключ сервисного аккаунта лежит вне репозитория: `~/.config/seo-access/service-account.json` (или `$GOOGLE_SA_KEY`); нужны `pip install google-auth requests`.
+- **SEO-дневник — ОБЯЗАТЕЛЬНАЯ фиксация всех SEO-активностей** (`_build/SEO_DIARY.md`, навык `.claude/skills/seo-diary/`): единый журнал между сессиями — история выполненных SEO/AI-SEO работ,
+  замеры GSC/Bing/GA4 в динамике, контрольные даты и бэклог рекомендаций. **Правило:**
+  1. Перед началом любой SEO-задачи или анализа обязательно прочитай `_build/SEO_DIARY.md`, чтобы быть в контексте прошлых работ.
+  2. **Любую активность по SEO** — и правки на сайте (мета-теги, canonical, sitemap, `llms.txt`, перелинковка, контент), и внешние действия пользователя (ручной запрос индексации конкретных URL в GSC, импорт в Bing/Brave, правки на WordPress и т. д.) — **обязательно фиксируй в `_build/SEO_DIARY.md`** (новая запись сверху с конкретными URL и датой), а ключевые вехи дублируй в `EVENTS` в `_build/dashboard.py`. Это нужно, чтобы в следующих сессиях понимать причины изменения метрик и объективно оценивать эффект от предпринятых усилий.
+  3. В дневнике храним только агрегированные цифры, URL и технические заметки — без ключей, токенов и сырых CSV.
+- **Доступ и секреты:** ключи лежат вне репозитория: Google — `~/.config/seo-access/service-account.json` (или `$GOOGLE_SA_KEY`), Bing Webmaster — `~/.config/seo-access/bing-api-key.txt` (или `$BING_API_KEY`); нужны `pip install google-auth requests`.
   **Ключи, токены, выгрузки CSV и дашборды с данными аналитики не клади в репозиторий и не коммить**: сайт публичный. CSV сохраняй вне репо (`--csv`).
-  Инструкция по настройке — в `.claude/skills/gsc-data/SKILL.md`.
-- Навыки `ai-seo` и `seo-audit` в `.claude/skills/` — сторонние, в git не попадают (`.gitignore`); `gsc-data` и `ga4-data` — наши, в git лежат.
+  Инструкции по настройке — в `.claude/skills/gsc-data/SKILL.md` и `.claude/skills/bing-data/SKILL.md`.
+- Навыки `ai-seo` и `seo-audit` в `.claude/skills/` — сторонние, в git не попадают (`.gitignore`); `gsc-data`, `bing-data`, `ga4-data` и `seo-diary` — наши, в git лежат.
 
 ### Старый блог на WordPress.com
 

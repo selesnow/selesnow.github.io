@@ -49,6 +49,8 @@ a{color:#93c5fd}
   <div class="card"><div id="base"></div></div>
   <h2>Поиск Google: клики и показы по дням</h2>
   <div class="card"><div class="chart"><canvas id="c1"></canvas></div><div class="note">Линии — правки сайта. Показы сглажены скользящим средним за 7 дней. Search Console отстаёт на 2–3 дня.</div></div>
+  <h2>Поиск Bing <span class="sub" style="font-weight:400">(индекс для ChatGPT и Copilot)</span></h2>
+  <div id="bing_sec"></div>
   <h2>Посещаемость по каналам, сессии в неделю</h2>
   <div class="card"><div class="chart"><canvas id="c2"></canvas></div></div>
   <h2>Индексация страниц из sitemap</h2>
@@ -91,7 +93,7 @@ function table(rows, head, fmtRow) {
   return `<table><thead><tr>${head.map((h, i) => `<th class="${i ? 'n' : ''}">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(fmtRow).join('')}</tbody></table>`;
 }
 
-$('meta').textContent = `Обновлено ${D.generated}. Search Console — по ${D.gsc_end}, GA4 — по ${D.ga_end}.`;
+$('meta').textContent = `Обновлено ${D.generated}. Search Console — по ${D.gsc_end}, GA4 — по ${D.ga_end}` + (D.bing_end ? `, Bing — по ${D.bing_end}.` : '.');
 
 // KPI
 const g = D.gsc_cur, gp = D.gsc_prev, a = D.ga_cur, ap = D.ga_prev;
@@ -175,7 +177,39 @@ $('t_pages').innerHTML = table(D.gsc_pages, ['Страница', 'клики', '
 $('t_queries').innerHTML = table(D.gsc_queries, ['Запрос', 'клики', 'показы', 'позиция'], r => `<tr><td>${esc(r[0])}</td><td class="n">${fmt(r[1])}</td><td class="n">${fmt(r[2])}</td><td class="n">${fmt(r[3], 'pos')}</td></tr>`);
 $('t_landing').innerHTML = table(D.ga_landing, ['Страница', 'сессии', 'вовлечённых'], r => `<tr><td class="u">${esc(dec(r[0]))}</td><td class="n">${fmt(r[1])}</td><td class="n">${(share(r[2], r[1]) * 100).toFixed(0)}%</td></tr>`);
 $('t_ai').innerHTML = table(D.ga_ai_sources, ['Источник', 'сессии'], r => `<tr><td>${esc(r[0])}</td><td class="n">${fmt(r[1])}</td></tr>`)
+  + (D.gsc_brand ? `<div class="note"><b>Брендовый поиск Google (90 дн.):</b> ${fmt(D.gsc_brand.clicks)} кликов, ${fmt(D.gsc_brand.impressions)} показов (ср. поз. ${fmt(D.gsc_brand.position, 'pos')}) — косвенный индикатор упоминаний в AI.</div>` : '')
   + '<div class="note">Многие ассистенты не передают реферер, поэтому часть переходов видна как «direct».</div>';
+
+// Bing Webmaster
+const bs = $('bing_sec');
+if (!D.bing_enabled) {
+  bs.innerHTML = '<div class="card"><div class="empty">Bing Webmaster API пока не подключён. Сохрани API-ключ в <code>~/.config/seo-access/bing-api-key.txt</code> (см. <code>.claude/skills/bing-data/SKILL.md</code>) и обнови дашборд.</div></div>';
+} else {
+  const bc = D.bing_cur, bp = D.bing_prev, cr = D.bing_crawl, bd = D.bing_daily || [];
+  bs.innerHTML =
+    '<div class="grid k4" style="margin-bottom:12px">' +
+      kpi('Клики из Bing (28 дн.)', bc && bc.clicks, bp && bp.clicks) +
+      kpi('Показы в Bing (28 дн.)', bc && bc.impressions, bp && bp.impressions) +
+      `<div class="card kpi"><div class="l">В индексе Bing</div><div class="v">${fmt(cr && cr.in_index)}</div><span class="d fl">${cr ? 'на ' + cr.date.split('-').reverse().join('.') : 'нет данных'}</span></div>` +
+      `<div class="card kpi"><div class="l">Ошибки обхода Bing</div><div class="v">${fmt(cr && cr.errors)}</div><span class="d fl">${cr ? 'пройдено: ' + fmt(cr.crawled) : 'нет данных'}</span></div>` +
+    '</div>' +
+    (bd.length
+      ? '<div class="card" style="margin-bottom:12px"><div class="chart"><canvas id="c_bing"></canvas></div><div class="note">Линии — правки сайта. Показы сглажены скользящим средним за 7 дней.</div></div>'
+      : '<div class="card" style="margin-bottom:12px"><div class="empty">Bing Webmaster API подключён, но статистика кликов и показов ещё не накопилась после импорта сайта (обычно появляется через 2–5 дней).</div></div>') +
+    '<div class="grid k2">' +
+      `<div class="card"><b>Страницы в поиске Bing</b> <span class="sub">(показы, 90 дней)</span><div id="t_bpages"></div></div>` +
+      `<div class="card"><b>Запросы в поиске Bing</b> <span class="sub">(показы, 90 дней)</span><div id="t_bqueries"></div></div>` +
+    '</div>';
+  if (bd.length) {
+    new Chart($('c_bing'), {data: {labels: bd.map(r => r[0]), datasets: [
+      {type: 'bar', label: 'Клики Bing', data: bd.map(r => r[1]), backgroundColor: '#34d399', yAxisID: 'y', order: 2},
+      {type: 'line', label: 'Показы Bing (7 дн.)', data: ma(bd.map(r => r[2]), 7), borderColor: '#22d3ee', backgroundColor: 'rgba(34,211,238,.15)', fill: true, pointRadius: 0, tension: .3, yAxisID: 'y1', order: 1}]},
+      options: {maintainAspectRatio: false, interaction: {mode: 'index', intersect: false}, scales: {x: {ticks: {maxTicksLimit: 9}}, y: {beginAtZero: true, title: {display: true, text: 'клики'}, ticks: {precision: 0}}, y1: {position: 'right', beginAtZero: true, grid: {drawOnChartArea: false}, title: {display: true, text: 'показы'}}}},
+      plugins: [eventLines]});
+  }
+  $('t_bpages').innerHTML = table(D.bing_pages, ['Страница', 'клики', 'показы', 'позиция'], r => `<tr><td class="u">${path(r[0])}</td><td class="n">${fmt(r[1])}</td><td class="n">${fmt(r[2])}</td><td class="n">${fmt(r[3], 'pos')}</td></tr>`);
+  $('t_bqueries').innerHTML = table(D.bing_queries, ['Запрос', 'клики', 'показы', 'позиция'], r => `<tr><td>${esc(r[0])}</td><td class="n">${fmt(r[1])}</td><td class="n">${fmt(r[2])}</td><td class="n">${fmt(r[3], 'pos')}</td></tr>`);
+}
 </script>
 </body>
 </html>

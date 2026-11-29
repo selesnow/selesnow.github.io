@@ -467,6 +467,43 @@
       "publisher": {
         "@id": "https://alexey-seleznev.pro/#person"
       }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Для каких рекламных и аналитических API есть R-пакеты?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "В коллекции собраны пакеты для Google Ads (rgoogleads), Facebook Marketing API (rfacebookstat), TikTok Ads (rtiktokads), LinkedIn Ads (rlinkedinads), Apple Ads (rappleads), YouTube API (rytstat), TGStat (rtgstat), AppsFlyer (rappsflyer), Mixpanel (rmixpanel), ActiveCampaign, Ringostat, Zoho Books, а также утилиты вроде timeperiodsR и getProxy."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Как установить пакеты — с CRAN или GitHub?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Пакеты с бейджем CRAN устанавливаются стандартной командой install.packages(\"имя_пакета\"). Пакеты, доступные только на GitHub, а также свежие версии в разработке устанавливаются через remotes::install_github(\"selesnow/имя_пакета\")."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Где найти документацию и примеры использования?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "В карточке каждого пакета собраны прямые ссылки на репозиторий GitHub, страницу CRAN, веб-документацию pkgdown (если она опубликована), а также видеоуроки и статьи с разбором практических кейсов."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Как отличить активные пакеты от архивных?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Активные пакеты находятся в основном каталоге в верхней части страницы. Архивные пакеты вынесены в отдельный блок внизу и помечены бейджем «Архив»."
+          }
+        }
+      ]
     }
   ]
 }
@@ -1364,6 +1401,44 @@
         <div data-filter-empty class="hidden bento-glass no-lift p-10 text-center text-slate-400 rounded-3xl">
             <i class="fa-solid fa-magnifying-glass text-3xl text-purple-400/60 mb-4"></i>
             <p><span class="ru-text">Ничего не найдено — попробуйте изменить фильтр или запрос.</span><span class="ua-text">Нічого не знайдено — спробуйте змінити фільтр або запит.</span><span class="en-text">Nothing found — try another filter or query.</span></p>
+        </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" class="px-6 max-w-5xl mx-auto pb-16 relative z-10">
+        <h2 class="text-3xl font-extrabold mb-8 flex items-center gap-4 outfit-font" data-aos="fade-up">
+            <div class="w-12 h-12 bg-purple-500/20 flex items-center justify-center rounded-2xl border border-purple-500/30"><i class="fa-solid fa-circle-question text-purple-400 text-xl"></i></div>
+            <span class="ru-text">Частые вопросы</span><span class="ua-text">Часті запитання</span><span class="en-text">FAQ</span>
+        </h2>
+        <div class="space-y-3" data-aos="fade-up">
+            <details class="bento-glass no-lift rounded-2xl p-6 group">
+                <summary class="flex items-center justify-between gap-4 cursor-pointer list-none font-bold text-white outfit-font text-lg">
+                    <span><span class="ru-text">Для каких рекламных и аналитических API есть R-пакеты?</span><span class="ua-text">Для яких рекламних та аналітичних API є R-пакети?</span><span class="en-text">Which advertising and analytics APIs do these R packages cover?</span></span>
+                    <i class="fa-solid fa-plus text-purple-400 text-sm shrink-0 transition-transform duration-300 group-open:rotate-45"></i>
+                </summary>
+                <p class="mt-4 pt-4 border-t border-white/5 text-sm md:text-base text-slate-300 leading-relaxed font-light"><span class="ru-text">В коллекции собраны пакеты для Google Ads (rgoogleads), Facebook Marketing API (rfacebookstat), TikTok Ads (rtiktokads), LinkedIn Ads (rlinkedinads), Apple Ads (rappleads), YouTube API (rytstat), TGStat (rtgstat), AppsFlyer (rappsflyer), Mixpanel (rmixpanel), ActiveCampaign, Ringostat, Zoho Books, а также утилиты вроде timeperiodsR и getProxy.</span><span class="ua-text">У колекції зібрані пакети для Google Ads (rgoogleads), Facebook Marketing API (rfacebookstat), TikTok Ads (rtiktokads), LinkedIn Ads (rlinkedinads), Apple Ads (rappleads), YouTube API (rytstat), TGStat (rtgstat), AppsFlyer (rappsflyer), Mixpanel (rmixpanel), ActiveCampaign, Ringostat, Zoho Books, а також утиліти на кшталт timeperiodsR і getProxy.</span><span class="en-text">The collection covers Google Ads (rgoogleads), Facebook Marketing API (rfacebookstat), TikTok Ads (rtiktokads), LinkedIn Ads (rlinkedinads), Apple Ads (rappleads), YouTube APIs (rytstat), TGStat (rtgstat), AppsFlyer (rappsflyer), Mixpanel (rmixpanel), ActiveCampaign, Ringostat, Zoho Books, plus utilities like timeperiodsR and getProxy.</span></p>
+            </details>
+            <details class="bento-glass no-lift rounded-2xl p-6 group">
+                <summary class="flex items-center justify-between gap-4 cursor-pointer list-none font-bold text-white outfit-font text-lg">
+                    <span><span class="ru-text">Как установить пакеты — с CRAN или GitHub?</span><span class="ua-text">Як встановити пакети — з CRAN чи GitHub?</span><span class="en-text">How do I install the packages — from CRAN or GitHub?</span></span>
+                    <i class="fa-solid fa-plus text-purple-400 text-sm shrink-0 transition-transform duration-300 group-open:rotate-45"></i>
+                </summary>
+                <p class="mt-4 pt-4 border-t border-white/5 text-sm md:text-base text-slate-300 leading-relaxed font-light"><span class="ru-text">Пакеты с бейджем CRAN устанавливаются стандартной командой install.packages(&quot;имя_пакета&quot;). Пакеты, доступные только на GitHub, а также свежие версии в разработке устанавливаются через remotes::install_github(&quot;selesnow/имя_пакета&quot;).</span><span class="ua-text">Пакети з бейджем CRAN встановлюються стандартною командою install.packages(&quot;ім&#x27;я_пакета&quot;). Пакети, доступні лише на GitHub, а також свіжі версії в розробці встановлюються через remotes::install_github(&quot;selesnow/ім&#x27;я_пакета&quot;).</span><span class="en-text">Packages with the CRAN badge install via install.packages(&quot;package_name&quot;). GitHub-only packages and development versions install via remotes::install_github(&quot;selesnow/package_name&quot;).</span></p>
+            </details>
+            <details class="bento-glass no-lift rounded-2xl p-6 group">
+                <summary class="flex items-center justify-between gap-4 cursor-pointer list-none font-bold text-white outfit-font text-lg">
+                    <span><span class="ru-text">Где найти документацию и примеры использования?</span><span class="ua-text">Де знайти документацію та приклади використання?</span><span class="en-text">Where can I find documentation and code examples?</span></span>
+                    <i class="fa-solid fa-plus text-purple-400 text-sm shrink-0 transition-transform duration-300 group-open:rotate-45"></i>
+                </summary>
+                <p class="mt-4 pt-4 border-t border-white/5 text-sm md:text-base text-slate-300 leading-relaxed font-light"><span class="ru-text">В карточке каждого пакета собраны прямые ссылки на репозиторий GitHub, страницу CRAN, веб-документацию pkgdown (если она опубликована), а также видеоуроки и статьи с разбором практических кейсов.</span><span class="ua-text">У картці кожного пакета зібрані прямі посилання на репозиторій GitHub, сторінку CRAN, вебдокументацію pkgdown (якщо вона опублікована), а також відеоуроки та статті з розбором практичних кейсів.</span><span class="en-text">Each package card links directly to its GitHub repository, CRAN page, pkgdown documentation site (when available), plus video tutorials and articles with practical examples.</span></p>
+            </details>
+            <details class="bento-glass no-lift rounded-2xl p-6 group">
+                <summary class="flex items-center justify-between gap-4 cursor-pointer list-none font-bold text-white outfit-font text-lg">
+                    <span><span class="ru-text">Как отличить активные пакеты от архивных?</span><span class="ua-text">Як відрізнити активні пакети від архівних?</span><span class="en-text">How can I tell active packages from archived ones?</span></span>
+                    <i class="fa-solid fa-plus text-purple-400 text-sm shrink-0 transition-transform duration-300 group-open:rotate-45"></i>
+                </summary>
+                <p class="mt-4 pt-4 border-t border-white/5 text-sm md:text-base text-slate-300 leading-relaxed font-light"><span class="ru-text">Активные пакеты находятся в основном каталоге в верхней части страницы. Архивные пакеты вынесены в отдельный блок внизу и помечены бейджем «Архив».</span><span class="ua-text">Активні пакети знаходяться в основному каталозі у верхній частині сторінки. Архівні пакети винесені в окремий блок унизу й позначені бейджем «Архів».</span><span class="en-text">Active packages are listed in the main catalog at the top of the page. Archived packages are grouped in a separate section below and labeled with an “Archived” badge.</span></p>
+            </details>
         </div>
     </section>
 

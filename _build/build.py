@@ -122,8 +122,8 @@ def landing_jsonld():
     return {'@context': 'https://schema.org', '@graph': [PERSON, WEBSITE]}
 
 
-def page_jsonld(slug, name, description, items=None):
-    """JSON-LD для внутренней страницы: раздел сайта, автор, хлебные крошки и, при наличии, список элементов."""
+def page_jsonld(slug, name, description, items=None, faq=None):
+    """JSON-LD для внутренней страницы: раздел сайта, автор, хлебные крошки и, при наличии, список элементов и FAQPage."""
     url = f'{SITE}/{slug}/'
     page = {
         '@type': 'CollectionPage',
@@ -147,7 +147,39 @@ def page_jsonld(slug, name, description, items=None):
             'numberOfItems': len(items),
             'itemListElement': [{'@type': 'ListItem', 'position': i, 'item': it} for i, it in enumerate(items, 1)],
         }
-    return {'@context': 'https://schema.org', '@graph': [page, PERSON, WEBSITE]}
+    graph = [page, PERSON, WEBSITE]
+    if faq:
+        graph.append({
+            '@type': 'FAQPage',
+            'mainEntity': [{
+                '@type': 'Question',
+                'name': q[0],
+                'acceptedAnswer': {'@type': 'Answer', 'text': a[0]},
+            } for q, a in faq],
+        })
+    return {'@context': 'https://schema.org', '@graph': graph}
+
+
+def faq_section(faq_items):
+    rows = ''.join(f'''
+            <details class="bento-glass no-lift rounded-2xl p-6 group">
+                <summary class="flex items-center justify-between gap-4 cursor-pointer list-none font-bold text-white outfit-font text-lg">
+                    <span>{T(esc(q[0]), esc(q[1]), esc(q[2]))}</span>
+                    <i class="fa-solid fa-plus text-purple-400 text-sm shrink-0 transition-transform duration-300 group-open:rotate-45"></i>
+                </summary>
+                <p class="mt-4 pt-4 border-t border-white/5 text-sm md:text-base text-slate-300 leading-relaxed font-light">{T(esc(a[0]), esc(a[1]), esc(a[2]))}</p>
+            </details>''' for q, a in faq_items)
+    return f'''
+    <!-- FAQ -->
+    <section id="faq" class="px-6 max-w-5xl mx-auto pb-16 relative z-10">
+        <h2 class="text-3xl font-extrabold mb-8 flex items-center gap-4 outfit-font" data-aos="fade-up">
+            <div class="w-12 h-12 bg-purple-500/20 flex items-center justify-center rounded-2xl border border-purple-500/30"><i class="fa-solid fa-circle-question text-purple-400 text-xl"></i></div>
+            {T('Частые вопросы', 'Часті запитання', 'FAQ')}
+        </h2>
+        <div class="space-y-3" data-aos="fade-up">{rows}
+        </div>
+    </section>
+'''
 
 
 def course_items(courses):
@@ -696,10 +728,36 @@ def build_courses():
             </div>
         </article>''')
 
+    courses_faq = [
+        (('Бесплатные ли курсы и нужна ли регистрация?',
+          'Чи безкоштовні курси та чи потрібна реєстрація?',
+          'Are the courses free and do I need to sign up?'),
+         ('Все 7 авторских курсов на этой странице полностью бесплатны и открыты без регистрации. Видеолекции опубликованы на YouTube, а методички, код и практические задания доступны прямо на сайтах курсов и в GitHub.',
+          'Усі 7 авторських курсів на цій сторінці повністю безкоштовні й відкриті без реєстрації. Відеолекції опубліковані на YouTube, а методички, код і практичні завдання доступні просто на сайтах курсів і на GitHub.',
+          'All 7 original courses on this page are completely free with no registration required. Video lectures are on YouTube, while handbooks, code examples and exercises are openly available on the course sites and GitHub.')),
+        (('С какого курса начать изучение R с нуля?',
+          'З якого курсу почати вивчення R з нуля?',
+          'Which course should I start with if I am new to R?'),
+         ('Если вы раньше работали в таблицах, начните с «Язык R для пользователей Excel». Для старта с фокусом на маркетинг и автоматизацию отчётности подойдёт «Язык R для интернет-маркетинга». Далее переходите к dplyr, циклам и продвинутым курсам.',
+          'Якщо ви раніше працювали в таблицях, почніть із «Мова R для користувачів Excel». Для старту з фокусом на маркетинг і автоматизацію звітності підійде «Мова R для інтернет-маркетингу». Далі переходьте до dplyr, циклів і просунутих курсів.',
+          'If you come from spreadsheets, start with “R for Excel Users”. For a marketing and reporting automation track, start with “R for Digital Marketing”. From there, move on to dplyr, loops and advanced courses.')),
+        (('Какие продвинутые темы охватывают курсы?',
+          'Які просунуті теми охоплюють курси?',
+          'What advanced topics do the courses cover?'),
+         ('Продвинутая линейка включает функциональное программирование и параллельные вычисления (циклы и функционалы), создание Telegram-ботов на R, разработку и публикацию собственных R-пакетов на CRAN, а также создание AI-инструментов и RAG-решений на R.',
+          'Просунута лінійка включає функціональне програмування та паралельні обчислення (цикли й функціонали), створення Telegram-ботів на R, розробку й публікацію власних R-пакетів на CRAN, а також створення AI-інструментів і RAG-рішень на R.',
+          'The advanced track covers functional programming and parallel computing, building Telegram bots in R, developing and publishing your own R packages to CRAN, and building AI tools and RAG workflows in R.')),
+        (('На каком языке записаны курсы и где взять материалы?',
+          'Якою мовою записані курси та де взяти матеріали?',
+          'What language are the courses in and where are the materials?'),
+         ('Видеолекции и учебники записаны на русском языке, весь код и примеры универсальны. Ссылки на YouTube-плейлисты, веб-учебники и репозитории с кодом на GitHub находятся прямо в карточке каждого курса.',
+          'Відеолекції та підручники записані російською мовою, весь код і приклади універсальні. Посилання на YouTube-плейлисти, вебпідручники та репозиторії з кодом на GitHub є просто в картці кожного курсу.',
+          'Video lectures and web books are in Russian, while all R code and scripts are universal. Direct links to YouTube playlists, handbooks and GitHub repositories are included inside each course card.')),
+    ]
     free = len(courses)
     courses_desc = 'Бесплатные авторские курсы Алексея Селезнёва по языку R: от R для пользователей Excel до разработки пакетов, Telegram-ботов и AI-инструментов.'
     page = head('courses', 'Курсы по языку R | Алексей Селезнёв', courses_desc,
-                jsonld=page_jsonld('courses', 'Курсы по языку R', courses_desc, course_items(courses)))
+                jsonld=page_jsonld('courses', 'Курсы по языку R', courses_desc, course_items(courses), faq=courses_faq))
     page += nav('courses')
     page += hero('fa-solid fa-graduation-cap', T('Обучение', 'Навчання', 'Learning'),
                  T('Авторские <span class="text-gradient">курсы</span>', 'Авторські <span class="text-gradient">курси</span>', 'Original <span class="text-gradient">Courses</span>'),
@@ -753,7 +811,7 @@ def build_courses():
         </div>
     </section>
 '''
-    page += cta_block() + footer() + tail()
+    page += faq_section(courses_faq) + cta_block() + footer() + tail()
     write('courses', page)
 
 
@@ -1511,9 +1569,35 @@ def build_opensource():
             </div>
         </div>'''
 
+    os_faq = [
+        (('Для каких рекламных и аналитических API есть R-пакеты?',
+          'Для яких рекламних та аналітичних API є R-пакети?',
+          'Which advertising and analytics APIs do these R packages cover?'),
+         ('В коллекции собраны пакеты для Google Ads (rgoogleads), Facebook Marketing API (rfacebookstat), TikTok Ads (rtiktokads), LinkedIn Ads (rlinkedinads), Apple Ads (rappleads), YouTube API (rytstat), TGStat (rtgstat), AppsFlyer (rappsflyer), Mixpanel (rmixpanel), ActiveCampaign, Ringostat, Zoho Books, а также утилиты вроде timeperiodsR и getProxy.',
+          'У колекції зібрані пакети для Google Ads (rgoogleads), Facebook Marketing API (rfacebookstat), TikTok Ads (rtiktokads), LinkedIn Ads (rlinkedinads), Apple Ads (rappleads), YouTube API (rytstat), TGStat (rtgstat), AppsFlyer (rappsflyer), Mixpanel (rmixpanel), ActiveCampaign, Ringostat, Zoho Books, а також утиліти на кшталт timeperiodsR і getProxy.',
+          'The collection covers Google Ads (rgoogleads), Facebook Marketing API (rfacebookstat), TikTok Ads (rtiktokads), LinkedIn Ads (rlinkedinads), Apple Ads (rappleads), YouTube APIs (rytstat), TGStat (rtgstat), AppsFlyer (rappsflyer), Mixpanel (rmixpanel), ActiveCampaign, Ringostat, Zoho Books, plus utilities like timeperiodsR and getProxy.')),
+        (('Как установить пакеты — с CRAN или GitHub?',
+          'Як встановити пакети — з CRAN чи GitHub?',
+          'How do I install the packages — from CRAN or GitHub?'),
+         ('Пакеты с бейджем CRAN устанавливаются стандартной командой install.packages("имя_пакета"). Пакеты, доступные только на GitHub, а также свежие версии в разработке устанавливаются через remotes::install_github("selesnow/имя_пакета").',
+          'Пакети з бейджем CRAN встановлюються стандартною командою install.packages("ім\'я_пакета"). Пакети, доступні лише на GitHub, а також свіжі версії в розробці встановлюються через remotes::install_github("selesnow/ім\'я_пакета").',
+          'Packages with the CRAN badge install via install.packages("package_name"). GitHub-only packages and development versions install via remotes::install_github("selesnow/package_name").')),
+        (('Где найти документацию и примеры использования?',
+          'Де знайти документацію та приклади використання?',
+          'Where can I find documentation and code examples?'),
+         ('В карточке каждого пакета собраны прямые ссылки на репозиторий GitHub, страницу CRAN, веб-документацию pkgdown (если она опубликована), а также видеоуроки и статьи с разбором практических кейсов.',
+          'У картці кожного пакета зібрані прямі посилання на репозиторій GitHub, сторінку CRAN, вебдокументацію pkgdown (якщо вона опублікована), а також відеоуроки та статті з розбором практичних кейсів.',
+          'Each package card links directly to its GitHub repository, CRAN page, pkgdown documentation site (when available), plus video tutorials and articles with practical examples.')),
+        (('Как отличить активные пакеты от архивных?',
+          'Як відрізнити активні пакети від архівних?',
+          'How can I tell active packages from archived ones?'),
+         ('Активные пакеты находятся в основном каталоге в верхней части страницы. Архивные пакеты вынесены в отдельный блок внизу и помечены бейджем «Архив».',
+          'Активні пакети знаходяться в основному каталозі у верхній частині сторінки. Архівні пакети винесені в окремий блок унизу й позначені бейджем «Архів».',
+          'Active packages are listed in the main catalog at the top of the page. Archived packages are grouped in a separate section below and labeled with an “Archived” badge.')),
+    ]
     os_desc = f'{len(pkgs)} open source {plural_ru(len(pkgs), "R-пакет", "R-пакета", "R-пакетов")} Алексея Селезнёва для работы с API Google Ads, Facebook, TikTok, LinkedIn, Apple Ads, YouTube, TGStat, AppsFlyer и других сервисов. Более {total_dl // 100000 * 100}k скачиваний с CRAN.'
     page = head('opensource', 'Open Source R-пакеты | Алексей Селезнёв', os_desc,
-                jsonld=page_jsonld('opensource', 'Open Source R-пакеты', os_desc, package_items(pkgs)))
+                jsonld=page_jsonld('opensource', 'Open Source R-пакеты', os_desc, package_items(pkgs), faq=os_faq))
     page += nav('opensource')
     page += hero('fa-solid fa-code-branch', 'Open Source',
                  T('R-<span class="text-gradient">пакеты</span>', 'R-<span class="text-gradient">пакети</span>', 'R <span class="text-gradient">Packages</span>'),
@@ -1549,7 +1633,7 @@ def build_opensource():
         {empty_state()}
     </section>
 '''
-    page += cta_block() + footer() + tail().replace('    <script src="../assets/site.js"></script>', '    <script src="../assets/site.js"></script>' + OPENSOURCE_JS)
+    page += faq_section(os_faq) + cta_block() + footer() + tail().replace('    <script src="../assets/site.js"></script>', '    <script src="../assets/site.js"></script>' + OPENSOURCE_JS)
     write('opensource', page)
 
 

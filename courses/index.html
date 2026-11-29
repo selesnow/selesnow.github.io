@@ -283,6 +283,43 @@
       "publisher": {
         "@id": "https://alexey-seleznev.pro/#person"
       }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Бесплатные ли курсы и нужна ли регистрация?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Все 7 авторских курсов на этой странице полностью бесплатны и открыты без регистрации. Видеолекции опубликованы на YouTube, а методички, код и практические задания доступны прямо на сайтах курсов и в GitHub."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "С какого курса начать изучение R с нуля?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Если вы раньше работали в таблицах, начните с «Язык R для пользователей Excel». Для старта с фокусом на маркетинг и автоматизацию отчётности подойдёт «Язык R для интернет-маркетинга». Далее переходите к dplyr, циклам и продвинутым курсам."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Какие продвинутые темы охватывают курсы?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Продвинутая линейка включает функциональное программирование и параллельные вычисления (циклы и функционалы), создание Telegram-ботов на R, разработку и публикацию собственных R-пакетов на CRAN, а также создание AI-инструментов и RAG-решений на R."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "На каком языке записаны курсы и где взять материалы?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Видеолекции и учебники записаны на русском языке, весь код и примеры универсальны. Ссылки на YouTube-плейлисты, веб-учебники и репозитории с кодом на GitHub находятся прямо в карточке каждого курса."
+          }
+        }
+      ]
     }
   ]
 }
@@ -888,6 +925,44 @@
                     </div>
                 </div>
             </div>
+        </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" class="px-6 max-w-5xl mx-auto pb-16 relative z-10">
+        <h2 class="text-3xl font-extrabold mb-8 flex items-center gap-4 outfit-font" data-aos="fade-up">
+            <div class="w-12 h-12 bg-purple-500/20 flex items-center justify-center rounded-2xl border border-purple-500/30"><i class="fa-solid fa-circle-question text-purple-400 text-xl"></i></div>
+            <span class="ru-text">Частые вопросы</span><span class="ua-text">Часті запитання</span><span class="en-text">FAQ</span>
+        </h2>
+        <div class="space-y-3" data-aos="fade-up">
+            <details class="bento-glass no-lift rounded-2xl p-6 group">
+                <summary class="flex items-center justify-between gap-4 cursor-pointer list-none font-bold text-white outfit-font text-lg">
+                    <span><span class="ru-text">Бесплатные ли курсы и нужна ли регистрация?</span><span class="ua-text">Чи безкоштовні курси та чи потрібна реєстрація?</span><span class="en-text">Are the courses free and do I need to sign up?</span></span>
+                    <i class="fa-solid fa-plus text-purple-400 text-sm shrink-0 transition-transform duration-300 group-open:rotate-45"></i>
+                </summary>
+                <p class="mt-4 pt-4 border-t border-white/5 text-sm md:text-base text-slate-300 leading-relaxed font-light"><span class="ru-text">Все 7 авторских курсов на этой странице полностью бесплатны и открыты без регистрации. Видеолекции опубликованы на YouTube, а методички, код и практические задания доступны прямо на сайтах курсов и в GitHub.</span><span class="ua-text">Усі 7 авторських курсів на цій сторінці повністю безкоштовні й відкриті без реєстрації. Відеолекції опубліковані на YouTube, а методички, код і практичні завдання доступні просто на сайтах курсів і на GitHub.</span><span class="en-text">All 7 original courses on this page are completely free with no registration required. Video lectures are on YouTube, while handbooks, code examples and exercises are openly available on the course sites and GitHub.</span></p>
+            </details>
+            <details class="bento-glass no-lift rounded-2xl p-6 group">
+                <summary class="flex items-center justify-between gap-4 cursor-pointer list-none font-bold text-white outfit-font text-lg">
+                    <span><span class="ru-text">С какого курса начать изучение R с нуля?</span><span class="ua-text">З якого курсу почати вивчення R з нуля?</span><span class="en-text">Which course should I start with if I am new to R?</span></span>
+                    <i class="fa-solid fa-plus text-purple-400 text-sm shrink-0 transition-transform duration-300 group-open:rotate-45"></i>
+                </summary>
+                <p class="mt-4 pt-4 border-t border-white/5 text-sm md:text-base text-slate-300 leading-relaxed font-light"><span class="ru-text">Если вы раньше работали в таблицах, начните с «Язык R для пользователей Excel». Для старта с фокусом на маркетинг и автоматизацию отчётности подойдёт «Язык R для интернет-маркетинга». Далее переходите к dplyr, циклам и продвинутым курсам.</span><span class="ua-text">Якщо ви раніше працювали в таблицях, почніть із «Мова R для користувачів Excel». Для старту з фокусом на маркетинг і автоматизацію звітності підійде «Мова R для інтернет-маркетингу». Далі переходьте до dplyr, циклів і просунутих курсів.</span><span class="en-text">If you come from spreadsheets, start with “R for Excel Users”. For a marketing and reporting automation track, start with “R for Digital Marketing”. From there, move on to dplyr, loops and advanced courses.</span></p>
+            </details>
+            <details class="bento-glass no-lift rounded-2xl p-6 group">
+                <summary class="flex items-center justify-between gap-4 cursor-pointer list-none font-bold text-white outfit-font text-lg">
+                    <span><span class="ru-text">Какие продвинутые темы охватывают курсы?</span><span class="ua-text">Які просунуті теми охоплюють курси?</span><span class="en-text">What advanced topics do the courses cover?</span></span>
+                    <i class="fa-solid fa-plus text-purple-400 text-sm shrink-0 transition-transform duration-300 group-open:rotate-45"></i>
+                </summary>
+                <p class="mt-4 pt-4 border-t border-white/5 text-sm md:text-base text-slate-300 leading-relaxed font-light"><span class="ru-text">Продвинутая линейка включает функциональное программирование и параллельные вычисления (циклы и функционалы), создание Telegram-ботов на R, разработку и публикацию собственных R-пакетов на CRAN, а также создание AI-инструментов и RAG-решений на R.</span><span class="ua-text">Просунута лінійка включає функціональне програмування та паралельні обчислення (цикли й функціонали), створення Telegram-ботів на R, розробку й публікацію власних R-пакетів на CRAN, а також створення AI-інструментів і RAG-рішень на R.</span><span class="en-text">The advanced track covers functional programming and parallel computing, building Telegram bots in R, developing and publishing your own R packages to CRAN, and building AI tools and RAG workflows in R.</span></p>
+            </details>
+            <details class="bento-glass no-lift rounded-2xl p-6 group">
+                <summary class="flex items-center justify-between gap-4 cursor-pointer list-none font-bold text-white outfit-font text-lg">
+                    <span><span class="ru-text">На каком языке записаны курсы и где взять материалы?</span><span class="ua-text">Якою мовою записані курси та де взяти матеріали?</span><span class="en-text">What language are the courses in and where are the materials?</span></span>
+                    <i class="fa-solid fa-plus text-purple-400 text-sm shrink-0 transition-transform duration-300 group-open:rotate-45"></i>
+                </summary>
+                <p class="mt-4 pt-4 border-t border-white/5 text-sm md:text-base text-slate-300 leading-relaxed font-light"><span class="ru-text">Видеолекции и учебники записаны на русском языке, весь код и примеры универсальны. Ссылки на YouTube-плейлисты, веб-учебники и репозитории с кодом на GitHub находятся прямо в карточке каждого курса.</span><span class="ua-text">Відеолекції та підручники записані російською мовою, весь код і приклади універсальні. Посилання на YouTube-плейлисти, вебпідручники та репозиторії з кодом на GitHub є просто в картці кожного курсу.</span><span class="en-text">Video lectures and web books are in Russian, while all R code and scripts are universal. Direct links to YouTube playlists, handbooks and GitHub repositories are included inside each course card.</span></p>
+            </details>
         </div>
     </section>
 
