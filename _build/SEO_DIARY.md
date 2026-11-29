@@ -26,7 +26,7 @@
 | Дата | Что проверить | Инструмент | Статус |
 |---|---|---|---|
 | **~2026-12-06** | Полный срез индексации 211 URL в GSC (ушли ли 3 дубля курсов и проиндексировались ли 3 статьи блога) + первые данные из Bing Webmaster API (`InIndex`, клики, показы) | `python _build/dashboard.py --index` | Ожидает |
-| **~2026-12-20** | Разбор CTR страниц в топ-5–10 с нулевыми кликами (главная `/`, `/rgoogleads/ru.html`, топ-статьи блога) и план правок `title`/`description` | `gsc.py query --dims page,query` | Ожидает |
+| **~2026-12-20** | Разбор CTR страниц в топ-5–10 с нулевыми кликами (главная `/`, `/rgoogleads/ru.html`, топ-статьи блога) + проверка индексации 5 отправленных URL в Brave Search (`site:alexey-seleznev.pro`) | `gsc.py query --dims page,query` + Brave Search | Ожидает |
 | **~2027-01-03** | Сравнение с точкой отсчёта (накопится ~2 месяца истории GSC): клики, показы, позиции, блог, AI-переходы | `python _build/dashboard.py` | Ожидает |
 
 ---
@@ -36,7 +36,7 @@
 ### Высокий приоритет
 - [x] **Ускорить переобход 3 корней курсов в GSC UI (2026-11-29):** вручную запрошена индексация для `r_package_course/`, `build_telegram_bot_using_r/`, `r4excel_users/`. Проверить результат на срезе `~2026-12-06`.
 - [x] **Импорт в Bing Webmaster Tools (2026-11-29):** сайт импортирован в Bing, `sitemap.xml` принят (`Success`, 212 URL), добавлен навык `bing-data`, подключён API-ключ (`~/.config/seo-access/bing-api-key.txt`) и блок Bing в `/dashboard/`. Первые цифры кликов/показов и `InIndex` проверить на срезе `~2026-12-06`.
-- [ ] **Индексация в Brave Search (AI SEO для Claude):** проверка `site:alexey-seleznev.pro` от 2026-11-29 показала всего 5 старых страниц (`appauth`, `galigor`, `rgoogleads/ru.html`, `build_telegram_bot_using_r/решение-задач.html`, `rtgstat`) — нет главной, `/acpgram/`, `/courses/`, `/opensource/` и `/blog/`. Отправить ключевые URL на `https://search.brave.com/submit-url` и перепроверить на срезе `~2026-12-20`.
+- [x] **Индексация в Brave Search (AI SEO для Claude, 2026-11-29):** проверка `site:alexey-seleznev.pro` показала всего 5 старых страниц; через `search.brave.com/submit-url` отправлены 5 ключевых URL (`/`, `/acpgram/`, `/courses/`, `/opensource/`, `/blog/`). Перепроверить индексацию на срезе `~2026-12-20`.
 
 ### Средний приоритет (после накопления данных)
 - [ ] **Оптимизация `title` и `meta description` для повышения CTR** у страниц в топ-5–10 с показами без кликов:
@@ -61,7 +61,12 @@
 - Сайт импортирован в **Bing Webmaster Tools** (`https://alexey-seleznev.pro/` подтверждён, `sitemap.xml` принят со статусом `Success`, **212 URL**, `lastCrawled=2026-11-29`).
 - Добавлен навык `bing-data` (`.claude/skills/bing-data/`), подключён Bing Webmaster API в `_build/dashboard.py` и добавлен блок Bing на `/dashboard/` (важно для AI SEO — индекс Bing используют ChatGPT и Copilot). Событие `2026-11-29` добавлено в `EVENTS` дашборда.
 - **GEO-оптимизация флагманских страниц:** добавлены трёхъязычные FAQ-аккордеоны (`<details>`) и разметка `schema.org` `FAQPage` JSON-LD на `/courses/` и `/opensource/` (на `/acpgram/` FAQ + `FAQPage` уже есть, `robots.txt` открыт для всех AI-краулеров). В дашборд добавлен расчёт брендовых запросов Google (`gsc_brand`) как косвенный индикатор AI-упоминаний.
-- **Проверка Brave Search (индекс для Claude):** `site:alexey-seleznev.pro` показывает всего 5 старых подстраниц (`appauth`, `galigor`, `rgoogleads/ru.html`, `build_telegram_bot_using_r/решение-задач.html`, `rtgstat`); главная, `/acpgram/`, `/courses/`, `/opensource/` и `/blog/` отсутствуют в индексе Brave.
+- **Brave Search (индекс для Claude):** проверка `site:alexey-seleznev.pro` показала всего 5 старых подстраниц (`appauth`, `galigor`, `rgoogleads/ru.html`, `build_telegram_bot_using_r/решение-задач.html`, `rtgstat`); вручную через `https://search.brave.com/submit-url` отправлены на индексацию 5 ключевых URL:
+  - `https://alexey-seleznev.pro/`
+  - `https://alexey-seleznev.pro/acpgram/`
+  - `https://alexey-seleznev.pro/courses/`
+  - `https://alexey-seleznev.pro/opensource/`
+  - `https://alexey-seleznev.pro/blog/`
 - Заведён этот SEO-дневник (`_build/SEO_DIARY.md`), навык `.claude/skills/seo-diary/` и единый файл инструкций `AGENTS.md`.
 
 **Динамика GSC (90 дн. / с 2026-10-24, к точке отсчёта 21.11):**
