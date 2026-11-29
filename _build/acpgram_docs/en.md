@@ -309,7 +309,7 @@ While the agent is working, the bot shows a draft message:
 
 {{shot: progress-2 | The same draft at another moment: a step the agent has already completed}}
 
-The final answer arrives formatted: headings, lists, tables, code blocks. At the end there is a collapsed “Work log” block with all the steps and a footer: the agent, the actual model, the reasoning level, tokens, cost (for Claude Code and OpenCode), the project and the response time.
+The final answer arrives formatted: headings, lists, tables, code blocks. At the end there is a collapsed “Work log” block with all the steps and a footer: the agent, the actual model, the reasoning level, tokens, context window usage (when the agent reports it), cost (for Claude Code and OpenCode), the project and the response time.
 
 If Telegram fails to accept the final message temporarily, the bot retries; if formatting fails, it sends plain text. If the bot restarts while the agent is working, the request is marked as interrupted: you get a clear message instead of silence.
 
@@ -366,7 +366,7 @@ Whether requests come at all depends on the [access level](#access-levels).
 
 ### Quick reply buttons {#quick-replies}
 
-When the agent offers a choice (“Which option should I apply?”), the options arrive as buttons right in its answer. Pressing one sends the option’s text to the agent as your message.
+When the agent offers a choice (“Which option should I apply?”), the options arrive as buttons right in its answer. Pressing one sends the option’s text to the agent as your message. The bot recognizes the `[[ask: …]]` marker when it is on its own line outside a code block; inside backticks or a code block it stays plain text.
 
 {{shot: quick-reply | A question from the agent with quick reply buttons}}
 
@@ -384,7 +384,7 @@ Reply to a message from the agent with a fragment of it selected: the agent gets
 
 The `/stop` command or the stop button under the draft interrupts the running request, and terminates the agent process if it did not respond to the cancellation. The session stays: you can write the next message right away.
 
-A typo in a command (`/modle`) is not sent to the agent: the bot asks whether you meant `/model`. The bot answers a voice message, video or sticker with a hint.
+A typo in a command (`/modle`) is not sent to the agent: the bot asks whether you meant `/model`. Commands reported by the agent itself are sent straight to it and are not treated as typos. The bot answers a voice message, video or sticker with a hint.
 
 ## Projects {#projects}
 
