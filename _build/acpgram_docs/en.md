@@ -843,6 +843,7 @@ The `.env` file contains the token and keys: do not commit it or send it to anyo
 | `TELEGRAM_BOT_TOKEN` | the bot token. Required |
 | `ALLOWED_USER_ID` | the numeric Telegram ID of the main administrator. Required |
 | `DEFAULT_ENGINE` | the default agent: `gemini`, `claude`, `agy`, `codex`, `opencode` or `qwen`. If it is not installed, the bot does not start. Grok cannot be set here — select it with `/engine` |
+| `API_KEY_PROXY` | `1` enables a local API-key proxy: the agent receives a short-lived token and the real key stays in the bot process. Supported: `gemini`, `claude`, `agy`, `codex` and `qwen`; `grok` and `opencode` are unavailable when the proxy is on. The bot does not start without a running proxy |
 | `DEFAULT_LANG` | the bot language when the user’s Telegram language is not Russian, Ukrainian or English: `en` (default), `ru` or `uk` |
 | `ACPGRAM_LANG` | the language of the `acpgram` commands in the terminal: `ru`, `uk` or `en`. Usually not needed: the language is taken from the system |
 | `ACPGRAM_HOME` | the data folder when installed through npm (`~/.acpgram` by default) |
@@ -925,7 +926,7 @@ Of the API keys, the agent process gets only the keys of its own agent: Claude C
 - **Frequent notices do not get in the way.** Repeated messages from strangers and administrator notifications are throttled.
 - **Your data stays with you.** Code, settings and session history live on the machine with the bot, in a local SQLite database. AcpGram has no servers of its own. Messages pass through Telegram, and requests are processed by the provider of the selected agent.
 - **Without the sandbox, the agent runs with the rights of the bot’s account.** The project’s working folder does not stop it from reading and writing outside that folder, and it can read files on disk, including the bot’s `.env`. On Linux the [sandbox](#sandbox) closes this gap; on any system Docker does.
-- **The agent does not get the bot token**, and of the API keys it gets only the keys of its own agent.
+- **The agent does not get the bot token.** In the normal mode it gets only the API keys of its own agent; with `API_KEY_PROXY=1` it gets a short-lived local proxy token instead of the real key.
 - **The agent’s text cannot press a button for you.** The bot builds the button markup; button tags in the agent’s text are neutralized.
 - **The bot names unsafe combinations itself.** It tells the administrator once in the chat when teammates have no sandbox, when the administrator works without one in a shared folder, or when `.env` is readable by local user groups on Windows.
 - **The data folder is protected.** On Linux and macOS, the data folder and the database are created with restricted permissions; on Windows, the wizard removes broad permissions from `.env` and `data`.
@@ -936,6 +937,10 @@ Of the API keys, the agent process gets only the keys of its own agent: Claude C
 - The bot does not send files with secrets to the chat, does not show them in the diff and does not include them in commits.
 - The Git sign-in is stored only in the bot (see [where the sign-in is stored](#git-security)).
 - Free models may use requests for training: it is better not to send private code and sensitive data to them.
+
+### API keys outside the agent {#api-key-proxy}
+
+Set `API_KEY_PROXY=1` in `.env` to keep real keys in the bot process. A local proxy on `127.0.0.1` gives the agent only a short-lived token and inserts the key only in an allowed request to the provider; the token lives for 12 hours and is revoked when the agent finishes. Supported: Gemini, Claude Code, Antigravity CLI, OpenAI Codex and Qwen Code 0.29.0. Grok Build CLI and OpenCode are unavailable in this mode, and the bot does not start with an unsupported default agent. With no sandbox, the administrator gets a separate warning: the agent can still read `.env` from disk.
 
 ### Verifiable releases {#security-releases}
 
