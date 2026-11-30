@@ -672,6 +672,12 @@ On the main branch and when there are commits not pushed yet, the bot explains w
 
 {{shot: git-mr | Creating a merge request: the title and the link to the finished request}}
 
+### Advanced Git {#git-advanced}
+
+The “🧰 Advanced Git” button in `/git` opens extended operations: selective local commits without pushing and amending the last commit, commit history with diff viewer, revert and cherry-pick, stash management (saving including untracked files, applying and dropping), branch comparison, merge, rebase and branch deletion, tags and remotes management (HTTPS-only), merge/pull request list with status, and an overview of submodules and Git LFS.
+
+The main `/git` screen also includes “🔄 Check updates” (`git fetch`), and connected account cards include “🔄 Refresh token” to replace a token without disconnecting the account.
+
 ### When the agent offers to push {#git-agent}
 
 When `GIT_AGENT_AUTH=0` is set, the agent has no sign-in for the server. It handles a “commit and push” request like this: it makes the commit, and a push button appears under its answer. Nothing goes to the server until you press it.
