@@ -253,5 +253,57 @@
     "URL неизвестен Google"
    ]
   ]
+ },
+ {
+  "date": "2026-12-06",
+  "total": 212,
+  "states": {
+   "Страница отправлена и проиндексирована": 202,
+   "Страница является копией. Канонические версии страницы, выбранные Google и пользователем, не совпадают.": 2,
+   "URL неизвестен Google": 3,
+   "Страница просканирована, но пока не проиндексирована": 5
+  },
+  "not_indexed": [
+   [
+    "https://alexey-seleznev.pro/r_package_course/",
+    "Страница является копией. Канонические версии страницы, выбранные Google и пользователем, не совпадают."
+   ],
+   [
+    "https://alexey-seleznev.pro/dplyr_1_0_0_course/",
+    "URL неизвестен Google"
+   ],
+   [
+    "https://alexey-seleznev.pro/r4excel_users/",
+    "Страница является копией. Канонические версии страницы, выбранные Google и пользователем, не совпадают."
+   ],
+   [
+    "https://alexey-seleznev.pro/publications/",
+    "Страница просканирована, но пока не проиндексирована"
+   ],
+   [
+    "https://alexey-seleznev.pro/acpgram/docs/",
+    "Страница просканирована, но пока не проиндексирована"
+   ],
+   [
+    "https://alexey-seleznev.pro/blog/acpgram-proekty-fayly-i-sessii-s-telefona/",
+    "Страница просканирована, но пока не проиндексирована"
+   ],
+   [
+    "https://alexey-seleznev.pro/blog/keys-kak-provesti-analiz-konkurentov-s-pomoschyu-similarweb/",
+    "Страница просканирована, но пока не проиндексирована"
+   ],
+   [
+    "https://alexey-seleznev.pro/blog/kak-postroit-svodnye-tablitsy-v-excel-libreoffice-openoffice-i-tablits/",
+    "Страница просканирована, но пока не проиндексирована"
+   ],
+   [
+    "https://alexey-seleznev.pro/r_for_marketing_course/module-3/3-1/",
+    "URL неизвестен Google"
+   ],
+   [
+    "https://alexey-seleznev.pro/r_for_marketing_course/module-3/3-5/",
+    "URL неизвестен Google"
+   ]
+  ]
  }
 ]
