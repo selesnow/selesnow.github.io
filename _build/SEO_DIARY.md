@@ -58,7 +58,7 @@
   - `/` (118 показов, 1 клик, поз. 9.8): в явных запросах только брендовые (`seleznev gpt`, `seleznevgpt`, `alexey seleznev`); остальные ~100 показов ниже порога отчёта. Перед правкой дождаться чистых данных на срезе `~2026-12-20`.
   - `/rgoogleads/ru.html` — старый проект в корне, по правилам сайта не трогаем.
   - Приоритет вместо этого: страницы в позиции 8–20 с релевантными запросами (`how to use power bi` поз. 7.8, `google adwords цена за клик` поз. 55, `вордстат гугл` поз. 62) — работа по контенту, а не по мета-тегам.
-- [ ] **Проверить оставшиеся непроиндексированные статьи блога** (`keys-kak-provesti-analiz-konkurentov-...`, `kak-postroit-svodnye-tablitsy-...`, `acpgram-proekty-fayly-i-sessii-s-telefona/`) и `/acpgram/docs/` на срезе `~2026-12-20` (`pishem-telegram-bota-...` уже вошла в индекс 03.12); если останутся «просканирована, но не проиндексирована», усилить внутреннюю перелинковку и/или доработать текст.
+- [ ] **Проверить оставшиеся непроиндексированные статьи блога** (`keys-kak-provesti-analiz-konkurentov-...`, `kak-postroit-svodnye-tablitsy-...`, `acpgram-proekty-fayly-i-sessii-s-telefona/`) и `/acpgram/docs/` на срезе `~2026-12-20` (`pishem-telegram-bota-...` уже вошла в индекс 03.12); если останутся «просканирована, но не проиндексирована», усилить внутреннюю перелинковку и/или доработать текст. — **Перелинковку сделал `2026-12-06` (см. журнал); осталось проверить переиндексацию.**
 - [x] **AI SEO / GEO — FAQ и `FAQPage` JSON-LD на флагманских страницах (2026-11-29):** проверено, что `robots.txt` открыт для всех AI-краулеров и `/acpgram/` уже имеет FAQ + `FAQPage`; добавлены трёхъязычные FAQ-блоки и `FAQPage` JSON-LD на `/courses/` и `/opensource/`, а в `/dashboard/` добавлен расчёт брендовых запросов (`gsc_brand`) как косвенного индикатора AI-упоминаний. Для новых статей блога — продолжать добавлять краткий answer-блок в начале.
 
 ---
@@ -96,6 +96,13 @@
 - `AI-ассистенты (28 дн.)`: **1 / 5** (20%) — формально **в графике**, но реальный AI-трафик ~0.
 - `Брендовый поиск (показы, 28 дн.)`: **40 / 80** (50%) — **опережаем**.
 - *Корректирующие действия:* (1) запросить переиндексацию `r_package_course/` и `r4excel_users/` в GSC UI (301 уже живые); (2) на срезе `~2026-12-20` заняться страницами в поз. 8–20 с релевантными запросами, а не «шумовыми» лидерами показов; (3) усилить внутреннюю перелинковку 3 не проиндексированных статей блога.
+
+**Внутренняя перелинковка 3 не проиндексированных статей блога (сделано `2026-12-06`):**
+Добавлены контекстные in-body ссылки (не только «Похожие статьи» в подвале) из уже проиндексированных статей на три «просканирована, но не проиндексирована» поста:
+- `/blog/acpgram-proekty-fayly-i-sessii-s-telefona/` ← из трёх проиндексированных AcpGram-статей: `acpgram-1-30-proekty-fayly-i-git-iz-telegram`, `kak-rabotat-s-koding-agentami-claude-code-codex-gemini-cli-antigravity`, `acpgram-teper-rabotaet-s-opencode` (анкоры «видеодемонстрация…»).
+- `/blog/kak-postroit-svodnye-tablitsy-v-excel-libreoffice-openoffice-i-tablits/` ← из `instruktsiya-kak-i-zachem-ispolzovat-svodnye-tablitsy-v-interfeyse-goo` и `vsemoguschaya-funktsiya-query-podrobnoe-rukovodstvo` (анкор «Как построить сводные таблицы…»).
+- `/blog/keys-kak-provesti-analiz-konkurentov-s-pomoschyu-similarweb/` ← из `prodvizhenie-internet-magazina-s-pomoschyu-google-adwords-pervye-shagi` и `prognoziruem-poiskovuyu-aktivnost-v-yandekse-s-pomoschyu-wordstat-i-go` (анкор «Как провести анализ конкурентов с помощью SimilarWeb»).
+- Заодно в кейсе SimilarWeb ссылка на внешний `blog.netpeak.ru` про сводные таблицы заменена на свою версию статьи. Сборка `python _build/blog.py` прошла (151 пост), все 7 ссылок проверены в сгенерированных страницах. Проверить переиндексацию на срезе `~2026-12-20`.
 
 ---
 

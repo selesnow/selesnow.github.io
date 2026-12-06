@@ -86,6 +86,8 @@ CTR — относительный показатель, в связи с чем
 
 Редактор отчетов — это наиболее быстрый и эффективный способ проверки любых ваших гипотез, касающихся ведения контекстной рекламы в Google AdWords.
 
+Если же вам нужно строить сводные таблицы не в веб-интерфейсе AdWords, а в Excel, Google Таблицах, LibreOffice или OpenOffice, смотрите пошаговое руководство [«Как построить сводные таблицы в Excel, LibreOffice, OpenOffice и таблицах Google»](https://alexey-seleznev.pro/blog/kak-postroit-svodnye-tablitsy-v-excel-libreoffice-openoffice-i-tablits/).
+
 ---
 
 *[Оригинал публикации на vc.ru](https://vc.ru/p/gtables-netpeak)*

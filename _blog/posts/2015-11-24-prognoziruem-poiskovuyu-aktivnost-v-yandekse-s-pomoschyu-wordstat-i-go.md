@@ -142,6 +142,8 @@ cover_generated: true
 
 Как видно из представленных графиков, такой подход к построению прогноза имеет право на жизнь. Он достаточно прост и результат его работы находится в пределах допустимой погрешности.
 
+А как оценить конкурентов, их каналы трафика и географию аудитории, я разобрал в кейсе [«Как провести анализ конкурентов с помощью SimilarWeb»](https://alexey-seleznev.pro/blog/keys-kak-provesti-analiz-konkurentov-s-pomoschyu-similarweb/).
+
 ---
 
 *[Оригинал публикации на блоге Netpeak.](https://netpeak.net/ru/blog/prognozirovanie-poiskovoy-aktivnosti-v-yandekse-s-pomoshchyu-wordstat-i-google-tablits/)*

@@ -79,7 +79,7 @@ draft: false
 
 ![Пример таблицы с информацией о конкурентах](../images/keys-kak-provesti-analiz-konkurentov-primer-tablitsy-s-infor-e10d7767.webp)
 
-Продумайте структуру таблицы, чтобы она была пригодной для дальнейшего построения сводных таблиц и диаграмм. Более подробно о том, как быстро получить из подобного массива информативные отчеты, читайте в публикации [«Как строить сводные таблицы в Excel, Google Таблицах и LibreOffice»](http://blog.netpeak.ru/kak-postroit-svodnie-tablitsy-v-excel-libreoffice-openoffice-i-tablitsah-google/?_ga=1.15975742.966916223.1455541885).
+Продумайте структуру таблицы, чтобы она была пригодной для дальнейшего построения сводных таблиц и диаграмм. Более подробно о том, как быстро получить из подобного массива информативные отчеты, читайте в публикации [«Как построить сводные таблицы в Excel, LibreOffice, OpenOffice и таблицах Google»](https://alexey-seleznev.pro/blog/kak-postroit-svodnye-tablitsy-v-excel-libreoffice-openoffice-i-tablits/).
 
 ## Какую информацию собираем?
 

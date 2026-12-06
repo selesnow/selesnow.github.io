@@ -510,6 +510,8 @@ LABEL "&amp;join(",";filter(E7:E11;B7:B11="Да")))
 
 Надеюсь, у меня получилось объяснить, как пользоваться одной из наиболее сложных и в тоже время полезных функций Google Таблиц.
 
+А когда данные подготовлены, из них удобно строить сводные таблицы — пошагово это разобрано в статье [«Как построить сводные таблицы в Excel, LibreOffice, OpenOffice и таблицах Google»](https://alexey-seleznev.pro/blog/kak-postroit-svodnye-tablitsy-v-excel-libreoffice-openoffice-i-tablits/).
+
 Готов отвечать на вопросы в комментариях 🙂
 
 ---
