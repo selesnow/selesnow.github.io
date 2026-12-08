@@ -2,7 +2,7 @@
 
 ## Что такое AcpGram {#intro}
 
-AcpGram — мост между Telegram и кодинг-агентами. Он устанавливается на ваш компьютер или сервер и запускает там агента: Claude Code, OpenAI Codex, Gemini CLI, Antigravity CLI, OpenCode, Qwen Code или Grok Build CLI. Вы пишете задачу боту в Telegram, агент читает файлы, запускает команды и правит код в выбранном проекте, а ход работы, запросы на подтверждение и результат приходят в чат.
+AcpGram — мост между Telegram и кодинг-агентами. Он устанавливается на ваш компьютер или сервер и запускает там агента: Claude Code, OpenAI Codex, Gemini CLI, Antigravity CLI, OpenCode, Qwen Code, Grok Build CLI или GitHub Copilot CLI. Вы пишете задачу боту в Telegram, агент читает файлы, запускает команды и правит код в выбранном проекте, а ход работы, запросы на подтверждение и результат приходят в чат.
 
 AcpGram не заменяет агента и сам ничего не «думает». Это пульт: один бот с общим интерфейсом и командами, внутри которого вы переключаете агента, модель, проект и сессию.
 
@@ -31,6 +31,7 @@ AcpGram не заменяет агента и сам ничего не «дум�
 | OpenCode | только OpenCode | бесплатные модели без ключа или ключи провайдеров |
 | Qwen Code | только Qwen Code 0.29.0 | `OPENROUTER_API_KEY` или `OPENAI_API_KEY`; свой endpoint — `QWEN_BASE_URL` |
 | Grok Build CLI | Grok Build CLI 1.0.92 | `XAI_API_KEY` или сохранённый локальный вход; выбирается через `/engine` |
+| GitHub Copilot CLI | GitHub Copilot CLI 1.0.122 | `COPILOT_GITHUB_TOKEN` (fine-grained PAT с правом Copilot Requests или `gh auth token`); Copilot Free и платные планы |
 
 Достаточно одного агента. Остальные можно подключить позже: AcpGram сам находит установленные.
 
@@ -112,6 +113,13 @@ grok version
 ```
 
 Grok нельзя задать через `DEFAULT_ENGINE`: его выбирают командой `/engine`.
+
+**GitHub Copilot CLI.** AcpGram поддерживает версию `1.0.122`, запускает агента как `copilot --acp --stdio` и отключает автообновление (`COPILOT_AUTO_UPDATE=false`). Нужен план GitHub Copilot Free или платный; укажите `COPILOT_GITHUB_TOKEN` в мастере AcpGram или в `.env` (fine-grained PAT с правом **Copilot Requests** или токен из `gh auth token`; classic `ghp_` не подходит).
+
+```sh
+npm install -g @github/copilot@1.0.122
+copilot --version
+```
 
 ### Шаг 2. Создайте бота в Telegram {#install-bot}
 
@@ -206,7 +214,7 @@ acpgram service restart
 
 ### Docker {#docker}
 
-В образе уже есть все семь агентов и мосты: на хост ничего ставить не нужно, мастер тоже не нужен. Понадобятся Git и Docker с Docker Compose.
+В образе уже есть все восемь агентов и мосты: на хост ничего ставить не нужно, мастер тоже не нужен. Понадобятся Git и Docker с Docker Compose.
 
 ```sh
 git clone https://github.com/selesnow/acpgram.git
@@ -231,9 +239,10 @@ docker compose logs -f
 ```
 
 - `PROJECTS_DIR` — папка проектов на хосте. В контейнере она становится `/projects`: это и есть корень для `/project`. Агент видит только её.
-- Авторизация по ключам из `.env`: Gemini — `GEMINI_API_KEY`, Claude Code — `ANTHROPIC_API_KEY`, Codex — `OPENAI_API_KEY`, Grok Build CLI — `XAI_API_KEY`. OpenCode работает и без ключа, на бесплатных моделях.
-- Antigravity CLI: после запуска один раз выполните `docker compose exec -it bot agy acp --login` либо работайте по ключу Gemini API.
+- Авторизация по ключам из `.env`: Gemini — `GEMINI_API_KEY`, Claude Code — `ANTHROPIC_API_KEY`, Codex — `OPENAI_API_KEY`, Grok Build CLI — `XAI_API_KEY`, GitHub Copilot CLI — `COPILOT_GITHUB_TOKEN`. OpenCode работает и без ключа, на бесплатных моделях.
+- Antigravity CLI: после запуска один раз выполните `docker compose exec -it bot agy acp --login`.
 - Grok Build CLI выбирается командой `/engine`, не через `DEFAULT_ENGINE`; `GROK_DISABLE_AUTOUPDATER=1` сохраняет версию 1.0.92.
+- GitHub Copilot CLI закреплён на версии `1.0.122` с `COPILOT_AUTO_UPDATE=false`; сессии и настройки хранятся в `bot-data` (`homes/<id>/.copilot`).
 - Чтобы собрать образ полегче, перечислите нужных агентов в `ENGINES` (`ENGINES=gemini claude`); `DEFAULT_ENGINE` должен быть из собранных. Grok в `DEFAULT_ENGINE` не задаётся.
 - Бот в контейнере работает от пользователя `node` (uid 1000). Чтобы агент мог менять файлы, папка проектов должна быть доступна этому uid на запись: `sudo chown -R 1000:1000 <папка>`.
 - Настройки, входы и история агентов хранятся в томах и переживают обновление контейнера. `docker compose down -v` их удаляет.
@@ -439,13 +448,14 @@ npm run setup
 /engine claude
 /engine opencode
 /engine grok
+/engine copilot
 ```
 
 Агенты, которых нет на сервере, не предлагаются. Агент, который запускается, но не авторизован (нет входа или ключа API), помечен «⚠️ нужен вход». Агент по умолчанию задаётся настройкой `DEFAULT_ENGINE`, но Grok так выбрать нельзя — только командой `/engine`.
 
 ### Выбор модели {#model}
 
-Команда `/model` показывает модели текущего агента (список присылает сам агент) и уровень рассуждений, где он есть: у Claude Code и Antigravity CLI. У Grok Build CLI уровня рассуждений нет.
+Команда `/model` показывает модели текущего агента (список присылает сам агент) и уровень рассуждений, где он есть: у Claude Code, Antigravity CLI и GitHub Copilot CLI (на платных планах). У Grok Build CLI уровня рассуждений нет, а у GitHub Copilot Free доступна только модель «Авто».
 
 - По умолчанию стоит «Авто»: модель выбирает сам агент.
 - Выбор запоминается отдельно для каждого агента и применяется со следующего запроса, без перезапуска сессии.
@@ -481,6 +491,16 @@ Grok Build CLI подключается по ACP и отдаёт список м
 - Авторизация: `XAI_API_KEY` или уже сохранённый локальный `auth.json`; вход через браузер `grok.com` не используется.
 - Сессии и настройки хранятся отдельно для каждого сотрудника в `homes/<id>/.grok`.
 - Grok выбирается командой `/engine`; `DEFAULT_ENGINE=grok` не работает.
+
+### GitHub Copilot CLI {#copilot}
+
+GitHub Copilot CLI подключается по ACP (`copilot --acp --stdio`), работает с Copilot Free и платными планами.
+
+- Версия проверяется при старте: `1.0.122+` (`copilot --version`); автообновление отключено (`COPILOT_AUTO_UPDATE=false`).
+- Авторизация: `COPILOT_GITHUB_TOKEN` — fine-grained PAT с правом **Copilot Requests** или токен из `gh auth token` (classic `ghp_` не подходит). Токен передаётся только процессу Copilot и скрыт от его команд флагом `--secret-env-vars=COPILOT_GITHUB_TOKEN`.
+- На Copilot Free доступна только модель «Авто» и общая квота AI-кредитов на аккаунт.
+- Сессии и настройки хранятся отдельно для каждого сотрудника в `homes/<id>/.copilot`.
+- Можно задать агентом по умолчанию (`DEFAULT_ENGINE=copilot`) или выбирать через `/engine`.
 
 ## Файлы {#files}
 
@@ -665,18 +685,18 @@ AcpGram можно поставить на общий сервер и выдат
 
 Каждый уровень соответствует своему режиму у каждого агента:
 
-| Уровень | Gemini CLI | Claude Code | Antigravity CLI | Codex | OpenCode | Qwen Code | Grok Build CLI |
-|---|---|---|---|---|---|---|---|
-| Чтение | `plan` | `plan` | `plan` | `read-only` | `plan` | `plan` | `plan` |
-| Обычный | `default` | `default` | `default` | `workspace-write` | `build` | `default` | `default` |
-| Полный | `autoEdit` | `bypassPermissions` | `accept-edits` | `agent-full-access` | `build` | `auto` | `default` |
-| Администратор | `autoEdit` | `bypassPermissions` | `accept-edits` | `agent-full-access` | `build` | `yolo` | `default` |
+| Уровень | Gemini CLI | Claude Code | Antigravity CLI | Codex | OpenCode | Qwen Code | Grok Build CLI | GitHub Copilot CLI |
+|---|---|---|---|---|---|---|---|---|
+| Чтение | `plan` | `plan` | `plan` | `read-only` | `plan` | `plan` | `plan` | `plan` + без правок/команд |
+| Обычный | `default` | `default` | `default` | `workspace-write` | `build` | `default` | `default` | `agent` |
+| Полный | `autoEdit` | `bypassPermissions` | `accept-edits` | `agent-full-access` | `build` | `auto` | `default` | `agent` + `--allow-all-tools` |
+| Администратор | `autoEdit` | `bypassPermissions` | `accept-edits` | `agent-full-access` | `build` | `yolo` | `default` | `autopilot` + `--allow-all` |
 
-На уровне «Полный» Gemini CLI и Antigravity CLI правят файлы без подтверждений, а команды выполняют с подтверждением; Claude Code работает вообще без подтверждений. У OpenCode режимов два, а что агенту можно, задаёт бот: «Чтение» — правки и команды запрещены, «Обычный» — правки, команды и загрузка страниц с подтверждением, «Полный» — всё без подтверждений. У Grok «Чтение» оставляет только `read_file`, `grep` и `list_dir`, а «Полный» добавляет `--always-approve` и `yoloMode` — правки и команды идут без запросов.
+На уровне «Полный» Gemini CLI и Antigravity CLI правят файлы без подтверждений, а команды выполняют с подтверждением; Claude Code работает вообще без подтверждений. У OpenCode режимов два, а что агенту можно, задаёт бот: «Чтение» — правки и команды запрещены, «Обычный» — правки, команды и загрузка страниц с подтверждением, «Полный» — всё без подтверждений. У Grok «Чтение» оставляет только `read_file`, `grep` и `list_dir`, а «Полный» добавляет `--always-approve` и `yoloMode` — правки и команды идут без запросов. У GitHub Copilot CLI «Чтение» включает ACP-режим `plan` с `--deny-tool=write --deny-tool=shell`, «Обычный» запрашивает подтверждения кнопками (`Allow once` / `Deny`), «Полный» работает в режиме `agent` с `--allow-all-tools`, а администратор по умолчанию — в `autopilot` с `--allow-all`.
 
 У Qwen Code уровень «Чтение» запрещает запись и скрывает варианты выхода из плана `proceed_always`, `proceed_once`, `restore_previous`: доступен только отказ.
 
-Режим администратора можно изменить в `.env`: `ACP_MODE`, `CLAUDE_ADMIN_MODE`, `AGY_ADMIN_MODE`, `CODEX_ADMIN_MODE`, `OPENCODE_ADMIN_MODE`, `QWEN_ADMIN_MODE`. У Grok отдельной переменной нет.
+Режим администратора можно изменить в `.env`: `ACP_MODE`, `CLAUDE_ADMIN_MODE`, `AGY_ADMIN_MODE`, `CODEX_ADMIN_MODE`, `OPENCODE_ADMIN_MODE`, `QWEN_ADMIN_MODE`, `COPILOT_ADMIN_MODE` (`plan`, `agent` или `autopilot`). У Grok отдельной переменной нет.
 
 > Уровень «Полный» выдавайте только тем, кому доверяете. Без [песочницы](#sandbox) агент работает с правами учётной записи бота и может менять файлы за пределами проекта.
 
@@ -741,8 +761,8 @@ AGENT_SANDBOX=bwrap
 
 Что ещё важно:
 
-- **У каждого свои настройки агента.** Домашняя папка у сотрудника своя, поэтому история сессий, настройки и входы агентов у всех раздельные. У Grok она находится в `homes/<id>/.grok`.
-- **Агент должен работать без входа по подписке.** Вход, сохранённый в домашней папке учётной записи бота (`codex login`, вход Google, подписка Claude), в песочнице не виден. OpenCode на бесплатных моделях работает вообще без ключей, остальные агенты — по ключу API из `.env`; для Grok это `XAI_API_KEY`.
+- **У каждого свои настройки агента.** Домашняя папка у сотрудника своя, поэтому история сессий, настройки и входы агентов у всех раздельные. У Grok она находится в `homes/<id>/.grok`, у GitHub Copilot CLI — в `homes/<id>/.copilot`.
+- **Агент должен работать без входа по подписке.** Вход, сохранённый в домашней папке учётной записи бота (`codex login`, вход Google, подписка Claude), в песочнице не виден. OpenCode на бесплатных моделях работает вообще без ключей, остальные агенты — по ключу API из `.env`; для Grok это `XAI_API_KEY`, для GitHub Copilot CLI — `COPILOT_GITHUB_TOKEN`.
 - **Уровень «Полный» становится безопаснее.** Агент не спрашивает разрешений, но изменить может только пространство своего сотрудника.
 - **Администратор работает без песочницы**, если не включён `ADMIN_SANDBOX=1`. С этой настройкой его агент тоже изолируется в папках внутри `PROJECTS_ROOT`: сотрудник не сможет оставить в общей папке файл настроек агента, который выполнится с правами бота. Бот один раз предупреждает администратора в чате, если песочница выключена, администратор работает без неё в общей папке или `.env` доступен локальным группам пользователей Windows.
 - **Проверка при запуске.** Бот проверяет, что bubblewrap запускается, секреты бота изнутри не видны, а агенты в песочнице стартуют. Не работает песочница или агент по умолчанию — бот не запускается и пишет причину. Остальные агенты, не запустившиеся в песочнице, сотрудникам не предлагаются. Без `PROJECTS_ROOT` бот с `AGENT_SANDBOX=bwrap` не запускается; папки данных бота и других сотрудников в песочницу не подключаются.
@@ -780,8 +800,8 @@ sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
 |---|---|
 | `TELEGRAM_BOT_TOKEN` | токен бота. Обязательна |
 | `ALLOWED_USER_ID` | числовой Telegram ID главного администратора. Обязательна |
-| `DEFAULT_ENGINE` | агент по умолчанию: `gemini`, `claude`, `agy`, `codex`, `opencode` или `qwen`. Если он не установлен, бот не запускается. Grok здесь не задаётся — его выбирают через `/engine` |
-| `API_KEY_PROXY` | `1` включает локальный прокси ключей API: агент получает короткоживущий токен, реальный ключ остаётся только у бота. Поддерживаются `gemini`, `claude`, `agy`, `codex` и `qwen`; `grok` и `opencode` при включённом прокси недоступны. Без запущенного прокси бот не стартует |
+| `DEFAULT_ENGINE` | агент по умолчанию: `gemini`, `claude`, `agy`, `codex`, `opencode`, `qwen` или `copilot`. Если он не установлен, бот не запускается. Grok здесь не задаётся — его выбирают через `/engine` |
+| `API_KEY_PROXY` | `1` включает локальный прокси ключей API: агент получает короткоживущий токен, реальный ключ остаётся только у бота. Поддерживаются `gemini`, `claude`, `agy`, `codex` и `qwen`; `grok`, `opencode` и `copilot` при включённом прокси недоступны. Без запущенного прокси бот не стартует |
 | `DEFAULT_LANG` | язык бота, если язык Telegram пользователя не русский, украинский или английский: `en` (по умолчанию), `ru` или `uk` |
 | `ACPGRAM_LANG` | язык команд `acpgram` в терминале: `ru`, `uk` или `en`. Обычно не нужна: язык берётся из системы |
 | `ACPGRAM_HOME` | папка данных при установке через npm (по умолчанию `~/.acpgram`) |
@@ -796,6 +816,7 @@ sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
 | `ANTHROPIC_API_KEY` | ключ Anthropic API для Claude Code (оплата по API, а не по подписке) |
 | `OPENAI_API_KEY` | ключ OpenAI API для Codex и моделей OpenAI в OpenCode |
 | `XAI_API_KEY` | ключ xAI для Grok Build CLI; не нужен, если агент уже авторизован через локальный `auth.json` |
+| `COPILOT_GITHUB_TOKEN` | токен GitHub Copilot CLI: fine-grained PAT с правом **Copilot Requests** или токен `gh auth token`; classic `ghp_` не подходит. Передаётся только процессу Copilot |
 | `OPENROUTER_API_KEY`, `GROQ_API_KEY`, `DEEPSEEK_API_KEY`, `MISTRAL_API_KEY` | ключи провайдеров для OpenCode: каждый добавляет группу моделей в `/model`. Подходят и другие провайдеры OpenCode со своими переменными |
 | `GEMINI_COMMAND` | полный путь к Gemini CLI. Под службой глобальные пакеты npm часто не в `PATH` |
 | `CLAUDE_COMMAND` | команда моста Claude Code (по умолчанию `claude-agent-acp`) |
@@ -805,14 +826,15 @@ sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
 | `QWEN_COMMAND` | полный путь к Qwen Code (по умолчанию `qwen`); нужна версия 0.29.0+, проверяется при старте |
 | `GROK_COMMAND` | полный путь к Grok Build CLI (по умолчанию `grok`); под службой глобальные пакеты npm часто не в `PATH` |
 | `GROK_DISABLE_AUTOUPDATER=1` | фиксирует версию Grok `1.0.92` в Docker; без неё агент может обновиться и перестать соответствовать AcpGram |
+| `COPILOT_COMMAND` | полный путь к GitHub Copilot CLI (по умолчанию `copilot`, запускается как `copilot --acp --stdio`) |
 | `QWEN_MODELS` | список моделей Qwen: `id|Название;id|Название`. По умолчанию — бесплатные модели OpenRouter |
 | `QWEN_BASE_URL` | базовый URL OpenAI-совместимого API для Qwen Code. Если не задан, ключ `OPENROUTER_API_KEY` выбирает OpenRouter, `OPENAI_API_KEY` — API OpenAI. Другие ключи движок не поддерживает: для известного провайдера нужно расширить ключи, для неизвестного `*_KEY` — `AGENT_ENV_PASS` |
 | `QWEN_SETTINGS_FILE` | путь к глобальному `settings.json` Qwen (по умолчанию `~/.qwen/settings.json`): откуда импортируются модели; секреты и адреса API не копируются |
-| `ACP_MODE`, `CLAUDE_ADMIN_MODE`, `AGY_ADMIN_MODE`, `CODEX_ADMIN_MODE`, `OPENCODE_ADMIN_MODE`, `QWEN_ADMIN_MODE` | режим каждого агента для администратора (см. [уровни доступа](#access-levels)) |
+| `ACP_MODE`, `CLAUDE_ADMIN_MODE`, `AGY_ADMIN_MODE`, `CODEX_ADMIN_MODE`, `OPENCODE_ADMIN_MODE`, `QWEN_ADMIN_MODE`, `COPILOT_ADMIN_MODE` | режим каждого агента для администратора (см. [уровни доступа](#access-levels)) |
 | `AGENT_ENV_HIDE`, `AGENT_ENV_PASS` | дополнительные переменные окружения, которые соответственно скрыть от агента или передать ему (списки через запятую) |
 | `AGENT_START_TIMEOUT` | сколько секунд ждать запуска агента (по умолчанию 120) |
 
-Процесс агента получает из ключей API только ключи своего агента: Claude Code — `ANTHROPIC_API_KEY`, Codex — `OPENAI_API_KEY`, Gemini CLI и Antigravity CLI — ключи Google, Grok Build CLI — `XAI_API_KEY`, OpenCode — все. Токен бота агенту не передаётся. В песочнице передаётся только минимальный набор системных переменных и ключи агента.
+Процесс агента получает из ключей API только ключи своего агента: Claude Code — `ANTHROPIC_API_KEY`, Codex — `OPENAI_API_KEY`, Gemini CLI и Antigravity CLI — ключи Google, Grok Build CLI — `XAI_API_KEY`, GitHub Copilot CLI — `COPILOT_GITHUB_TOKEN`, OpenCode — все. Токен бота агенту не передаётся. В песочнице передаётся только минимальный набор системных переменных и ключи агента.
 
 ### Проекты и команда {#env-team}
 
@@ -878,7 +900,7 @@ sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
 
 ### Ключи API вне агента {#api-key-proxy}
 
-Включите `API_KEY_PROXY=1` в `.env`, чтобы реальные ключи оставались в процессе бота. Локальный прокси на `127.0.0.1` выдаёт агенту только короткоживущий токен и подставляет ключ лишь в разрешённом запросе к провайдеру; срок токена — 12 часов, после завершения агента он отзывается. Поддерживаются Gemini, Claude Code, Antigravity CLI, OpenAI Codex и Qwen Code 0.29.0. Grok Build CLI и OpenCode в этом режиме недоступны, бот с неподдерживаемым агентом по умолчанию не стартует. Включение без песочницы показывает администратору отдельное предупреждение: агент по-прежнему может прочитать `.env` с диска.
+Включите `API_KEY_PROXY=1` в `.env`, чтобы реальные ключи оставались в процессе бота. Локальный прокси на `127.0.0.1` выдаёт агенту только короткоживущий токен и подставляет ключ лишь в разрешённом запросе к провайдеру; срок токена — 12 часов, после завершения агента он отзывается. Поддерживаются Gemini, Claude Code, Antigravity CLI, OpenAI Codex и Qwen Code 0.29.0. Grok Build CLI, OpenCode и GitHub Copilot CLI в этом режиме недоступны, бот с неподдерживаемым агентом по умолчанию не стартует. Включение без песочницы показывает администратору отдельное предупреждение: агент по-прежнему может прочитать `.env` с диска.
 
 ### Проверяемые релизы {#security-releases}
 

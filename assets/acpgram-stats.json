@@ -1,12 +1,12 @@
 {
-  "updated": "2026-12-08T17:35:32+00:00",
+  "updated": "2026-12-08T20:06:49+00:00",
   "github": {
     "stars": 25,
     "forks": 0,
     "clones": {
-      "last14d": 1641,
-      "uniques14d": 366,
-      "total": 2857,
+      "last14d": 1613,
+      "uniques14d": 367,
+      "total": 2986,
       "history": [
         {
           "date": "2026-10-30",
@@ -197,26 +197,31 @@
           "date": "2026-12-06",
           "count": 40,
           "uniques": 18
+        },
+        {
+          "date": "2026-12-07",
+          "count": 129,
+          "uniques": 45
         }
       ],
       "since": "2026-10-30"
     },
     "releases": {
-      "downloads": 574,
-      "count": 71
+      "downloads": 582,
+      "count": 73
     }
   },
   "npm": {
-    "version": "1.39.8",
+    "version": "1.40.0",
     "last30d": 13618,
     "total": 13618
   },
   "sourcesUpdated": {
-    "github": "2026-12-08T17:35:29+00:00",
-    "npmMonth": "2026-12-08T17:35:29+00:00",
-    "npmTotal": "2026-12-08T17:35:30+00:00",
-    "clones": "2026-12-08T09:51:26+00:00",
-    "releases": "2026-12-08T17:35:31+00:00"
+    "github": "2026-12-08T20:06:47+00:00",
+    "npmMonth": "2026-12-08T20:06:47+00:00",
+    "npmTotal": "2026-12-08T20:06:48+00:00",
+    "clones": "2026-12-08T20:06:49+00:00",
+    "releases": "2026-12-08T20:06:49+00:00"
   },
-  "downloadsTotal": 14192
+  "downloadsTotal": 14200
 }
