@@ -112,14 +112,12 @@ if (typeof AOS !== 'undefined') {
 (function () {
     const btn = document.getElementById('mobile-menu-btn');
     const menu = document.getElementById('mobile-menu');
-    const icon = document.getElementById('mobile-menu-icon');
     if (!btn || !menu) return;
 
     function toggle(open) {
         const isOpen = open !== undefined ? open : menu.classList.contains('hidden');
         menu.classList.toggle('hidden', !isOpen);
-        icon.classList.toggle('fa-bars', !isOpen);
-        icon.classList.toggle('fa-xmark', isOpen);
+        btn.setAttribute('aria-expanded', String(isOpen));
         btn.classList.toggle('bg-purple-500/20', isOpen);
         btn.classList.toggle('border-purple-500/40', isOpen);
         btn.classList.toggle('text-white', isOpen);

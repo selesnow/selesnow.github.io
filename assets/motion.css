@@ -1,0 +1,112 @@
+/* Слой микродвижений (идеи из transitions.dev). Классы с префиксом m-*,
+   подключается после tailwind.css и site.css, везде уважает prefers-reduced-motion. */
+
+/* ---- P5: бургер ↔ крестик ---- */
+.m-burger {
+    position: relative;
+    display: block;
+    width: 18px;
+    height: 14px;
+}
+.m-burger span {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    border-radius: 2px;
+    background: currentColor;
+    transform-origin: center;
+    transition: top 0.3s cubic-bezier(0.22, 1, 0.36, 1), transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.m-burger span:nth-child(1) { top: 1px; }
+.m-burger span:nth-child(2) { top: 11px; }
+#mobile-menu-btn[aria-expanded="true"] .m-burger span:nth-child(1) { top: 6px; transform: rotate(45deg); }
+#mobile-menu-btn[aria-expanded="true"] .m-burger span:nth-child(2) { top: 6px; transform: rotate(-45deg); }
+
+/* ---- P16: перетекающая пилюля под активным языком ---- */
+.lang-switcher { position: relative; }
+.lang-switcher button { position: relative; z-index: 1; padding: 2px 6px; border-radius: 9999px; }
+.lang-switcher .lang-pill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 0;
+    pointer-events: none;
+    border-radius: 9999px;
+    background: rgba(168, 85, 247, 0.16);
+    box-shadow: 0 0 0 1px rgba(168, 85, 247, 0.35), 0 0 14px rgba(168, 85, 247, 0.22);
+    opacity: 0;
+    transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+                width 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+                height 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+                opacity 0.2s ease;
+}
+.lang-switcher.has-pill .lang-pill { opacity: 1; }
+
+/* ---- P16: перетекающая пилюля у фильтров ---- */
+.m-filter-wrap { position: relative; }
+.m-filter-wrap .filter-btn { position: relative; z-index: 1; }
+/* Активная кнопка отдаёт заливку пилюле, оставляя только контур */
+.m-filter-wrap .filter-btn.active {
+    background: transparent;
+    box-shadow: none;
+    border-color: rgba(168, 85, 247, 0.55);
+    color: #fff;
+}
+.m-filter-pill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 0;
+    pointer-events: none;
+    border-radius: 0.75rem;
+    background: rgba(168, 85, 247, 0.22);
+    box-shadow: 0 0 0 1px rgba(168, 85, 247, 0.5), 0 0 16px rgba(168, 85, 247, 0.28);
+    opacity: 0;
+    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+                width 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+                height 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+                opacity 0.2s ease;
+}
+.m-filter-wrap.has-pill .m-filter-pill { opacity: 1; }
+
+/* ---- P9: pop-in для счётчиков ---- */
+@keyframes m-num-pop {
+    0%   { opacity: 0; transform: translateY(-0.35em) scale(0.82); filter: blur(2px); }
+    55%  { opacity: 1; filter: blur(0); }
+    100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+}
+.m-num-pop { display: inline-block; animation: m-num-pop 0.52s cubic-bezier(0.34, 1.36, 0.64, 1) both; }
+
+/* ---- P18: появление карточек после смены фильтра ---- */
+@keyframes m-card-in {
+    from { opacity: 0; transform: translateY(10px); filter: blur(3px); }
+    to   { opacity: 1; transform: none; filter: blur(0); }
+}
+.m-stagger-in { animation: m-card-in 0.42s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+/* ---- P24: шеврон стрелок слайдера ---- */
+#slideLeft i, #slideRight i,
+#speakingSlideLeft i, #speakingSlideRight i,
+.coursesArrow i {
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+#slideRight:hover i, #speakingSlideRight:hover i { transform: translateX(3px) scaleX(1.08); }
+#slideLeft:hover i, #speakingSlideLeft:hover i { transform: translateX(-3px) scaleX(1.08); }
+
+/* ---- P7: мягкий easing видео-модалки ---- */
+#videoModal { transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1); transition-duration: 0.28s; }
+#videoModalContent { transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1); transition-duration: 0.28s; }
+
+@media (prefers-reduced-motion: reduce) {
+    .m-burger span,
+    .lang-switcher .lang-pill,
+    .m-filter-pill,
+    #slideLeft i, #slideRight i,
+    #speakingSlideLeft i, #speakingSlideRight i,
+    .coursesArrow i {
+        transition: none;
+    }
+    .m-num-pop, .m-stagger-in { animation: none; }
+    #videoModal, #videoModalContent { transition-duration: 0s; }
+}

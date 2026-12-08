@@ -96,6 +96,8 @@
   ]
 }
     </script>
+    <!-- Микродвижения (идеи из transitions.dev) — после Tailwind, чтобы перекрыть его transition -->
+    <link rel="stylesheet" href="../../assets/motion.css">
     <link rel="stylesheet" href="../blog.css">
 </head>
 <body class="relative lang-en">
@@ -134,8 +136,8 @@
                 <a href="https://github.com/selesnow" target="_blank" rel="noopener" class="text-slate-400 hover:text-white transition-colors hidden sm:block" aria-label="GitHub"><i class="fa-brands fa-github text-lg md:text-xl"></i></a>
 
                 <!-- Mobile Menu Button -->
-                <button id="mobile-menu-btn" class="xl:hidden w-8 h-8 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-slate-300 hover:text-white hover:bg-purple-500/20 hover:border-purple-500/40 transition-all focus:outline-none" aria-label="Toggle Navigation Menu">
-                    <i class="fa-solid fa-bars text-sm sm:text-lg" id="mobile-menu-icon"></i>
+                <button id="mobile-menu-btn" class="xl:hidden w-8 h-8 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-slate-300 hover:text-white hover:bg-purple-500/20 hover:border-purple-500/40 transition-all focus:outline-none" aria-label="Toggle Navigation Menu" aria-expanded="false">
+                    <span class="m-burger" aria-hidden="true"><span></span><span></span></span>
                 </button>
             </div>
         </div>
@@ -822,6 +824,7 @@ chat_id     &lt;- config$telegram_bot$chat_id
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/vanta@0.5.24/dist/vanta.net.min.js"></script>
     <script src="../../assets/site.js"></script>
+    <script src="../../assets/motion.js"></script>
 
     <script>
     (function () {
