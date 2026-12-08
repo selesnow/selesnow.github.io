@@ -72,11 +72,11 @@
 
 /* ---- P9: pop-in для счётчиков ---- */
 @keyframes m-num-pop {
-    0%   { opacity: 0; transform: translateY(-0.35em) scale(0.82); filter: blur(2px); }
-    55%  { opacity: 1; filter: blur(0); }
+    0%   { opacity: 0.15; transform: translateY(-0.45em) scale(0.7); filter: blur(3px); }
+    60%  { opacity: 1; filter: blur(0); }
     100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
 }
-.m-num-pop { display: inline-block; animation: m-num-pop 0.52s cubic-bezier(0.34, 1.36, 0.64, 1) both; }
+.m-num-pop { display: inline-block; animation: m-num-pop 0.62s cubic-bezier(0.34, 1.36, 0.64, 1) both; }
 
 /* ---- P18: появление карточек после смены фильтра ---- */
 @keyframes m-card-in {
@@ -95,8 +95,13 @@
 #slideLeft:hover i, #speakingSlideLeft:hover i { transform: translateX(-3px) scaleX(1.08); }
 
 /* ---- P7: мягкий easing видео-модалки ---- */
-#videoModal { transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1); transition-duration: 0.28s; }
-#videoModalContent { transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1); transition-duration: 0.28s; }
+#videoModal { transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1); transition-duration: 0.24s; }
+#videoModalContent {
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+                filter 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+#videoModalContent.scale-95 { transform: scale(0.92) translateY(14px); filter: blur(3px); }
+#videoModalContent.scale-100 { transform: scale(1) translateY(0); filter: blur(0); }
 
 @media (prefers-reduced-motion: reduce) {
     .m-burger span,

@@ -121,22 +121,42 @@
 
     // ---- Pop-in меняющихся счётчиков ----
     function initNumberPops() {
-        if (!('MutationObserver' in window)) return;
         var sel = '#hero-downloads, #total-downloads, .star-count, .download-count, .js-dl-total, .js-stars';
         var nodes = document.querySelectorAll(sel);
         if (!nodes.length) return;
-        var obs = new MutationObserver(function (muts) {
-            muts.forEach(function (m) {
-                var el = m.target.nodeType === 3 ? m.target.parentElement : m.target;
-                if (!el) return;
-                el.classList.remove('m-num-pop');
-                void el.offsetWidth;
-                el.classList.add('m-num-pop');
+
+        function pop(el) {
+            var now = Date.now();
+            if (el._lastPop && now - el._lastPop < 900) return;
+            el._lastPop = now;
+            el.classList.remove('m-num-pop');
+            void el.offsetWidth;
+            el.classList.add('m-num-pop');
+        }
+
+        // Первое появление в кадре — тоже проигрываем pop, чтобы эффект было
+        // видно при прокрутке, а не только в момент загрузки данных.
+        if ('IntersectionObserver' in window) {
+            var io = new IntersectionObserver(function (entries) {
+                entries.forEach(function (e) {
+                    if (e.isIntersecting) { pop(e.target); io.unobserve(e.target); }
+                });
+            }, { threshold: 0.6 });
+            nodes.forEach(function (el) { io.observe(el); });
+        }
+
+        // Обновление значения из stats.json — проигрываем снова.
+        if ('MutationObserver' in window) {
+            var obs = new MutationObserver(function (muts) {
+                muts.forEach(function (m) {
+                    var el = m.target.nodeType === 3 ? m.target.parentElement : m.target;
+                    if (el) pop(el);
+                });
             });
-        });
-        nodes.forEach(function (el) {
-            obs.observe(el, { childList: true, characterData: true, subtree: true });
-        });
+            nodes.forEach(function (el) {
+                obs.observe(el, { childList: true, characterData: true, subtree: true });
+            });
+        }
     }
 
     function boot() {
