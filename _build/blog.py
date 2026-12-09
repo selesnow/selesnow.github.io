@@ -201,6 +201,40 @@ def generate_cover(post):
     return None
 
 
+# ---------------------------------------------------------------- языки статьи
+
+LANGS_ML = ('ru', 'ua', 'en')
+LANG_MARK = re.compile(r'(?m)^<!-- (ru|ua|en) -->[ \t]*$')
+
+
+def split_langs(body, title):
+    """Многоязычная статья: разделы `<!-- ru -->`, `<!-- ua -->`, `<!-- en -->` (все три обязательны).
+    Без меток статья только русская, как все прежние посты."""
+    marks = list(LANG_MARK.finditer(body))
+    if not marks:
+        return {'ru': body}
+    parts = {}
+    for i, m in enumerate(marks):
+        end = marks[i + 1].start() if i + 1 < len(marks) else len(body)
+        parts[m.group(1)] = body[m.end():end].strip('\n') + '\n'
+    if set(parts) != set(LANGS_ML):
+        raise ValueError(f'«{title}»: в многоязычной статье нужны все разделы ru, ua, en')
+    return parts
+
+
+def ml_text(vals):
+    """Текст на всех языках статьи переключателем сайта (span-классы ru-text/ua-text/en-text); одна строка — как есть."""
+    if list(vals) == ['ru']:
+        return vals['ru']
+    return ''.join(f'<span class="{l}-text">{vals[l]}</span>' for l in LANGS_ML if l in vals)
+
+
+def lang_badge(p):
+    if len(p['parts']) == 1:
+        return '<span class="b-lang" title="Русский">RU</span>'
+    return '<span class="b-lang" title="Русский, українська, English">RU · UA · EN</span>'
+
+
 # ---------------------------------------------------------------- загрузка постов
 
 def load_posts():
@@ -216,7 +250,8 @@ def load_posts():
         while slug in used:
             slug, n = f'{slug}-{n}', n + 1
         used.add(slug)
-        text = re.sub(r'[#*_`>\[\]()!|-]+', ' ', re.sub(r'```.*?```', ' ', body, flags=re.S))
+        parts = split_langs(body, meta['title'])
+        text = re.sub(r'[#*_`>\[\]()!|-]+', ' ', re.sub(r'```.*?```', ' ', parts['ru'], flags=re.S))
         words = len(re.findall(r'\w+', text))
         y, m, _d = meta['date'].split('-') if isinstance(meta['date'], str) else str(meta['date']).split('-')
         desc = (meta.get('description') or '').strip()
@@ -225,7 +260,14 @@ def load_posts():
         desc = re.sub(r'\s*\[…\]|\s*\[\.\.\.\]', '…', desc)
         if len(desc) > 190:
             desc = desc[:187].rsplit(' ', 1)[0] + '…'
-        post = dict(meta=meta, slug=slug, body=body, title=str(meta['title']).strip(), desc=desc,
+        titles, descs = {'ru': str(meta['title']).strip()}, {'ru': desc}
+        for l in parts:
+            if l != 'ru':
+                if not meta.get(f'title_{l}'):
+                    raise ValueError(f'«{meta["title"]}»: нет title_{l}')
+                titles[l] = str(meta[f'title_{l}']).strip()
+                descs[l] = str(meta.get(f'description_{l}') or desc).strip()
+        post = dict(meta=meta, slug=slug, body=body, parts=parts, title=titles['ru'], titles=titles, desc=desc, descs=descs,
                     y=int(y), m=int(m), date=str(meta['date']), minutes=max(1, round(words / 180)), words=words,
                     cats=meta.get('categories') or [], tags=meta.get('tags') or [])
         # обложка: явная (cover:) → иначе первая подходящая картинка из текста → иначе нарисованная (blog/images/covers/<slug>.webp)
@@ -298,9 +340,9 @@ def card(p, names, prefix='', delay=0, filt=True):
                     <div class="bento-content flex flex-col h-full">
                     {cover_html(p, prefix, extra=extra)}
                     <div class="px-3 pt-4 pb-3 flex flex-col flex-1">
-                        <div class="text-xs text-slate-400 mb-2 flex items-center gap-2"><i class="fa-regular fa-clock text-purple-400" aria-hidden="true"></i>{T(f"{p['minutes']} мин чтения", f"{p['minutes']} хв читання", f"{p['minutes']} min read")}<span class="b-lang" title="Русский">RU</span></div>
-                        <h3 class="font-bold text-[17px] leading-snug text-slate-100 group-hover:text-purple-300 transition-colors outfit-font line-clamp-3 mb-2">{esc(p['title'])}</h3>
-                        <p class="text-sm text-slate-400 leading-relaxed line-clamp-3 flex-1">{esc(p['desc'])}</p>
+                        <div class="text-xs text-slate-400 mb-2 flex items-center gap-2"><i class="fa-regular fa-clock text-purple-400" aria-hidden="true"></i>{T(f"{p['minutes']} мин чтения", f"{p['minutes']} хв читання", f"{p['minutes']} min read")}{lang_badge(p)}</div>
+                        <h3 class="font-bold text-[17px] leading-snug text-slate-100 group-hover:text-purple-300 transition-colors outfit-font line-clamp-3 mb-2">{ml_text({l: esc(v) for l, v in p['titles'].items()})}</h3>
+                        <p class="text-sm text-slate-400 leading-relaxed line-clamp-3 flex-1">{ml_text({l: esc(v) for l, v in p['descs'].items()})}</p>
                         <div class="mt-4 pt-3 border-t border-white/5 flex items-center justify-between gap-3">
                             <div class="flex flex-wrap gap-1.5">{tags}</div>
                             <i class="fa-solid fa-arrow-right text-xs text-slate-500 group-hover:text-purple-300 transition-colors shrink-0" aria-hidden="true"></i>
@@ -560,18 +602,29 @@ def seo_description(desc):
     return cut[:SEO_DESC_MAX - 1].rsplit(' ', 1)[0].rstrip(' ,:;–—-…') + '…'
 
 
-def build_article(p, posts, norm):
-    names = {**norm['cats'][0], **norm['tags'][0]}
+def render_md(src):
     md = markdown.Markdown(extensions=['fenced_code', 'tables', 'toc', 'sane_lists', 'codehilite'],
                            extension_configs={'codehilite': {'guess_lang': False, 'css_class': 'codehilite'},
                                               'toc': {'toc_depth': '2-3'}})
-    body = md.convert(VIDEO_RE.sub(video_html, p['body']))
+    body = md.convert(VIDEO_RE.sub(video_html, src))
     body = body.replace('<img ', '<img loading="lazy" decoding="async" ')
     body = IMG_RE.sub(img_dims, body)
     body = body.replace('<table>', '<div class="b-table"><table>').replace('</table>', '</table></div>')
     body = re.sub(r'<a href="(https?://(?!(?:www\.)?alexey-seleznev\.pro))', r'<a target="_blank" rel="noopener" href="\1', body)   # внешние — в новой вкладке, свой сайт — в той же
-    tokens = md.toc_tokens
+    return body, md.toc_tokens
+
+
+def build_article(p, posts, norm):
+    names = {**norm['cats'][0], **norm['tags'][0]}
+    rendered = {l: render_md(src) for l, src in p['parts'].items()}
+    tokens = rendered['ru'][1]
     has_toc = len(tokens) >= 3
+    if len(rendered) == 1:
+        prose = f'<div class="b-prose">{rendered["ru"][0]}</div>'
+        toc_all = toc_html(tokens)
+    else:
+        prose = ''.join(f'<div class="b-prose {l}-text">{rendered[l][0]}</div>' for l in LANGS_ML)
+        toc_all = ''.join(f'<div class="{l}-text">{toc_html(rendered[l][1])}</div>' for l in LANGS_ML)
 
     related = sorted((q for q in posts if q is not p),
                      key=lambda q: (-(len(set(q['tags']) & set(p['tags'])) * 2 + len(set(q['cats']) & set(p['cats']))),
@@ -621,7 +674,7 @@ def build_article(p, posts, norm):
                   card='summary_large_image' if p['cover'] else 'summary', extra_meta=extra)
     page = with_css(deep(page), '../')
     page += deep(B.nav('blog'))
-    toc_block = (f'<aside class="b-toc" aria-label="Contents"><div class="b-toc-title">{T("Содержание", "Зміст", "Contents")}</div>{toc_html(tokens)}</aside>'
+    toc_block = (f'<aside class="b-toc" aria-label="Contents"><div class="b-toc-title">{T("Содержание", "Зміст", "Contents")}</div>{toc_all}</aside>'
                  if has_toc else '')
     page += f'''
     <main class="b-wrap relative z-10">
@@ -632,15 +685,15 @@ def build_article(p, posts, norm):
             <article class="bento-glass no-lift b-article" data-aos="fade-up">
                 <div class="bento-content">
                     <div class="b-cats">{cats}</div>
-                    <h1 class="b-title outfit-font">{esc(p['title'])}</h1>
+                    <h1 class="b-title outfit-font">{ml_text({l: esc(v) for l, v in p['titles'].items()})}</h1>
                     <div class="b-meta">
                         <span><i class="fa-regular fa-calendar" aria-hidden="true"></i>{T(*(f"{int(p['date'][8:10])} {GEN_MONTHS[l][p['m'] - 1]} {p['y']}" for l in B.LANGS))}</span>
                         <span><i class="fa-regular fa-clock" aria-hidden="true"></i>{T(f"{p['minutes']} мин чтения", f"{p['minutes']} хв читання", f"{p['minutes']} min read")}</span>
-                        <span class="b-lang" title="Русский">RU</span>
+                        {lang_badge(p)}
                     </div>
                     {outdated}
                     {cover_img}
-                    <div class="b-prose">{body}</div>
+                    {prose}
                     {source_footer}
                     <div class="b-tags">{tags}</div>
                 </div>
