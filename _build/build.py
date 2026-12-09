@@ -527,7 +527,7 @@ def hero_photo(slug):
 
 def hero(icon, badge, title_html, lead, stats, back=True, photo=None):
     stats_html = '\n'.join(f'''                <div class="bento-content">
-                    <div class="text-3xl md:text-4xl font-extrabold text-white outfit-font">{value}</div>
+                    <div class="text-3xl md:text-4xl font-extrabold text-white outfit-font" data-stat>{value}</div>
                     <div class="text-xs text-slate-400 uppercase font-bold mt-1">{label}</div>
                 </div>''' for value, label in stats)
     intro = f'''<div data-aos="fade-up">

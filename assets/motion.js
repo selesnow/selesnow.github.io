@@ -121,7 +121,7 @@
 
     // ---- Pop-in меняющихся счётчиков ----
     function initNumberPops() {
-        var sel = '#hero-downloads, #total-downloads, .star-count, .download-count, .js-dl-total, .js-stars';
+        var sel = '#hero-downloads:not([data-stat]), #total-downloads, .star-count, .download-count, .js-dl-total, .js-stars';
         var nodes = document.querySelectorAll(sel);
         if (!nodes.length) return;
 
@@ -159,11 +159,261 @@
         }
     }
 
+    // ---- P26: спиннинг-счётчик главных чисел (барабан 0–9) ----
+    var REEL_STEP = 50 * Math.PI / 180;
+    var REEL_ENTER_MS = 120;
+    var REEL_FADE_END = 1.8;
+    var REEL_LAND_AT = 0.6;
+    var REEL_ARRIVE_AT = 0.29;
+    var REEL_CLEAR_MS = 200;
+    var REEL_DAMP = 3;
+    var REEL_FREQ = 3;
+
+    function reelSmooth(x) { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); }
+    function reelWave(s) {
+        if (s >= 1) return 0;
+        return Math.exp(-REEL_DAMP * s) * Math.cos(REEL_FREQ * Math.PI * s) * (1 - s);
+    }
+    var REEL_TROUGH = (function () {
+        var lo = 0;
+        for (var i = 1; i < 400; i++) lo = Math.min(lo, reelWave(i / 400));
+        return -lo;
+    })();
+
+    function reelBuild(el, str) {
+        el.textContent = '';
+        var cols = [];
+        for (var c = 0; c < str.length; c++) {
+            var ch = str[c];
+            if (ch >= '0' && ch <= '9') {
+                var col = document.createElement('span');
+                col.className = 'm-reel-col';
+                col.setAttribute('aria-hidden', 'true');
+                var sizer = document.createElement('span');
+                sizer.className = 'm-reel-sizer';
+                sizer.textContent = '0';
+                col.appendChild(sizer);
+                var cells = [];
+                for (var k = 0; k < 10; k++) {
+                    var cell = document.createElement('span');
+                    cell.className = 'm-reel-digit';
+                    cell.textContent = String(k);
+                    col.appendChild(cell);
+                    cells.push(cell);
+                }
+                el.appendChild(col);
+                cols.push({ cells: cells, digit: +ch });
+            } else {
+                var sep = document.createElement('span');
+                sep.className = 'm-reel-sep';
+                sep.setAttribute('aria-hidden', 'true');
+                sep.textContent = ch;
+                el.appendChild(sep);
+            }
+        }
+        return cols;
+    }
+
+    function reelRest(col, digit) {
+        col.cells.forEach(function (cell, d) {
+            cell.style.transform = 'none';
+            cell.style.filter = 'none';
+            cell.style.zIndex = '';
+            cell.style.opacity = d === digit ? '1' : '0';
+        });
+    }
+
+    function reelLook(dist, middle, o) {
+        var angle = Math.min(dist * REEL_STEP, Math.PI / 2);
+        var face = (Math.cos(angle) - Math.cos(REEL_STEP)) / (1 - Math.cos(REEL_STEP));
+        return {
+            angle: angle,
+            scale: o.sideScale + (middle - o.sideScale) * face,
+            back: dist <= 1
+                ? 1 + (o.sideOpacity - 1) * dist
+                : o.sideOpacity * (1 - (dist - 1) / (REEL_FADE_END - 1))
+        };
+    }
+
+    function reelPlace(col, pos, spread, middle, o, land) {
+        var radius = o.offset / Math.sin(REEL_STEP);
+        col.cells.forEach(function (cell, d) {
+            var p = ((d - pos) % 10 + 10) % 10;
+            if (p > 5) p -= 10;
+            var dist = Math.abs(p);
+            if (dist >= REEL_FADE_END) { cell.style.opacity = '0'; return; }
+            var look = reelLook(dist, middle, o);
+            var y = (p < 0 ? 1 : -1) * radius * Math.sin(look.angle);
+            var blur = (o.centerBlur + (o.sideBlur - o.centerBlur) * Math.min(dist, 1)) * spread;
+            var away = Math.max(0, Math.min(1, (dist - 0.3) / 0.5));
+            var opacity = look.back * (1 - (1 - spread) * away);
+            var scale = look.scale;
+            var z = 100 - Math.round(dist * 10);
+            if (land && d === col.digit) {
+                y = y * land.arrive + land.lift;
+                scale = land.scale;
+                opacity = land.opacity;
+                z = 200;
+            }
+            cell.style.transform = 'translateY(' + y.toFixed(2) + 'px) scale(' + scale.toFixed(4) + ')';
+            cell.style.filter = blur > 0.01 ? 'blur(' + blur.toFixed(2) + 'px)' : 'none';
+            cell.style.opacity = opacity.toFixed(3);
+            cell.style.zIndex = String(z);
+        });
+    }
+
+    function reelCurve() {
+        var n = [0.35, -0.02, 0.43, 1];
+        function at(a, b, t) { return 3 * a * t * (1 - t) * (1 - t) + 3 * b * t * t * (1 - t) + t * t * t; }
+        return function (x) {
+            if (x <= 0) return 0;
+            if (x >= 1) return 1;
+            var lo = 0, hi = 1, t = x;
+            for (var i = 0; i < 20; i++) {
+                if (at(n[0], n[2], t) < x) lo = t; else hi = t;
+                t = (lo + hi) / 2;
+            }
+            return at(n[1], n[3], t);
+        };
+    }
+
+    function reelSpin(el, str, reduce) {
+        if (!/[0-9]/.test(str)) return;
+        el.classList.add('m-reel');
+        el.setAttribute('aria-label', str);
+        el.dataset.reelValue = str;
+        if (el._mReelRaf) cancelAnimationFrame(el._mReelRaf);
+        var cols = reelBuild(el, str);
+        if (reduce) {
+            cols.forEach(function (c) { reelRest(c, c.digit); });
+            return;
+        }
+        var fs = parseFloat(getComputedStyle(el).fontSize) || 32;
+        var o = {
+            offset: 0.52 * fs,
+            sideScale: 0.7,
+            sideBlur: 0.085 * fs,
+            sideOpacity: 0.17,
+            centerBlur: 0.042 * fs
+        };
+        var spins = 1, stepDur = 62, stagger = 55, anticDur = 100, landDur = 700;
+        var anticScale = 0.94, anticLift = 0.125 * fs, landPeak = 1.03, centerScale = 0.9;
+        var ease = reelCurve();
+        cols.forEach(function (c) { c.from = 0; reelRest(c, 0); });
+
+        // Страховка: если rAF вкладки приостановлен, числа всё равно
+        // доедут до целевого значения, а не останутся на нулях.
+        var maxEnd = 0;
+        cols.forEach(function (c, i) {
+            var total = spins * 10 + ((c.digit - c.from + 10) % 10);
+            maxEnd = Math.max(maxEnd, i * stagger + total * stepDur + anticDur + landDur);
+        });
+        function finish() {
+            cols.forEach(function (c) { if (!c.done) { reelRest(c, c.digit); c.done = true; } });
+            if (el._mReelRaf) { cancelAnimationFrame(el._mReelRaf); el._mReelRaf = null; }
+            if (el._mReelGuard) { clearTimeout(el._mReelGuard); el._mReelGuard = null; }
+        }
+        if (el._mReelGuard) clearTimeout(el._mReelGuard);
+        el._mReelGuard = setTimeout(finish, maxEnd + 800);
+
+        var t0 = performance.now();
+        (function tick() {
+            var t = performance.now() - t0;
+            var running = false;
+            cols.forEach(function (c, i) {
+                if (c.done) return;
+                var local = t - i * stagger;
+                if (local <= 0) { running = true; return; }
+                var total = spins * 10 + ((c.digit - c.from + 10) % 10);
+                var pos = c.from + total * ease(local / (total * stepDur));
+                var enter = Math.min(1, local / REEL_ENTER_MS);
+                if (c.landAt === undefined && c.from + total - pos < REEL_LAND_AT) c.landAt = t;
+                var since = c.landAt === undefined ? -1 : t - c.landAt;
+                if (since >= anticDur + landDur) { reelRest(c, c.digit); c.done = true; return; }
+                running = true;
+                var middle = 1 + (centerScale - 1) * enter;
+                var spread = enter, land = null;
+                if (since >= 0) {
+                    if (!c.landFrom) c.landFrom = reelLook(c.from + total - pos, middle, o);
+                    var arrive = 1 - reelSmooth(since / (anticDur + landDur * REEL_ARRIVE_AT));
+                    if (since < anticDur) {
+                        var a = reelSmooth(since / anticDur);
+                        land = {
+                            scale: c.landFrom.scale + (anticScale - c.landFrom.scale) * a,
+                            lift: -anticLift * a,
+                            opacity: c.landFrom.back + (1 - c.landFrom.back) * a,
+                            arrive: arrive
+                        };
+                    } else {
+                        var sp = since - anticDur, sn = sp / landDur, w = reelWave(sn);
+                        land = {
+                            scale: sn < 1 / (2 * REEL_FREQ)
+                                ? 1 + (anticScale - 1) * w
+                                : 1 - (landPeak - 1) * w / REEL_TROUGH,
+                            lift: -anticLift * w,
+                            opacity: 1,
+                            arrive: arrive
+                        };
+                        spread = 1 - Math.min(1, sp / REEL_CLEAR_MS);
+                    }
+                }
+                reelPlace(c, pos, spread, middle, o, land);
+            });
+            if (running) {
+                el._mReelRaf = requestAnimationFrame(tick);
+            } else {
+                el._mReelRaf = null;
+                if (el._mReelGuard) { clearTimeout(el._mReelGuard); el._mReelGuard = null; }
+            }
+        })();
+    }
+
+    function initStats() {
+        var els = Array.prototype.slice.call(document.querySelectorAll('[data-stat]'));
+        if (!els.length) return;
+        var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        els.forEach(function (el) {
+            var dynamic = el.hasAttribute('data-stat-dynamic');
+            var started = false, timer = 0;
+            el._reelStart = function () {
+                if (started) return;
+                if (dynamic) {
+                    if (!timer) timer = setTimeout(start, 900);
+                } else {
+                    start();
+                }
+            };
+            function start() {
+                if (started) return;
+                started = true;
+                var txt = (el.textContent || '').trim();
+                if (txt) reelSpin(el, txt, reduce);
+            }
+        });
+
+        function inView(el) {
+            var r = el.getBoundingClientRect();
+            var h = window.innerHeight || document.documentElement.clientHeight || 0;
+            return r.bottom > 40 && r.top < h - 40;
+        }
+        function check() {
+            els.forEach(function (el) {
+                if (!el._reelStart) return;
+                if (inView(el)) el._reelStart();
+            });
+        }
+        window.addEventListener('scroll', check, { passive: true });
+        window.addEventListener('resize', check);
+        window.addEventListener('load', check);
+        setTimeout(check, 50);
+    }
+
     function boot() {
         initLangPill();
         initFilterPills();
         initFilterStagger();
         initNumberPops();
+        initStats();
     }
 
     if (document.readyState === 'loading') {

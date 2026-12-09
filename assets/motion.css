@@ -103,6 +103,35 @@
 #videoModalContent.scale-95 { transform: scale(0.92) translateY(14px); filter: blur(3px); }
 #videoModalContent.scale-100 { transform: scale(1) translateY(0); filter: blur(0); }
 
+/* ---- P26: спиннинг-счётчик главных чисел (барабан 0–9) ---- */
+.m-reel {
+    display: inline-flex;
+    align-items: center;
+    height: 1.1em;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+}
+.m-reel-col {
+    position: relative;
+    display: inline-block;
+    height: 1.1em;
+}
+.m-reel-sizer { visibility: hidden; }
+.m-reel-digit {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    will-change: transform, filter, opacity;
+}
+.m-reel-sep {
+    display: flex;
+    align-items: center;
+    height: 1.1em;
+    white-space: pre;
+}
+
 @media (prefers-reduced-motion: reduce) {
     .m-burger span,
     .lang-switcher .lang-pill,
