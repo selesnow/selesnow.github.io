@@ -1925,13 +1925,16 @@ if __name__ == '__main__':
     import sys
     from acpgram_stats import update_acpgram_stats
     from youtube_stats import update_youtube_stats
+    from telegram_stats import update_telegram_stats
     if '--stats-only' in sys.argv:
         update_package_stats(load('packages'))
         update_acpgram_stats()
         update_youtube_stats()
+        update_telegram_stats()
         sys.exit()
     update_acpgram_stats()
     update_youtube_stats()
+    update_telegram_stats()
     build_opensource()
     build_courses()
     build_videos()

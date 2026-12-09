@@ -410,11 +410,30 @@
         setTimeout(check, 50);
     }
 
+    // ---- Подписчики соцсетей на главной: реальные числа из *-stats.json ----
+    function setLandingSubs(id, file) {
+        var el = document.getElementById(id);
+        if (!el || !window.fetch) return;
+        fetch(file, { cache: 'no-store' })
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (d) {
+                if (d && typeof d.subscribers === 'number') {
+                    el.textContent = String(d.subscribers).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+                }
+            })
+            .catch(function () {});
+    }
+    function initLandingSubs() {
+        setLandingSubs('yt-subs-landing', 'assets/youtube-stats.json');
+        setLandingSubs('tg-subs-landing', 'assets/telegram-stats.json');
+    }
+
     function boot() {
         initLangPill();
         initFilterPills();
         initFilterStagger();
         initNumberPops();
+        initLandingSubs();
         initStats();
     }
 
