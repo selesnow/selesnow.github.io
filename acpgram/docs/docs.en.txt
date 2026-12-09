@@ -717,6 +717,14 @@ The `/active` command shows the active sessions and buttons to end them.
 
 The `/usage` command shows the administrator the requests, tokens and cost for each teammate over 24 hours, 7 and 30 days.
 
+### Bot settings: /settings {#settings}
+
+The `/settings` command lets the administrator edit `.env` settings directly from Telegram: agent limits and cleanup, access and sandbox, default engine, language and interface, and Git auth forwarding. Secrets and API keys are never shown or editable in chat — only their set/not-set status is displayed.
+
+- Changed categories and parameters are marked with `•`; all unapplied edits can be undone in one tap (restoring `.env` from backup).
+- To apply changes, the bot restarts itself immediately or once all active agents finish (requires running as a service with `ACPGRAM_SERVICE=1`, set by `acpgram service install`).
+- If the bot fails to start twice after a restart, the previous `.env` is restored automatically and the administrator is notified.
+
 ### Personal workspaces {#workspaces}
 
 By default all teammates browse the same projects root. Personal workspaces give each one a folder of their own:
@@ -944,6 +952,7 @@ How to report a vulnerability is described in the [security policy](https://gith
 | `/invite` | administrator | one-time invite link (24 h) and invite-from-contacts button (up to 10 via `t.me/botinvite`) |
 | `/active` | administrator | active sessions and buttons to end them |
 | `/usage` | administrator | requests, tokens and cost by teammate over 24 hours, 7 and 30 days |
+| `/settings` | administrator | bot settings (`.env`), undo changes and restart with automatic rollback |
 
 ### Terminal commands {#commands-cli}
 
