@@ -243,8 +243,14 @@ def install_content():
 
 # News: blog posts about AcpGram, newest first. The landing shows the first two plus a card linking to every
 # post tagged AcpGram, so a new post only needs a new entry on top: (date, link, title, description), each ru / ua / en.
-# The posts themselves are in Russian — the ua / en dates say so.
+# The posts are in Russian; the newer ones also have ua / en versions with a language switcher.
 NEWS = [
+    (('9 декабря 2026', '9 грудня 2026', 'Dec 9, 2026'),
+     '/blog/acpgram-1-40-chto-izmenilos-posle-1-30/',
+     ('AcpGram 1.40: что изменилось после 1.30', 'AcpGram 1.40: що змінилося після 1.30', 'AcpGram 1.40: what has changed since 1.30'),
+     ('Восемь движков вместо пяти, ключи API вне агента, расширенный Git в Telegram, кнопки и темы в диалоге и настройки безопасности для команды.',
+      'Вісім рушіїв замість п’яти, ключі API поза агентом, розширений Git у Telegram, кнопки і теми в діалозі та налаштування безпеки для команди.',
+      'Eight engines instead of five, API keys kept away from the agent, an extended Git menu in Telegram, reply buttons and topics, and security settings for teams.')),
     (('20 ноября 2026', '20 листопада 2026 · російською', 'Nov 20, 2026 · in Russian'),
      '/blog/acpgram-1-30-proekty-fayly-i-git-iz-telegram/',
      ('AcpGram 1.30: проекты, файлы и Git прямо из Telegram', 'AcpGram 1.30: проєкти, файли та Git просто з Telegram', 'AcpGram 1.30: projects, files and Git right from Telegram'),
