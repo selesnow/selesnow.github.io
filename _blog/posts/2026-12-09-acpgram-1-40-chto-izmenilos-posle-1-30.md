@@ -44,7 +44,7 @@ acpgram service restart
 
 ## Восемь агентов вместо пяти
 
-В 1.30 можно было выбрать один из пяти движков: Claude Code, Codex, Gemini CLI, Antigravity CLI и OpenCode. Теперь их восемь. Добавились три новых.
+Уже в 1.30 AcpGram работал с пятью движками: Claude Code, Codex, Gemini CLI, Antigravity CLI и OpenCode. Бот сразу подтягивает все поддерживаемые движки и позволяет переключаться между ними прямо в чате через `/engine`. Теперь их восемь. Добавились три новых.
 
 **Grok Build CLI (`grok`)** появился в 1.37.0. Выбирается через `/engine`, движком по умолчанию не становится. Вход через ключ xAI (`XAI_API_KEY`). Сессии и память каждого сотрудника лежат в его личной папке, общий локальный вход через `~/.grok` больше не используется. Для общего сервера это важно: один сотрудник не видит истории другого.
 
@@ -181,7 +181,7 @@ acpgram service restart
 
 ## Вісім агентів замість п’яти
 
-У 1.30 можна було обрати один із п’яти рушіїв: Claude Code, Codex, Gemini CLI, Antigravity CLI та OpenCode. Тепер їх вісім. Додалися три нові.
+Уже в 1.30 AcpGram працював із п’ятьма рушіями: Claude Code, Codex, Gemini CLI, Antigravity CLI та OpenCode. Бот одразу підтягує всі підтримувані рушії і дозволяє перемикатися між ними прямо в чаті через `/engine`. Тепер їх вісім. Додалися три нові.
 
 **Grok Build CLI (`grok`)** з’явився у 1.37.0. Обирається через `/engine`, рушієм за замовчуванням не стає. Вхід через ключ xAI (`XAI_API_KEY`). Сесії та пам’ять кожного співробітника лежать у його особистій папці, спільний локальний вхід через `~/.grok` більше не використовується. Для спільного сервера це важливо: один співробітник не бачить історії іншого.
 
@@ -318,7 +318,7 @@ The full list of changes by version is on the [releases page](https://github.com
 
 ## Eight agents instead of five
 
-In 1.30 you could choose one of five engines: Claude Code, Codex, Gemini CLI, Antigravity CLI and OpenCode. Now there are eight. Three were added.
+Already in 1.30 AcpGram worked with five engines: Claude Code, Codex, Gemini CLI, Antigravity CLI and OpenCode. The bot picks up all the engines it supports and lets you switch between them right in the chat with `/engine`. Now there are eight. Three were added.
 
 **Grok Build CLI (`grok`)** arrived in 1.37.0. You pick it with `/engine`; it does not become the default engine. It signs in with an xAI key (`XAI_API_KEY`). Each team member's sessions and memory live in their own folder. The shared local login through `~/.grok` is no longer used. This matters on a shared server: one person cannot see another's history.
 
