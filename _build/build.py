@@ -1178,6 +1178,48 @@ def thumb(yt):
     return f'https://i.ytimg.com/vi/{yt}/hqdefault.jpg'
 
 
+def youtube_stats_block():
+    """Блок «Статистика канала YouTube» из assets/youtube-stats.json.
+
+    Файл раз в сутки обновляет _build/youtube_stats.py (YouTube Data API).
+    Нет файла — блок просто не рендерится.
+    """
+    try:
+        d = json.loads((ROOT / 'assets' / 'youtube-stats.json').read_text(encoding='utf-8'))
+    except Exception:
+        return ''
+
+    def fmt(n):
+        return f'{n:,}'.replace(',', ' ') if isinstance(n, int) else '—'
+
+    def cell(value, label):
+        return f'''            <div class="bento-content">
+                <div class="text-3xl md:text-4xl font-extrabold text-white outfit-font" data-stat>{value}</div>
+                <div class="text-xs text-slate-400 uppercase font-bold mt-1">{label}</div>
+            </div>'''
+
+    cells = [cell(fmt(d.get('views')), T('Всего просмотров', 'Усього переглядів', 'Total views')),
+             cell(fmt(d.get('subscribers')), T('Подписчиков', 'Підписників', 'Subscribers'))]
+    upd = d.get('updated') or ''
+    try:
+        from datetime import datetime as _dt
+        upd = _dt.strptime(upd, '%Y-%m-%d').strftime('%d.%m.%Y')
+    except Exception:
+        pass
+    note = (f'<p class="text-xs text-slate-500 mt-3"><i class="fa-brands fa-youtube text-red-500 mr-1.5"></i>'
+            f'{T("Статистика канала YouTube", "Статистика каналу YouTube", "YouTube channel stats")}'
+            f' · {upd}</p>') if upd else ''
+    return f'''
+    <!-- YOUTUBE TOTALS -->
+    <section class="px-6 max-w-7xl mx-auto pb-16 relative z-10" data-aos="fade-up">
+        <div class="grid grid-cols-2 gap-6 bento-glass no-lift p-6 md:p-8 rounded-3xl">
+{chr(10).join(cells)}
+        </div>
+        {note}
+    </section>
+'''
+
+
 def build_videos():
     data = load('videos')
     series, lessons = data['series'], data['lessons']
@@ -1266,6 +1308,7 @@ def build_videos():
                    'Free video lessons from the R4marketing YouTube channel: series on my R packages for ad and analytics APIs, plus standalone lessons on data, automation, deployment and AI. Lessons that became full courses live on the <a href="../courses/" class="text-purple-300 underline underline-offset-4 hover:text-white">courses page</a>.'),
                  [(str(total), T('Видео', 'Відео', 'Videos')), (str(len(series)), T('Серий по пакетам', 'Серій за пакетами', 'Package series')),
                   (str(len(lessons)), T('Отдельных уроков', 'Окремих уроків', 'Standalone lessons')), (f'{years[0]}–{years[-1]}', T('Годы', 'Роки', 'Years'))], photo='videos')
+    page += youtube_stats_block()
     page += f'''
     <!-- SERIES -->
     <section class="px-6 max-w-7xl mx-auto pb-20 relative z-10">
@@ -1881,11 +1924,14 @@ def build_css():
 if __name__ == '__main__':
     import sys
     from acpgram_stats import update_acpgram_stats
+    from youtube_stats import update_youtube_stats
     if '--stats-only' in sys.argv:
         update_package_stats(load('packages'))
         update_acpgram_stats()
+        update_youtube_stats()
         sys.exit()
     update_acpgram_stats()
+    update_youtube_stats()
     build_opensource()
     build_courses()
     build_videos()

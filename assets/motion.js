@@ -207,7 +207,8 @@
                 var sep = document.createElement('span');
                 sep.className = 'm-reel-sep';
                 sep.setAttribute('aria-hidden', 'true');
-                sep.textContent = ch;
+                // Неразрывный пробел: обычный пробел в flex-элементе не рендерится.
+                sep.textContent = ch === ' ' ? '\u00A0' : ch;
                 el.appendChild(sep);
             }
         }
@@ -279,6 +280,7 @@
 
     function reelSpin(el, str, reduce) {
         if (!/[0-9]/.test(str)) return;
+        if (/[-–—]/.test(str)) return; // диапазоны («2019–2026») не крутим
         el.classList.add('m-reel');
         el.setAttribute('aria-label', str);
         el.dataset.reelValue = str;
