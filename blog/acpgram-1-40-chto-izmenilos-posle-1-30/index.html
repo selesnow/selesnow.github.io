@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="ru" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <meta name="robots" content="index, follow">
+    <meta name="author" content="Alexey Seleznev">
+    <meta name="theme-color" content="#030712">
+    <link rel="canonical" href="https://alexey-seleznev.pro/blog/acpgram-1-40-chto-izmenilos-posle-1-30/">
+
+    <title>AcpGram 1.40: что изменилось после 1.30 | Алексей Селезнёв</title>
+    <meta name="title" content="AcpGram 1.40: что изменилось после 1.30 | Алексей Селезнёв">
+    <meta name="description" content="Что нового в AcpGram после версии 1.30: восемь движков вместо пяти, ключи API вне агента, расширенный Git в Telegram, кнопки и темы в диалоге, настройки…">
+
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://alexey-seleznev.pro/blog/acpgram-1-40-chto-izmenilos-posle-1-30/">
+    <meta property="og:site_name" content="ALEXEY-SELEZNEV.pro">
+    <meta property="og:title" content="AcpGram 1.40: что изменилось после 1.30 | Алексей Селезнёв">
+    <meta property="og:description" content="Что нового в AcpGram после версии 1.30: восемь движков вместо пяти, ключи API вне агента, расширенный Git в Telegram, кнопки и темы в диалоге, настройки…">
+    <meta property="og:image" content="https://alexey-seleznev.pro/blog/images/covers/acpgram-1-40-chto-izmenilos-posle-1-30.webp">
+    <meta property="og:image:alt" content="Алексей Селезнёв">
+    <meta property="og:locale" content="ru_RU">
+    <meta property="article:published_time" content="2026-12-09">
+    <meta property="article:author" content="https://alexey-seleznev.pro/">
+
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:url" content="https://alexey-seleznev.pro/blog/acpgram-1-40-chto-izmenilos-posle-1-30/">
+    <meta name="twitter:title" content="AcpGram 1.40: что изменилось после 1.30 | Алексей Селезнёв">
+    <meta name="twitter:description" content="Что нового в AcpGram после версии 1.30: восемь движков вместо пяти, ключи API вне агента, расширенный Git в Telegram, кнопки и темы в диалоге, настройки…">
+    <meta name="twitter:image" content="https://alexey-seleznev.pro/blog/images/covers/acpgram-1-40-chto-izmenilos-posle-1-30.webp">
+
+
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-Z56YHE916N"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-Z56YHE916N');
+    </script>
+    <link rel="icon" type="image/jpeg" href="../../logo.jpg">
+    <link rel="apple-touch-icon" href="../../logo.jpg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;700;800;900&display=swap">
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../../assets/site.css">
+    <!-- Tailwind собран заранее (_build/build.py) и подключается последним, как это делал CDN-скрипт -->
+    <link rel="stylesheet" href="../../assets/tailwind.css">
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BlogPosting",
+      "headline": "AcpGram 1.40: что изменилось после 1.30",
+      "datePublished": "2026-12-09",
+      "dateModified": "2026-12-09",
+      "inLanguage": "ru",
+      "description": "Что нового в AcpGram после версии 1.30: восемь движков вместо пяти, ключи API вне агента, расширенный Git в Telegram, кнопки и темы в диалоге, настройки…",
+      "author": {
+        "@id": "https://alexey-seleznev.pro/#person"
+      },
+      "publisher": {
+        "@id": "https://alexey-seleznev.pro/#person"
+      },
+      "mainEntityOfPage": "https://alexey-seleznev.pro/blog/acpgram-1-40-chto-izmenilos-posle-1-30/",
+      "image": "https://alexey-seleznev.pro/blog/images/covers/acpgram-1-40-chto-izmenilos-posle-1-30.webp"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Главная",
+          "item": "https://alexey-seleznev.pro/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Блог",
+          "item": "https://alexey-seleznev.pro/blog/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "AcpGram 1.40: что изменилось после 1.30",
+          "item": "https://alexey-seleznev.pro/blog/acpgram-1-40-chto-izmenilos-posle-1-30/"
+        }
+      ]
+    }
+  ]
+}
+    </script>
+    <!-- Микродвижения (идеи из transitions.dev) — после Tailwind, чтобы перекрыть его transition -->
+    <link rel="stylesheet" href="../../assets/motion.css">
+    <link rel="stylesheet" href="../blog.css">
+</head>
+<body class="relative lang-en">
+
+    <!-- Interactive Background -->
+    <div id="vanta-bg"></div>
+
+    <!-- NAVIGATION -->
+    <nav class="fixed w-full z-50 top-0 left-0 border-b border-white/5 bg-slate-950/60 backdrop-blur-xl">
+        <div class="max-w-7xl mx-auto px-3 sm:px-4 md:px-6 h-16 flex items-center justify-between">
+            <a href="../../" class="flex items-center gap-2 sm:gap-2.5 md:gap-3 group shrink min-w-0">
+                <img src="../../logo.jpg" alt="Alexey Seleznev" class="w-7 h-7 sm:w-8 sm:h-8 md:w-9 md:h-9 rounded-lg sm:rounded-xl object-cover shadow-md border border-white/10 group-hover:border-purple-500/50 group-hover:scale-105 transition-all shrink-0">
+                <span class="text-xs min-[400px]:text-sm sm:text-base md:text-xl font-black tracking-tight uppercase outfit-font whitespace-nowrap text-white">ALEXEY-SELEZNEV<span class="text-purple-500 lowercase">.pro</span></span>
+            </a>
+            <div class="hidden xl:flex gap-4 text-sm font-semibold text-slate-400">
+                <a href="../../" class="nav-link hover:text-white transition-colors"><span class="ru-text">Главная</span><span class="ua-text">Головна</span><span class="en-text">Home</span></a>
+                <a href="../../opensource/" class="nav-link hover:text-white transition-colors"><span class="ru-text">Open Source</span><span class="ua-text">Open Source</span><span class="en-text">Open Source</span></a>
+                <a href="../../courses/" class="nav-link hover:text-white transition-colors"><span class="ru-text">Курсы</span><span class="ua-text">Курси</span><span class="en-text">Courses</span></a>
+                <a href="../../videos/" class="nav-link hover:text-white transition-colors"><span class="ru-text">Видеоуроки</span><span class="ua-text">Відеоуроки</span><span class="en-text">Video Lessons</span></a>
+                <a href="../../talks/" class="nav-link hover:text-white transition-colors"><span class="ru-text">Доклады и вебинары</span><span class="ua-text">Доповіді та вебінари</span><span class="en-text">Talks & Webinars</span></a>
+                <a href="../../articles/" class="nav-link hover:text-white transition-colors"><span class="ru-text">Статьи</span><span class="ua-text">Статті</span><span class="en-text">Articles</span></a>
+                <a href="../../interviews/" class="nav-link hover:text-white transition-colors"><span class="ru-text">Интервью</span><span class="ua-text">Інтерв'ю</span><span class="en-text">Interviews</span></a>
+                <a href="../../blog/" class="nav-link hover:text-white transition-colors active"><span class="ru-text">Блог</span><span class="ua-text">Блог</span><span class="en-text">Blog</span></a>
+            </div>
+
+            <div class="flex items-center gap-1.5 sm:gap-2 md:gap-4 shrink-0">
+                <div class="lang-switcher flex gap-1 sm:gap-1.5 md:gap-2 text-[11px] sm:text-xs md:text-sm font-bold border-r border-white/10 pr-1.5 sm:pr-3 md:pr-4 mr-0.5 sm:mr-1 md:mr-2 outfit-font">
+                    <button onclick="changeLang('en')" id="btn-en" class="active hover:text-white transition-colors">EN</button>
+                    <span class="text-slate-600">/</span>
+                    <button onclick="changeLang('ru')" id="btn-ru" class="text-slate-500 hover:text-white transition-colors">RU</button>
+                    <span class="text-slate-600">/</span>
+                    <button onclick="changeLang('ua')" id="btn-ua" class="text-slate-500 hover:text-white transition-colors">UA</button>
+                </div>
+
+                <a href="https://t.me/R4marketing" target="_blank" rel="noopener" class="text-slate-400 hover:text-blue-400 transition-colors hidden sm:block" aria-label="Telegram"><i class="fa-brands fa-telegram text-lg md:text-xl"></i></a>
+                <a href="https://github.com/selesnow" target="_blank" rel="noopener" class="text-slate-400 hover:text-white transition-colors hidden sm:block" aria-label="GitHub"><i class="fa-brands fa-github text-lg md:text-xl"></i></a>
+
+                <!-- Mobile Menu Button -->
+                <button id="mobile-menu-btn" class="xl:hidden w-8 h-8 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-slate-300 hover:text-white hover:bg-purple-500/20 hover:border-purple-500/40 transition-all focus:outline-none" aria-label="Toggle Navigation Menu" aria-expanded="false">
+                    <span class="m-burger" aria-hidden="true"><span></span><span></span></span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Navigation Menu Dropdown -->
+        <div id="mobile-menu" class="hidden xl:hidden border-t border-white/10 bg-slate-950/95 backdrop-blur-2xl shadow-2xl overflow-y-auto max-h-[calc(100vh-4rem)] transition-all">
+            <div class="max-w-7xl mx-auto px-6 py-6 space-y-1">
+                <a href="../../" class="flex items-center gap-3.5 px-4 py-3 rounded-xl text-slate-300 hover:text-white hover:bg-white/5 font-semibold text-base transition-colors">
+                    <i class="fa-solid fa-house text-purple-400 w-5 text-center"></i>
+                    <span class="ru-text">Главная</span><span class="ua-text">Головна</span><span class="en-text">Home</span>
+                </a>
+                <a href="../../opensource/" class="flex items-center gap-3.5 px-4 py-3 rounded-xl text-slate-300 hover:text-white hover:bg-white/5 font-semibold text-base transition-colors">
+                    <i class="fa-solid fa-code-branch text-purple-400 w-5 text-center"></i>
+                    <span class="ru-text">Open Source</span><span class="ua-text">Open Source</span><span class="en-text">Open Source</span>
+                </a>
+                <a href="../../courses/" class="flex items-center gap-3.5 px-4 py-3 rounded-xl text-slate-300 hover:text-white hover:bg-white/5 font-semibold text-base transition-colors">
+                    <i class="fa-solid fa-graduation-cap text-purple-400 w-5 text-center"></i>
+                    <span class="ru-text">Курсы</span><span class="ua-text">Курси</span><span class="en-text">Courses</span>
+                </a>
+                <a href="../../videos/" class="flex items-center gap-3.5 px-4 py-3 rounded-xl text-slate-300 hover:text-white hover:bg-white/5 font-semibold text-base transition-colors">
+                    <i class="fa-solid fa-circle-play text-purple-400 w-5 text-center"></i>
+                    <span class="ru-text">Видеоуроки</span><span class="ua-text">Відеоуроки</span><span class="en-text">Video Lessons</span>
+                </a>
+                <a href="../../talks/" class="flex items-center gap-3.5 px-4 py-3 rounded-xl text-slate-300 hover:text-white hover:bg-white/5 font-semibold text-base transition-colors">
+                    <i class="fa-solid fa-microphone-lines text-purple-400 w-5 text-center"></i>
+                    <span class="ru-text">Доклады и вебинары</span><span class="ua-text">Доповіді та вебінари</span><span class="en-text">Talks & Webinars</span>
+                </a>
+                <a href="../../articles/" class="flex items-center gap-3.5 px-4 py-3 rounded-xl text-slate-300 hover:text-white hover:bg-white/5 font-semibold text-base transition-colors">
+                    <i class="fa-solid fa-pen-nib text-purple-400 w-5 text-center"></i>
+                    <span class="ru-text">Статьи</span><span class="ua-text">Статті</span><span class="en-text">Articles</span>
+                </a>
+                <a href="../../interviews/" class="flex items-center gap-3.5 px-4 py-3 rounded-xl text-slate-300 hover:text-white hover:bg-white/5 font-semibold text-base transition-colors">
+                    <i class="fa-regular fa-newspaper text-purple-400 w-5 text-center"></i>
+                    <span class="ru-text">Интервью</span><span class="ua-text">Інтерв'ю</span><span class="en-text">Interviews</span>
+                </a>
+                <a href="../../blog/" class="flex items-center gap-3.5 px-4 py-3 rounded-xl text-white bg-white/5 hover:text-white hover:bg-white/5 font-semibold text-base transition-colors">
+                    <i class="fa-solid fa-feather-pointed text-purple-400 w-5 text-center"></i>
+                    <span class="ru-text">Блог</span><span class="ua-text">Блог</span><span class="en-text">Blog</span>
+                </a>
+
+                <div class="pt-4 mt-3 border-t border-white/10 flex items-center justify-around text-slate-400">
+                    <a href="https://t.me/R4marketing" target="_blank" rel="noopener" class="p-2 hover:text-blue-400 transition-colors flex items-center gap-2 text-sm font-semibold">
+                        <i class="fa-brands fa-telegram text-xl"></i> Telegram
+                    </a>
+                    <a href="https://github.com/selesnow" target="_blank" rel="noopener" class="p-2 hover:text-white transition-colors flex items-center gap-2 text-sm font-semibold">
+                        <i class="fa-brands fa-github text-xl"></i> GitHub
+                    </a>
+                    <a href="https://www.youtube.com/R4marketing" target="_blank" rel="noopener" class="p-2 hover:text-red-500 transition-colors flex items-center gap-2 text-sm font-semibold">
+                        <i class="fa-brands fa-youtube text-xl"></i> YouTube
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="b-wrap relative z-10">
+        <nav class="b-crumbs" aria-label="breadcrumb">
+            <a href="../../"><span class="ru-text">Главная</span><span class="ua-text">Головна</span><span class="en-text">Home</span></a><span>/</span><a href="../"><span class="ru-text">Блог</span><span class="ua-text">Блог</span><span class="en-text">Blog</span></a><span>/</span><a href="../?cat=ai#posts">AI</a>
+        </nav>
+        <div class="b-layout has-toc">
+            <article class="bento-glass no-lift b-article" data-aos="fade-up">
+                <div class="bento-content">
+                    <div class="b-cats"><a class="b-chip b-chip-cat" href="../?cat=ai#posts">AI</a></div>
+                    <h1 class="b-title outfit-font"><span class="ru-text">AcpGram 1.40: что изменилось после 1.30</span><span class="ua-text">AcpGram 1.40: що змінилося після 1.30</span><span class="en-text">AcpGram 1.40: what has changed since 1.30</span></h1>
+                    <div class="b-meta">
+                        <span><i class="fa-regular fa-calendar" aria-hidden="true"></i><span class="ru-text">9 декабря 2026</span><span class="ua-text">9 грудня 2026</span><span class="en-text">9 Dec 2026</span></span>
+                        <span><i class="fa-regular fa-clock" aria-hidden="true"></i><span class="ru-text">12 мин чтения</span><span class="ua-text">12 хв читання</span><span class="en-text">12 min read</span></span>
+                        <span class="b-lang" title="Русский, українська, English">RU · UA · EN</span>
+                    </div>
+                    
+                    <figure class="b-cover"><img src="../images/covers/acpgram-1-40-chto-izmenilos-posle-1-30.webp" alt="" width="1200" height="630" decoding="async"></figure>
+                    <div class="b-prose ru-text"><p>В <a href="https://alexey-seleznev.pro/blog/acpgram-1-30-proekty-fayly-i-git-iz-telegram/">прошлой статье</a> я рассказывал про AcpGram 1.30.0: Git в Telegram, файлы проекта и секреты, новый проект кнопкой. С тех пор вышло больше семидесяти версий, с 1.30.0 до 1.40.1. Одни из них добавляли большие возможности, другие исправляли то, что сломалось на реальных проектах, третьи были внутренней работой без видимых изменений для пользователя.</p>
+<p>Здесь я пишу в первую очередь про то, что заметит пользователь бота, а внутренние правки упоминаю коротко в самом конце.</p>
+<p>Если AcpGram у вас уже стоит, обновиться можно одной командой. Для установщика:</p>
+<div class="codehilite"><pre><span></span><code>acpgram<span class="w"> </span>update
+acpgram<span class="w"> </span>service<span class="w"> </span>restart
+</code></pre></div>
+
+<p>Для npm:</p>
+<div class="codehilite"><pre><span></span><code>npm<span class="w"> </span>install<span class="w"> </span>-g<span class="w"> </span>acpgram@latest
+acpgram<span class="w"> </span>service<span class="w"> </span>restart
+</code></pre></div>
+
+<p>Настройки и история сессий сохраняются. Если AcpGram ещё не установлен, начните с <a href="https://alexey-seleznev.pro/acpgram/#install">шагов на странице проекта</a>.</p>
+<p>Полный список изменений по версиям есть на <a target="_blank" rel="noopener" href="https://github.com/selesnow/acpgram/releases">странице релизов</a>, а подробности по каждой версии — в файле <a target="_blank" rel="noopener" href="https://github.com/selesnow/acpgram/blob/main/NEWS.md">NEWS.md</a>.</p>
+<h2 id="_1">Восемь агентов вместо пяти</h2>
+<p>В 1.30 можно было выбрать один из пяти движков: Claude Code, Codex, Gemini CLI, Antigravity CLI и OpenCode. Теперь их восемь. Добавились три новых.</p>
+<p><strong>Grok Build CLI (<code>grok</code>)</strong> появился в 1.37.0. Выбирается через <code>/engine</code>, движком по умолчанию не становится. Вход через ключ xAI (<code>XAI_API_KEY</code>). Сессии и память каждого сотрудника лежат в его личной папке, общий локальный вход через <code>~/.grok</code> больше не используется. Для общего сервера это важно: один сотрудник не видит истории другого.</p>
+<p><strong>Qwen Code (<code>qwen</code>)</strong> появился в 1.36.0. По умолчанию работает с бесплатными моделями OpenRouter, список моделей задаётся в <code>QWEN_MODELS</code>. Если у вас уже настроен Qwen Code, AcpGram сам возьмёт модели из его <code>settings.json</code>, при этом секретные ключи из глобального конфига не копируются. Версия CLI должна быть не ниже <code>0.29.0</code>, более старую бот не запустит.</p>
+<p><strong>GitHub Copilot CLI (<code>copilot</code>)</strong> появился в 1.40.0, это восьмой движок. Для входа нужен токен <code>COPILOT_GITHUB_TOKEN</code>: fine-grained PAT с правом <strong>Copilot Requests</strong> или результат <code>gh auth token</code>. Классический токен <code>ghp_</code> не подходит. Токен передаётся только самому Copilot и скрывается из окружения его командам. Владельцам бесплатного Copilot Free тоже подойдёт: бот понимает каталог, в котором доступна только модель «auto».</p>
+<p>Все движки работают через один и тот же интерфейс: уровни доступа «Чтение», «Обычный» и «Полный», стриминг ответа, подтверждения кнопками, расход токенов. Бот проверяет версию CLI каждого движка при запуске. Настройка <code>ENGINE_VERSION_POLICY=warn</code> переводит проверку в режим предупреждений, а переменные <code>&lt;ID&gt;_MIN_VERSION</code> задают минимальную версию. В <code>/engine</code> теперь видно, почему движок недоступен, а не просто «не работает».</p>
+<h2 id="api">Ключи API вне агента</h2>
+<p>Раньше ключ провайдера (OpenAI, Anthropic, Google, OpenRouter) передавался агенту в окружении. Это значит, что агент, а значит и модель, мог его увидеть, и любой вывод команды мог его раскрыть.</p>
+<p>В 1.38.0 появился режим <code>API_KEY_PROXY=1</code>. Бот поднимает локальный прокси на <code>127.0.0.1</code>. Агент получает короткоживущий токен, а настоящий ключ остаётся внутри процесса бота и подставляется только при запросе к разрешённому провайдеру. Поддерживаются Gemini, Claude, Antigravity, Codex и Qwen. Grok и OpenCode в этом режиме недоступны. Если прокси не запустился, бот не стартует: лучше остановиться, чем работать без защиты.</p>
+<p>Включение прокси без песочницы показывает администратору однократное предупреждение, потому что без изоляции агент всё равно может прочитать файлы, где лежат ключи.</p>
+<h2 id="git-telegram">Git в Telegram: расширенное меню</h2>
+<p>В 1.30 появился <code>/git</code> с базовыми действиями: клонирование, изменения, сохранение и отправка, ветки, отмена, публикация проекта и запрос на слияние. В 1.39.0 добавилось меню <strong>«🧰 Дополнительно»</strong>, а на главный экран вынесены «💾 Коммит без отправки» и «🔄 Проверить обновления».</p>
+<p>Что теперь можно сделать с телефона:</p>
+<ul>
+<li><strong>Коммит без отправки</strong> с выбором файлов и своим сообщением. Удобно, когда нужно разбить работу агента на несколько коммитов.</li>
+<li><strong>Исправить последний коммит</strong> и посмотреть <strong>историю коммитов</strong> с изменениями каждого из них.</li>
+<li><strong>Откатить или перенести коммит</strong> (cherry-pick).</li>
+<li><strong>Stash</strong>: спрятать изменения, включая новые файлы, и вернуть их позже.</li>
+<li><strong>Слияние и rebase</strong> с показом конфликтов.</li>
+<li><strong>Теги</strong> и <strong>удалённые репозитории</strong> (remote), если их несколько.</li>
+<li><strong>Список запросов на слияние</strong> со статусом: что открыто, а что закрыто.</li>
+<li><strong>Состояние субмодулей</strong>, <strong>Git LFS</strong> и настройки подписи коммитов.</li>
+</ul>
+<p>Все новые операции идут через те же проверки, что и старые: блокировка на репозиторий, только HTTPS, файлы с секретами не попадают в коммиты. Операции с ветками и тегами теперь учитывают не только <code>origin</code>, но и тот remote, с которым связана ветка. Список защищённых веток можно задать в <code>GIT_PROTECTED_BRANCHES</code>.</p>
+<p>В 1.39.3 исправлена безопасность чтения. Операции истории, stash, веток и тегов не запускают внешние <code>textconv</code>, <code>command</code> и <code>external</code>, прописанные в локальном конфиге репозитория. Такой конфиг, попавший в клонированный репозиторий, мог выполнить чужую команду при просмотре диффа.</p>
+<p>Кнопку «🔄 Обновить токен» в карточке аккаунта тоже добавили в 1.39.0: новый токен можно поставить вместо старого, не отключая аккаунт. Сообщение с токеном сразу удаляется из чата.</p>
+<p>Отдельно про вход агента в Git. С 1.34.4 мастер настройки и <code>.env.example</code> по умолчанию ставят <code>GIT_AGENT_AUTH=1</code>: агент сам получает и отправляет изменения. Это удобно, но токен в этом режиме виден агенту и может попасть в запрос к модели. Если вам это не подходит, поставьте <code>GIT_AGENT_AUTH=0</code>: тогда клонирование, получение и отправку делает бот.</p>
+<h2 id="_2">Разговор с агентом</h2>
+<p>Здесь изменений больше всего, и большинство из них незаметны, пока всё работает. Заметны они в тот момент, когда что-то пошло не так.</p>
+<ul>
+<li><strong>Вопросы и планы Grok приходят кнопками.</strong> Если агент Grok спрашивает уточнение или предлагает план, варианты появляются в Telegram. Если кнопок нет, агент получает отказ и не зависает.</li>
+<li><strong>Кнопки быстрого ответа</strong> теперь работают стабильно. В подсказке агенту бот явно просит ставить метку <code>[[ask: ...]]</code> отдельной строкой и не оборачивать её в кавычки или блоки кода: внутри кода кнопки не появляются.</li>
+<li><strong>Очередь сообщений</strong> исправлена. Сессия остаётся занятой до фактической доставки ответа, поэтому сообщение, пришедшее в этот момент, уходит в очередь, а не запускает второй ход в той же сессии.</li>
+<li><strong>Контекстное окно.</strong> Если движок присылает данные об использовании контекста, в подвале ответа появляется процент заполнения. Если данных нет, подвал не меняется.</li>
+<li><strong>Команды агента</strong> больше не принимаются за опечатку. Собственные команды движка (например, у Grok это <code>/compact</code>, <code>/effort</code>, <code>/plan</code>) передаются агенту.</li>
+<li><strong>Возврат к старой сессии.</strong> Если агент не смог загрузить историю (<code>session/load</code>), бот один раз создаёт новую сессию и сообщает, что история недоступна. Раньше бот повторял загрузку, пока она не сработает.</li>
+<li><strong>Файлы от агента.</strong> Агент получает напоминание копировать сгенерированные изображения и другие файлы в папку, которую бот может отправить, и отдаёт их в Telegram файлом.</li>
+<li><strong>Длинные диффы</strong> в <code>/git</code> и длинные команды в запросах разрешения сворачиваются. Виден начальный кусок и сразу кнопки действий, а полный текст раскрывается по нажатию.</li>
+<li><strong>Перезапуск.</strong> Запросы, которые шли в момент перезапуска службы, помечаются как прерванные, и вы получаете понятное сообщение вместо тишины.</li>
+<li><strong>Итоговый ответ</strong> повторно отправляется при временном сбое Telegram, а обычным текстом уходит только после ошибки разметки.</li>
+</ul>
+<h2 id="_3">Темы, клавиатура и приглашения</h2>
+<p>Пока бот работал в одном чате, большой нужды в этом не было. Когда им пользуются несколько человек и темы, появились удобства.</p>
+<p><strong>Reply-клавиатура.</strong> <code>/start</code> подключает меню с базовыми командами: «Проект», «Файлы», Git, «Движок», «Модель», «Сессии», «Новая сессия», «Стоп», «Завершить сессию», «Язык» и «Документация». У администратора есть отдельный ряд: «Сотрудники», «Активные», «Пригласить», «Расход». В режиме диалогов добавляется переключатель тем. Кнопки подписаны на вашем языке. Клавиатура подключается один раз и не мешает при смене языка. Вернуть её можно командой <code>/keyboard</code>, а <code>/keyboard off</code> убирает совсем. После нажатия клавиатура сворачивается в иконку и не занимает весь экран.</p>
+<p><strong>Темы по просьбе агента.</strong> В режиме диалогов агент может создать отдельную тему меткой <code>[[topic: Название]]</code>. Бот создаёт тему сам, привязывает её к текущему проекту и движку, пишет в неё приветствие и присылает ссылку. За один ответ создаётся не больше трёх тем.</p>
+<p><strong>Настройки бота без BotFather.</strong> В мастере настройки (<code>acpgram setup</code>) и в <code>/topics</code> для администратора появилось управление настройками через Bot API: включение тем в личном чате, боковая панель тем, право пользователей создавать темы и запрет добавления бота в группы. Раньше всё это приходилось делать у @BotFather.</p>
+<p><strong>Приглашения из контактов.</strong> Вместе с одноразовой ссылкой в <code>/invite</code> появилась кнопка «Пригласить из контактов (до 10)». Открывается окно на 15 минут: всех, кого вы добавите из контактов за это время, бот сразу подключает с выбранным уровнем доступа. Если человек пришёл по ссылке не в окне <code>/invite</code>, администратору приходит карточка выбора уровня, а приглашённый не видит слова «нет доступа».</p>
+<p>Ещё одна мелочь: кнопки в диалоге теперь распознаются на любом из трёх языков. Смена языка или <code>/topics</code> больше не отправляет агенту нажатия старых кнопок как обычный текст.</p>
+<h2 id="_4">Безопасность и настройки для команды</h2>
+<p>В 1.30 я писал про личные пространства и песочницу на Linux. С тех пор добавилась работа с секретами и ограничения, которые полезны, если бот работает на общем сервере.</p>
+<ul>
+<li><strong>Скрыть переменные от агента.</strong> <code>AGENT_ENV_HIDE</code> перечисляет переменные окружения, которые не передаются агенту. <code>AGENT_ENV_PASS</code>, наоборот, разрешает нужные. В песочнице агенту передаётся минимальный набор системных переменных и ключи его движка.</li>
+<li><strong>Песочница администратора.</strong> По умолчанию администратор работает без песочницы. <code>ADMIN_SANDBOX=1</code> изолирует и его агента в папках внутри <code>PROJECTS_ROOT</code>. Мастер настройки предлагает эту опцию на Linux.</li>
+<li><strong>Ограничение моделей.</strong> Если агент фактически использовал модель, которой нет в списке, разрешённом администратором, запрос останавливается, а сессия закрывается с понятным сообщением.</li>
+<li><strong>Лимиты и очистка.</strong> Четыре новые настройки, все выключены по умолчанию: <code>UPLOADS_QUOTA_MB</code> ограничивает место под загрузки, <code>TURN_IDLE_MINUTES</code> завершает зависший запрос без активности, <code>HISTORY_KEEP_DAYS</code> и <code>LOGS_KEEP</code> включают очистку старой истории и архивов журнала.</li>
+<li><strong>Предупреждения администратору.</strong> Бот один раз напишет в чат, если сотрудники работают без песочницы, администратор работает без песочницы в общей папке или <code>.env</code> доступен локальным группам Windows. Повторного предупреждения после исправления не будет.</li>
+<li><strong>Секреты переживают перезапуск.</strong> Ожидание ввода секрета хранится в базе. Если служба перезапустилась, бот не примет старый токен и попросит нажать кнопку заново.</li>
+<li><strong>Уровень «Чтение»</strong> скрывает в <code>/files</code> служебные папки движков (<code>.claude</code>, <code>.gemini</code>, <code>.codex</code>, <code>.opencode</code>), и агенту их не видно через бот.</li>
+</ul>
+<p>И одно изменение, которое нужно знать тем, кто даёт полный доступ. В 1.40.1 режим «Полный» для Gemini CLI и Antigravity CLI стал полным автопилотом: агент не спрашивает подтверждений. Для Gemini на уровне администратора раньше использовался режим <code>autoEdit</code>, теперь <code>yolo</code>; его можно переопределить через <code>GEMINI_ADMIN_MODE</code> или <code>ACP_MODE</code>. Для Antigravity в <code>agy acp</code> добавлен флаг <code>--dangerously-skip-permissions</code>, он передаётся на уровне «Полный» и для администратора при <code>AGY_ADMIN_MODE=accept-edits</code>.</p>
+<p>Если пользователю выдан полный доступ, а агент на сервере работает без песочницы, он может изменить всё, до чего дотянется учётная запись бота. Для команды, где есть сотрудники с полным доступом, я бы включил <code>AGENT_SANDBOX=bwrap</code> и <code>USER_WORKSPACES=1</code>.</p>
+<h2 id="_5">Установка и обновление</h2>
+<ul>
+<li><strong>Установщик для Windows</strong> сам ставит nssm, если его нет в системе (1.31.1). Файл скачивается из официального релиза, контрольная сумма проверяется, права администратора не нужны. Путь к nssm можно задать в <code>NSSM_PATH</code>.</li>
+<li><strong><code>acpgram update</code></strong> снова работает. В 1.36.x выяснилось, что после перехода на загрузку установщика из релиза сам установщик не попадал в релиз, и обновление падало с ошибкой 404. Теперь оба установщика (для Windows и для Linux/macOS) прикладываются к релизу и проверяются подписями.</li>
+<li><strong>Команда <code>/help</code></strong> (1.31.0) присылает ссылку на страницу справки с ИИ-чатом и открывается прямо в Telegram. Кнопка меню бота ведёт туда же, её не надо настраивать в BotFather.</li>
+<li><strong>OpenCode</strong> теперь видит новые модели сразу после <code>opencode auth login</code>: каталог обновляется при смене авторизации (1.39.5).</li>
+<li><strong>Google для OpenCode.</strong> <code>GOOGLE_API_KEY</code> передаётся процессу OpenCode как ключ провайдера Google (1.34.0).</li>
+<li><strong>Языки ошибок.</strong> Сообщения о проверке движков, таймаутах, входе, песочнице и ошибках Git теперь на русском, украинском и английском. В журналах службы и в командах терминала тексты остаются русскими.</li>
+</ul>
+<h2 id="_6">Мелочи</h2>
+<p>Список короткий, но каждая из этих вещей однажды спасёт вам время:</p>
+<ul>
+<li>Пути сервера в сообщениях об ошибках маскируются, а подробности уходят только в журнал.</li>
+<li>Сообщения от незнакомцев и уведомления администратору больше не заваливают чат.</li>
+<li>Для Grok ключ не просят присылать в чат: если <code>XAI_API_KEY</code> не задан, бот объясняет, что его нужно добавить в настройки.</li>
+<li>Если у Qwen задан только <code>OPENAI_API_KEY</code>, а OpenRouter и <code>QWEN_MODELS</code> не настроены, он берёт модели OpenAI, а не модели OpenRouter: раньше это давало ошибку <code>400 invalid model ID</code>.</li>
+<li>Для Grok в <code>/users</code> уровни доступа описаны словами: «Чтение» только читает файлы и ищет, «Обычный» спрашивает подтверждения, «Полный» не спрашивает ничего.</li>
+</ul>
+<h2 id="_7">Что осталось за кадром</h2>
+<p>Большая часть работы за эти версии не видна пользователю: ядро разнесено по модулям и доменам, добавлен контракт адаптера для движков, проверки типов и линтер, сотни тестов (сейчас их больше восьмисот), аудит безопасности в несколько этапов, проверка сборки для публичного релиза и подписи релизов Sigstore. Для вас это значит, что бот стал предсказуемее, но интерфейс почти не менялся из-за этой работы.</p>
+<p>Если нашли ошибку или не хватает возможности, напишите в <a target="_blank" rel="noopener" href="https://github.com/selesnow/acpgram/issues">GitHub Issues</a>. Если AcpGram вам полезен, поставьте <a target="_blank" rel="noopener" href="https://github.com/selesnow/acpgram">звезду на GitHub</a>: это помогает проекту.</p></div><div class="b-prose ua-text"><p>У <a href="https://alexey-seleznev.pro/blog/acpgram-1-30-proekty-fayly-i-git-iz-telegram/">попередній статті</a> я розповідав про AcpGram 1.30.0: Git у Telegram, файли проєкту та секрети, новий проєкт кнопкою. Відтоді вийшло понад сімдесят версій, з 1.30.0 до 1.40.1. Одні з них додавали великі можливості, інші виправляли те, що ламалося в реальних проєктах, треті були внутрішньою роботою без помітних змін для користувача.</p>
+<p>Тут я пишу насамперед про те, що помітить користувач бота, а внутрішні правки згадую коротко наприкінці.</p>
+<p>Якщо AcpGram уже встановлено, оновитися можна однією командою. Для інсталятора:</p>
+<div class="codehilite"><pre><span></span><code>acpgram<span class="w"> </span>update
+acpgram<span class="w"> </span>service<span class="w"> </span>restart
+</code></pre></div>
+
+<p>Для npm:</p>
+<div class="codehilite"><pre><span></span><code>npm<span class="w"> </span>install<span class="w"> </span>-g<span class="w"> </span>acpgram@latest
+acpgram<span class="w"> </span>service<span class="w"> </span>restart
+</code></pre></div>
+
+<p>Налаштування та історія сесій зберігаються. Якщо AcpGram ще не встановлено, почніть з <a href="https://alexey-seleznev.pro/acpgram/#install">кроків на сторінці проєкту</a>.</p>
+<p>Повний список змін за версіями є на <a target="_blank" rel="noopener" href="https://github.com/selesnow/acpgram/releases">сторінці релізів</a>, а деталі по кожній версії — у файлі <a target="_blank" rel="noopener" href="https://github.com/selesnow/acpgram/blob/main/NEWS.md">NEWS.md</a>.</p>
+<h2 id="_1">Вісім агентів замість п’яти</h2>
+<p>У 1.30 можна було обрати один із п’яти рушіїв: Claude Code, Codex, Gemini CLI, Antigravity CLI та OpenCode. Тепер їх вісім. Додалися три нові.</p>
+<p><strong>Grok Build CLI (<code>grok</code>)</strong> з’явився у 1.37.0. Обирається через <code>/engine</code>, рушієм за замовчуванням не стає. Вхід через ключ xAI (<code>XAI_API_KEY</code>). Сесії та пам’ять кожного співробітника лежать у його особистій папці, спільний локальний вхід через <code>~/.grok</code> більше не використовується. Для спільного сервера це важливо: один співробітник не бачить історії іншого.</p>
+<p><strong>Qwen Code (<code>qwen</code>)</strong> з’явився у 1.36.0. За замовчуванням працює з безкоштовними моделями OpenRouter, список моделей задається в <code>QWEN_MODELS</code>. Якщо Qwen Code уже налаштовано, AcpGram сам візьме моделі з його <code>settings.json</code>, при цьому секретні ключі з глобального конфігу не копіюються. Версія CLI має бути не нижчою за <code>0.29.0</code>, старішу бот не запустить.</p>
+<p><strong>GitHub Copilot CLI (<code>copilot</code>)</strong> з’явився у 1.40.0, це восьмий рушій. Для входу потрібен токен <code>COPILOT_GITHUB_TOKEN</code>: fine-grained PAT із правом <strong>Copilot Requests</strong> або результат <code>gh auth token</code>. Класичний токен <code>ghp_</code> не підходить. Токен передається лише самому Copilot і приховується від його команд у середовищі. Власникам безкоштовного Copilot Free теж підійде: бот розуміє каталог, у якому доступна лише модель «auto».</p>
+<p>Усі рушії працюють через один і той самий інтерфейс: рівні доступу «Читання», «Звичайний» і «Повний», потокова відповідь, підтвердження кнопками, облік витрат токенів. Бот перевіряє версію CLI кожного рушія під час запуску. Налаштування <code>ENGINE_VERSION_POLICY=warn</code> переводить перевірку в режим попереджень, а змінні <code>&lt;ID&gt;_MIN_VERSION</code> задають мінімальну версію. У <code>/engine</code> тепер видно, чому рушій недоступний, а не просто «не працює».</p>
+<h2 id="api">Ключі API поза агентом</h2>
+<p>Раніше ключ провайдера (OpenAI, Anthropic, Google, OpenRouter) передавався агенту в середовищі. Це означає, що агент, а отже й модель, міг його побачити, а будь-який вивід команди міг його розкрити.</p>
+<p>У 1.38.0 з’явився режим <code>API_KEY_PROXY=1</code>. Бот піднімає локальний проксі на <code>127.0.0.1</code>. Агент отримує короткоживучий токен, а справжній ключ залишається всередині процесу бота і підставляється лише під час запиту до дозволеного провайдера. Підтримуються Gemini, Claude, Antigravity, Codex і Qwen. Grok та OpenCode в цьому режимі недоступні. Якщо проксі не запустився, бот не стартує: краще зупинитися, ніж працювати без захисту.</p>
+<p>Увімкнення проксі без пісочниці показує адміністратору одноразове попередження, бо без ізоляції агент однаково може прочитати файли, де лежать ключі.</p>
+<h2 id="git-telegram">Git у Telegram: розширене меню</h2>
+<p>У 1.30 з’явився <code>/git</code> із базовими діями: клонування, зміни, збереження та відправка, гілки, скасування, публікація проєкту та запит на злиття. У 1.39.0 додалося меню <strong>«🧰 Додатково»</strong>, а на головний екран винесено «💾 Коміт без відправки» і «🔄 Перевірити оновлення».</p>
+<p>Що тепер можна зробити з телефона:</p>
+<ul>
+<li><strong>Коміт без відправки</strong> з вибором файлів і власним повідомленням. Зручно, коли роботу агента потрібно розбити на кілька комітів.</li>
+<li><strong>Виправити останній коміт</strong> і переглянути <strong>історію комітів</strong> зі змінами кожного з них.</li>
+<li><strong>Відкотити або перенести коміт</strong> (cherry-pick).</li>
+<li><strong>Stash</strong>: сховати зміни, включно з новими файлами, і повернути їх пізніше.</li>
+<li><strong>Злиття і rebase</strong> з показом конфліктів.</li>
+<li><strong>Теги</strong> та <strong>віддалені репозиторії</strong> (remote), якщо їх кілька.</li>
+<li><strong>Список запитів на злиття</strong> зі статусом: що відкрито, а що закрито.</li>
+<li><strong>Стан субмодулів</strong>, <strong>Git LFS</strong> і налаштування підпису комітів.</li>
+</ul>
+<p>Усі нові операції йдуть через ті самі перевірки, що й старі: блокування на репозиторій, лише HTTPS, файли з секретами не потрапляють у коміти. Операції з гілками і тегами тепер враховують не лише <code>origin</code>, а й той remote, з яким пов’язана гілка. Список захищених гілок можна задати в <code>GIT_PROTECTED_BRANCHES</code>.</p>
+<p>У 1.39.3 виправлено безпеку читання. Операції історії, stash, гілок і тегів не запускають зовнішні <code>textconv</code>, <code>command</code> та <code>external</code>, прописані в локальному конфігу репозиторію. Такий конфіг, що потрапив у клонований репозиторій, міг виконати чужу команду під час перегляду диффа.</p>
+<p>Кнопку «🔄 Оновити токен» у картці акаунта теж додали в 1.39.0: новий токен можна поставити замість старого, не відключаючи акаунт. Повідомлення з токеном одразу видаляється з чату.</p>
+<p>Окремо про вхід агента в Git. З 1.34.4 майстер налаштування і <code>.env.example</code> за замовчуванням ставлять <code>GIT_AGENT_AUTH=1</code>: агент сам отримує і відправляє зміни. Це зручно, але токен у цьому режимі видно агенту, і він може потрапити в запит до моделі. Якщо це вам не підходить, поставте <code>GIT_AGENT_AUTH=0</code>: тоді клонування, отримання і відправку робить бот.</p>
+<h2 id="_2">Розмова з агентом</h2>
+<p>Тут найбільше змін, і більшість із них непомітні, поки все працює. Помітні вони тоді, коли щось пішло не так.</p>
+<ul>
+<li><strong>Питання і плани Grok приходять кнопками.</strong> Якщо агент Grok ставить уточнювальне питання або пропонує план, варіанти з’являються в Telegram. Якщо кнопок немає, агент отримує відмову і не зависає.</li>
+<li><strong>Кнопки швидкої відповіді</strong> тепер працюють стабільно. У підказці агенту бот прямо просить ставити мітку <code>[[ask: ...]]</code> окремим рядком і не загортати її в лапки чи блоки коду: усередині коду кнопки не з’являються.</li>
+<li><strong>Черга повідомлень</strong> виправлена. Сесія лишається зайнятою до фактичної доставки відповіді, тож повідомлення, що прийшло в цей момент, іде в чергу, а не запускає другий хід у тій самій сесії.</li>
+<li><strong>Контекстне вікно.</strong> Якщо рушій надсилає дані про використання контексту, у підвалі відповіді з’являється відсоток заповнення. Якщо даних немає, підвал не змінюється.</li>
+<li><strong>Команди агента</strong> більше не сприймаються як помилка в команді. Власні команди рушія (наприклад, у Grok це <code>/compact</code>, <code>/effort</code>, <code>/plan</code>) передаються агенту.</li>
+<li><strong>Повернення до старої сесії.</strong> Якщо агент не зміг завантажити історію (<code>session/load</code>), бот один раз створює нову сесію і повідомляє, що історія недоступна. Раніше бот повторював завантаження, доки воно не спрацює.</li>
+<li><strong>Файли від агента.</strong> Агент отримує нагадування копіювати згенеровані зображення та інші файли в папку, яку бот може надіслати, і віддає їх у Telegram файлом.</li>
+<li><strong>Довгі дифи</strong> в <code>/git</code> і довгі команди в запитах дозволу згортаються. Видно початок і одразу кнопки дій, а повний текст розгортається натисканням.</li>
+<li><strong>Перезапуск.</strong> Запити, що виконувалися в момент перезапуску служби, позначаються як перервані, і ви отримуєте зрозуміле повідомлення замість тиші.</li>
+<li><strong>Підсумкова відповідь</strong> повторно надсилається під час тимчасового збою Telegram, а звичайним текстом іде лише після помилки розмітки.</li>
+</ul>
+<h2 id="_3">Теми, клавіатура і запрошення</h2>
+<p>Поки бот працював в одному чаті, великої потреби в цьому не було. Коли ним користуються кілька людей і теми, з’явилися зручності.</p>
+<p><strong>Reply-клавіатура.</strong> <code>/start</code> підключає меню з базовими командами: «Проєкт», «Файли», Git, «Рушій», «Модель», «Сесії», «Нова сесія», «Стоп», «Завершити сесію», «Мова» і «Документація». У адміністратора є окремий ряд: «Співробітники», «Активні», «Запросити», «Витрати». У режимі діалогів додається перемикач тем. Кнопки підписані вашою мовою. Клавіатура підключається один раз і не заважає під час зміни мови. Повернути її можна командою <code>/keyboard</code>, а <code>/keyboard off</code> прибирає повністю. Після натискання клавіатура згортається в іконку і не займає весь екран.</p>
+<p><strong>Теми за проханням агента.</strong> У режимі діалогів агент може створити окрему тему міткою <code>[[topic: Назва]]</code>. Бот створює тему сам, прив’язує її до поточного проєкту і рушія, пише в неї привітання і надсилає посилання. За одну відповідь створюється не більше трьох тем.</p>
+<p><strong>Налаштування бота без BotFather.</strong> У майстрі налаштування (<code>acpgram setup</code>) і в <code>/topics</code> для адміністратора з’явилося керування налаштуваннями через Bot API: увімкнення тем у приватному чаті, бічна панель тем, право користувачів створювати теми і заборона додавання бота до груп. Раніше все це доводилося робити в @BotFather.</p>
+<p><strong>Запрошення з контактів.</strong> Разом з одноразовим посиланням у <code>/invite</code> з’явилася кнопка «Запросити з контактів (до 10)». Відкривається вікно на 15 хвилин: усіх, кого ви додасте з контактів за цей час, бот одразу підключає з обраним рівнем доступу. Якщо людина прийшла за посиланням поза вікном <code>/invite</code>, адміністратору приходить картка вибору рівня, а запрошений не бачить слів «немає доступу».</p>
+<p>Ще одна дрібниця: кнопки в діалозі тепер розпізнаються будь-якою з трьох мов. Зміна мови або <code>/topics</code> більше не надсилає агенту натискання старих кнопок як звичайний текст.</p>
+<h2 id="_4">Безпека і налаштування для команди</h2>
+<p>В 1.30 я писав про особисті простори і пісочницю на Linux. Відтоді додалася робота з секретами і обмеження, корисні, коли бот працює на спільному сервері.</p>
+<ul>
+<li><strong>Приховати змінні від агента.</strong> <code>AGENT_ENV_HIDE</code> перелічує змінні середовища, які не передаються агенту. <code>AGENT_ENV_PASS</code>, навпаки, дозволяє потрібні. У пісочниці агенту передається мінімальний набір системних змінних і ключі його рушія.</li>
+<li><strong>Пісочниця адміністратора.</strong> За замовчуванням адміністратор працює без пісочниці. <code>ADMIN_SANDBOX=1</code> ізолює і його агента в папках усередині <code>PROJECTS_ROOT</code>. Майстер налаштування пропонує цю опцію на Linux.</li>
+<li><strong>Обмеження моделей.</strong> Якщо агент фактично використав модель, якої немає в списку, дозволеному адміністратором, запит зупиняється, а сесія закривається з зрозумілим повідомленням.</li>
+<li><strong>Ліміти і очищення.</strong> Чотири нові налаштування, усі вимкнені за замовчуванням: <code>UPLOADS_QUOTA_MB</code> обмежує місце під завантаження, <code>TURN_IDLE_MINUTES</code> завершує завислий запит без активності, <code>HISTORY_KEEP_DAYS</code> і <code>LOGS_KEEP</code> вмикають очищення старої історії та архівів журналу.</li>
+<li><strong>Попередження адміністратору.</strong> Бот один раз напише в чат, якщо співробітники працюють без пісочниці, адміністратор працює без пісочниці у спільній папці або <code>.env</code> доступний локальним групам Windows. Повторного попередження після виправлення не буде.</li>
+<li><strong>Секрети переживають перезапуск.</strong> Очікування введення секрету зберігається в базі. Якщо служба перезапустилася, бот не прийме старий токен і попросить натиснути кнопку знову.</li>
+<li><strong>Рівень «Читання»</strong> приховує в <code>/files</code> службові папки рушіїв (<code>.claude</code>, <code>.gemini</code>, <code>.codex</code>, <code>.opencode</code>), і агент не бачить їх через бот.</li>
+</ul>
+<p>І одна зміна, яку треба знати тим, хто дає повний доступ. У 1.40.1 режим «Повний» для Gemini CLI і Antigravity CLI став повним автопілотом: агент не питає підтверджень. Для Gemini на рівні адміністратора раніше використовувався режим <code>autoEdit</code>, тепер <code>yolo</code>; його можна перевизначити через <code>GEMINI_ADMIN_MODE</code> або <code>ACP_MODE</code>. Для Antigravity у <code>agy acp</code> додано прапорець <code>--dangerously-skip-permissions</code>, він передається на рівні «Повний» і для адміністратора за <code>AGY_ADMIN_MODE=accept-edits</code>.</p>
+<p>Якщо користувачу видано повний доступ, а агент на сервері працює без пісочниці, він може змінити все, до чого дотягнеться обліковий запис бота. Для команди, де є співробітники з повним доступом, я б увімкнув <code>AGENT_SANDBOX=bwrap</code> і <code>USER_WORKSPACES=1</code>.</p>
+<h2 id="_5">Встановлення і оновлення</h2>
+<ul>
+<li><strong>Інсталятор для Windows</strong> сам встановлює nssm, якщо його немає в системі (1.31.1). Файл завантажується з офіційного релізу, контрольна сума перевіряється, права адміністратора не потрібні. Шлях до nssm можна задати в <code>NSSM_PATH</code>.</li>
+<li><strong><code>acpgram update</code></strong> знову працює. У 1.36.x з’ясувалося, що після переходу на завантаження інсталятора з релізу сам інсталятор не потрапляв до релізу, і оновлення падало з помилкою 404. Тепер обидва інсталятори (для Windows і для Linux/macOS) додаються до релізу і перевіряються підписами.</li>
+<li><strong>Команда <code>/help</code></strong> (1.31.0) надсилає посилання на сторінку довідки з ШІ-чатом і відкривається прямо в Telegram. Кнопка меню бота веде туди ж, її не потрібно налаштовувати в BotFather.</li>
+<li><strong>OpenCode</strong> тепер бачить нові моделі одразу після <code>opencode auth login</code>: каталог оновлюється під час зміни авторизації (1.39.5).</li>
+<li><strong>Google для OpenCode.</strong> <code>GOOGLE_API_KEY</code> передається процесу OpenCode як ключ провайдера Google (1.34.0).</li>
+<li><strong>Мови помилок.</strong> Повідомлення про перевірку рушіїв, тайм-аути, вхід, пісочницю та помилки Git тепер українською, російською та англійською. У журналах служби і в командах терміналу тексти лишаються російською.</li>
+</ul>
+<h2 id="_6">Дрібниці</h2>
+<p>Список короткий, але кожна з цих речей колись заощадить вам час:</p>
+<ul>
+<li>Шляхи сервера в повідомленнях про помилки маскуються, а подробиці потрапляють лише в журнал.</li>
+<li>Повідомлення від незнайомців і сповіщення адміністратору більше не засмічують чат.</li>
+<li>Для Grok ключ не просять надсилати в чат: якщо <code>XAI_API_KEY</code> не задано, бот пояснює, що його треба додати в налаштування.</li>
+<li>Якщо для Qwen задано лише <code>OPENAI_API_KEY</code>, а OpenRouter і <code>QWEN_MODELS</code> не налаштовано, він бере моделі OpenAI, а не моделі OpenRouter: раніше це давало помилку <code>400 invalid model ID</code>.</li>
+<li>Для Grok у <code>/users</code> рівні доступу описано словами: «Читання» лише читає файли і шукає, «Звичайний» питає підтвердження, «Повний» не питає нічого.</li>
+</ul>
+<h2 id="_7">Що залишилося за кадром</h2>
+<p>Велика частина роботи за ці версії не видна користувачу: ядро розділено на модулі і домени, додано контракт адаптера для рушіїв, перевірки типів і лінтер, сотні тестів (зараз їх понад вісімсот), аудит безпеки в кілька етапів, перевірка збірки для публічного релізу та підписи релізів Sigstore. Для вас це означає, що бот став передбачуванішим, але інтерфейс майже не змінився через цю роботу.</p>
+<p>Якщо знайшли помилку або не вистачає можливості, напишіть у <a target="_blank" rel="noopener" href="https://github.com/selesnow/acpgram/issues">GitHub Issues</a>. Якщо AcpGram вам корисний, поставте <a target="_blank" rel="noopener" href="https://github.com/selesnow/acpgram">зірку на GitHub</a>: це допомагає проєкту.</p></div><div class="b-prose en-text"><p>In the <a href="https://alexey-seleznev.pro/blog/acpgram-1-30-proekty-fayly-i-git-iz-telegram/">previous article</a> I wrote about AcpGram 1.30.0: Git in Telegram, project files and secrets, a new project with one button. Since then more than seventy releases have shipped, from 1.30.0 to 1.40.1. Some added big features, some fixed what broke on real projects, and some were internal work with no visible change for users.</p>
+<p>Here I focus first on what a bot user will notice, and I mention internal changes briefly at the end.</p>
+<p>If AcpGram is already installed, you can update with one command. For the installer:</p>
+<div class="codehilite"><pre><span></span><code>acpgram<span class="w"> </span>update
+acpgram<span class="w"> </span>service<span class="w"> </span>restart
+</code></pre></div>
+
+<p>For npm:</p>
+<div class="codehilite"><pre><span></span><code>npm<span class="w"> </span>install<span class="w"> </span>-g<span class="w"> </span>acpgram@latest
+acpgram<span class="w"> </span>service<span class="w"> </span>restart
+</code></pre></div>
+
+<p>Your settings and session history are kept. If AcpGram is not installed yet, start with <a href="https://alexey-seleznev.pro/acpgram/#install">the five steps on the project page</a>.</p>
+<p>The full list of changes by version is on the <a target="_blank" rel="noopener" href="https://github.com/selesnow/acpgram/releases">releases page</a>, and the details for each version are in <a target="_blank" rel="noopener" href="https://github.com/selesnow/acpgram/blob/main/NEWS.md">NEWS.md</a>.</p>
+<h2 id="eight-agents-instead-of-five">Eight agents instead of five</h2>
+<p>In 1.30 you could choose one of five engines: Claude Code, Codex, Gemini CLI, Antigravity CLI and OpenCode. Now there are eight. Three were added.</p>
+<p><strong>Grok Build CLI (<code>grok</code>)</strong> arrived in 1.37.0. You pick it with <code>/engine</code>; it does not become the default engine. It signs in with an xAI key (<code>XAI_API_KEY</code>). Each team member's sessions and memory live in their own folder. The shared local login through <code>~/.grok</code> is no longer used. This matters on a shared server: one person cannot see another's history.</p>
+<p><strong>Qwen Code (<code>qwen</code>)</strong> arrived in 1.36.0. By default it uses free OpenRouter models; the list is set in <code>QWEN_MODELS</code>. If Qwen Code is already configured, AcpGram takes the models from its <code>settings.json</code>, and secret keys from the global config are not copied. The CLI version must be 0.29.0 or newer; the bot will not start an older one.</p>
+<p><strong>GitHub Copilot CLI (<code>copilot</code>)</strong> arrived in 1.40.0 and is the eighth engine. Sign-in needs the <code>COPILOT_GITHUB_TOKEN</code> token: a fine-grained PAT with the <strong>Copilot Requests</strong> permission, or the output of <code>gh auth token</code>. A classic <code>ghp_</code> token will not work. The token is passed only to Copilot itself and is hidden from its commands' environment. Owners of the free Copilot plan are covered too: the bot understands a catalog where only the "auto" model is available.</p>
+<p>All engines share one interface: access levels "Read", "Normal" and "Full", streamed replies, confirmations as buttons, and token usage tracking. The bot checks each engine's CLI version at startup. The setting <code>ENGINE_VERSION_POLICY=warn</code> switches the check to warnings only, and the <code>&lt;ID&gt;_MIN_VERSION</code> variables set the minimum version. <code>/engine</code> now shows why an engine is unavailable instead of just saying it does not work.</p>
+<h2 id="api-keys-kept-away-from-the-agent">API keys kept away from the agent</h2>
+<p>Previously the provider key (OpenAI, Anthropic, Google, OpenRouter) was passed to the agent in its environment. That means the agent, and therefore the model, could see it, and any command output could reveal it.</p>
+<p>Version 1.38.0 added the <code>API_KEY_PROXY=1</code> mode. The bot starts a local proxy on <code>127.0.0.1</code>. The agent gets a short-lived token, while the real key stays inside the bot process and is only added to requests sent to an allowed provider. Gemini, Claude, Antigravity, Codex and Qwen are supported. Grok and OpenCode are not available in this mode. If the proxy fails to start, the bot does not start either: it is better to stop than to run without protection.</p>
+<p>Turning the proxy on without a sandbox shows the administrator a one-time warning, because without isolation the agent can still read the files that hold the keys.</p>
+<h2 id="git-in-telegram-an-extended-menu">Git in Telegram: an extended menu</h2>
+<p>Version 1.30 brought <code>/git</code> with the basics: cloning, changes, save and push, branches, undo, publishing a project and merge requests. Version 1.39.0 added an <strong>"🧰 Advanced"</strong> menu, and "💾 Commit without push" and "🔄 Check for updates" moved to the main screen.</p>
+<p>Now you can do the following from your phone:</p>
+<ul>
+<li><strong>Commit without pushing</strong>, choosing files and writing your own message. Handy when the agent's work should be split into several commits.</li>
+<li><strong>Amend the last commit</strong> and browse the <strong>commit history</strong> with the changes of each commit.</li>
+<li><strong>Revert or cherry-pick a commit.</strong></li>
+<li><strong>Stash</strong>: set changes aside, including new files, and bring them back later.</li>
+<li><strong>Merge and rebase</strong> with conflicts shown.</li>
+<li><strong>Tags</strong> and <strong>remote repositories</strong>, if you have several.</li>
+<li><strong>A list of merge requests</strong> with their status: what is open and what is closed.</li>
+<li><strong>Submodule status</strong>, <strong>Git LFS</strong> and commit signing settings.</li>
+</ul>
+<p>All the new operations go through the same checks as the old ones: a lock per repository, HTTPS only, and files with secrets never end up in commits. Branch and tag operations now respect not only <code>origin</code> but also the remote a branch is linked to. The list of protected branches can be set in <code>GIT_PROTECTED_BRANCHES</code>.</p>
+<p>Version 1.39.3 fixed read safety. History, stash, branch and tag operations no longer run external <code>textconv</code>, <code>command</code> and <code>external</code> settings from the repository's local config. A config like that, arriving with a cloned repository, could have run someone else's command while you were viewing a diff.</p>
+<p>The "🔄 Update token" button in the account card also came in 1.39.0: you can replace a token without disconnecting the account. The message with the token is deleted from the chat right away.</p>
+<p>A note on the agent's Git access. Since 1.34.4 the setup wizard and <code>.env.example</code> default to <code>GIT_AGENT_AUTH=1</code>: the agent fetches and pushes changes itself. This is convenient, but in this mode the token is visible to the agent and could end up in a request to the model. If that does not suit you, set <code>GIT_AGENT_AUTH=0</code>: then the bot does cloning, fetching and pushing.</p>
+<h2 id="talking-to-the-agent">Talking to the agent</h2>
+<p>This is where most of the changes are, and most of them stay invisible while everything works. They become noticeable when something goes wrong.</p>
+<ul>
+<li><strong>Grok's questions and plans come as buttons.</strong> When the Grok agent asks a clarifying question or proposes a plan, the options appear in Telegram. If there are no buttons, the agent gets a refusal and does not hang.</li>
+<li><strong>Quick-reply buttons</strong> now work reliably. The prompt to the agent explicitly asks it to put the <code>[[ask: ...]]</code> marker on its own line and not wrap it in quotes or code blocks: inside code, buttons do not appear.</li>
+<li><strong>The message queue</strong> is fixed. The session stays busy until the reply is actually delivered, so a message arriving at that moment goes into the queue instead of starting a second turn in the same session.</li>
+<li><strong>Context window.</strong> When an engine reports context usage, the reply footer shows the fill percentage. If there is no data, the footer does not change.</li>
+<li><strong>Agent commands</strong> are no longer mistaken for a typo. An engine's own commands (for example, Grok's <code>/compact</code>, <code>/effort</code>, <code>/plan</code>) are passed to the agent.</li>
+<li><strong>Returning to an old session.</strong> If the agent cannot load the history (<code>session/load</code>), the bot creates a new session once and tells you the history is unavailable. Previously it kept retrying the load.</li>
+<li><strong>Files from the agent.</strong> The agent is reminded to copy generated images and other files into the folder the bot can send, and they are delivered to Telegram as files.</li>
+<li><strong>Long diffs</strong> in <code>/git</code> and long commands in permission requests are collapsed. You see the beginning and the action buttons right away, and the full text expands on tap.</li>
+<li><strong>Restarts.</strong> Requests that were running when the service restarted are marked as interrupted, and you get a clear message instead of silence.</li>
+<li><strong>The final reply</strong> is sent again after a temporary Telegram failure, and falls back to plain text only after a markup error.</li>
+</ul>
+<h2 id="topics-keyboard-and-invitations">Topics, keyboard and invitations</h2>
+<p>While the bot worked in a single chat, there was little need for this. Once several people and topics are involved, these conveniences matter.</p>
+<p><strong>Reply keyboard.</strong> <code>/start</code> shows a menu of the basic commands: "Project", "Files", Git, "Engine", "Model", "Sessions", "New session", "Stop", "End session", "Language" and "Docs". Administrators get an extra row: "Team", "Active", "Invite", "Usage". In topic mode a topic switch is added. The buttons are labelled in your language. The keyboard is attached once and is not affected by a language change. You can bring it back with <code>/keyboard</code>, and <code>/keyboard off</code> removes it completely. After a tap the keyboard collapses into an icon, so it does not take up the whole screen.</p>
+<p><strong>Topics on the agent's request.</strong> In topic mode the agent can open a separate topic with the marker <code>[[topic: Title]]</code>. The bot creates the topic itself, links it to the current project and engine, posts a welcome message there and sends you the link. No more than three topics are created per reply.</p>
+<p><strong>Bot settings without BotFather.</strong> The setup wizard (<code>acpgram setup</code>) and the administrator's <code>/topics</code> screen now manage bot settings through the Bot API: enabling topics in private chats, the topic sidebar, whether users may create topics, and blocking the bot from being added to groups. These used to be configured in @BotFather.</p>
+<p><strong>Invitations from contacts.</strong> Next to the one-time link in <code>/invite</code> there is a new button, "Invite from contacts (up to 10)". It opens a 15-minute window: everyone you add from your contacts during that time is connected immediately with the chosen access level. If someone arrives through a link outside the <code>/invite</code> window, the administrator gets a card to choose the access level, and the invitee does not see "no access".</p>
+<p>One more detail: buttons in the chat are now recognised in all three languages. A language change or <code>/topics</code> no longer sends the agent old button presses as plain text.</p>
+<h2 id="security-and-settings-for-teams">Security and settings for teams</h2>
+<p>In 1.30 I wrote about personal workspaces and the Linux sandbox. Since then, secret handling and limits have been added, which matter when the bot runs on a shared server.</p>
+<ul>
+<li><strong>Hiding variables from the agent.</strong> <code>AGENT_ENV_HIDE</code> lists environment variables that are not passed to the agent. <code>AGENT_ENV_PASS</code>, on the other hand, allows the ones you need. In the sandbox the agent gets a minimal set of system variables and the keys for its own engine.</li>
+<li><strong>Administrator sandbox.</strong> By default the administrator works without a sandbox. <code>ADMIN_SANDBOX=1</code> isolates their agent too, within the folders inside <code>PROJECTS_ROOT</code>. The setup wizard offers this option on Linux.</li>
+<li><strong>Model restriction.</strong> If the agent actually used a model that is not on the administrator's allowed list, the request stops and the session closes with a clear message.</li>
+<li><strong>Limits and cleanup.</strong> Four new settings, all off by default: <code>UPLOADS_QUOTA_MB</code> limits the space for uploads, <code>TURN_IDLE_MINUTES</code> ends a stalled request with no activity, and <code>HISTORY_KEEP_DAYS</code> and <code>LOGS_KEEP</code> enable cleanup of old history and log archives.</li>
+<li><strong>Warnings for the administrator.</strong> The bot posts a one-time warning to the chat if team members work without a sandbox, the administrator works without one in a shared folder, or <code>.env</code> is readable by local Windows groups. There is no repeat warning after you fix it.</li>
+<li><strong>Secrets survive restarts.</strong> A pending secret input is stored in the database. If the service restarts, the bot will not accept an old token and asks you to press the button again.</li>
+<li><strong>The "Read" level</strong> hides the engines' service folders (<code>.claude</code>, <code>.gemini</code>, <code>.codex</code>, <code>.opencode</code>) in <code>/files</code>, so the agent cannot see them through the bot.</li>
+</ul>
+<p>And one change you need to know if you grant full access. In 1.40.1 the "Full" level for Gemini CLI and Antigravity CLI became full autopilot: the agent asks for no confirmations. For Gemini at the administrator level, the mode used to be <code>autoEdit</code>, and it is now <code>yolo</code>; you can override it with <code>GEMINI_ADMIN_MODE</code> or <code>ACP_MODE</code>. For Antigravity, the flag <code>--dangerously-skip-permissions</code> is now added to <code>agy acp</code> at the "Full" level and for the administrator when <code>AGY_ADMIN_MODE=accept-edits</code>.</p>
+<p>If a user has full access and the agent on the server runs without a sandbox, it can change anything the bot's account can reach. For a team with members who have full access, I would enable <code>AGENT_SANDBOX=bwrap</code> and <code>USER_WORKSPACES=1</code>.</p>
+<h2 id="installation-and-updates">Installation and updates</h2>
+<ul>
+<li><strong>The Windows installer</strong> installs nssm by itself if it is missing (1.31.1). The file is downloaded from the official release, its checksum is verified, and administrator rights are not needed. The path to nssm can be set in <code>NSSM_PATH</code>.</li>
+<li><strong><code>acpgram update</code></strong> works again. In 1.36.x it turned out that after switching to downloading the installer from the release, the installer itself was not attached to the release, and the update failed with a 404. Now both installers (for Windows and for Linux/macOS) are attached to the release and verified by signatures.</li>
+<li><strong>The <code>/help</code> command</strong> (1.31.0) sends a link to the help page with an AI chat, which opens right in Telegram. The bot's menu button leads there too, and it does not need to be configured in BotFather.</li>
+<li><strong>OpenCode</strong> now sees new models right after <code>opencode auth login</code>: the catalog refreshes when the authorization changes (1.39.5).</li>
+<li><strong>Google for OpenCode.</strong> <code>GOOGLE_API_KEY</code> is passed to the OpenCode process as the Google provider key (1.34.0).</li>
+<li><strong>Error languages.</strong> Messages about engine checks, timeouts, sign-in, the sandbox and Git errors are now in Russian, Ukrainian and English. The service logs and terminal commands stay in Russian.</li>
+</ul>
+<h2 id="small-things">Small things</h2>
+<p>The list is short, but each of these will save you time at some point:</p>
+<ul>
+<li>Server paths in error messages are masked, and the details go only to the log.</li>
+<li>Messages from strangers and administrator notifications no longer flood the chat.</li>
+<li>For Grok the key is not requested in the chat: if <code>XAI_API_KEY</code> is not set, the bot explains that it needs to be added to the settings.</li>
+<li>If Qwen has only <code>OPENAI_API_KEY</code> set and neither OpenRouter nor <code>QWEN_MODELS</code> is configured, it uses OpenAI models rather than OpenRouter models. Previously this gave a <code>400 invalid model ID</code> error.</li>
+<li>For Grok in <code>/users</code>, the access levels are described in plain words: "Read" only reads files and searches, "Normal" asks for confirmations, "Full" asks for nothing.</li>
+</ul>
+<h2 id="what-stayed-behind-the-scenes">What stayed behind the scenes</h2>
+<p>Much of the work in these versions is invisible to users: the core was split into modules and domains, a contract for engine adapters was added, along with type checks and a linter, hundreds of tests (now more than eight hundred), several rounds of security audit, build checks for public releases and Sigstore release signatures. For you this means the bot has become more predictable, but the interface has barely changed because of this work.</p>
+<p>If you find a bug or miss a feature, write to <a target="_blank" rel="noopener" href="https://github.com/selesnow/acpgram/issues">GitHub Issues</a>. If AcpGram is useful to you, give it a <a target="_blank" rel="noopener" href="https://github.com/selesnow/acpgram">star on GitHub</a>: it helps the project.</p></div>
+                    
+                    <div class="b-tags"><a class="b-chip" href="../?tag=acpgram#posts">AcpGram</a><a class="b-chip" href="../?tag=ai#posts">AI</a><a class="b-chip" href="../?tag=telegram#posts">Telegram</a><a class="b-chip" href="../?tag=github#posts">GitHub</a><a class="b-chip" href="../?tag=bezopasnost#posts">Безопасность</a><a class="b-chip" href="../?tag=vibe-coding#posts">Vibe coding</a></div>
+                </div>
+            </article>
+            <aside class="b-toc" aria-label="Contents"><div class="b-toc-title"><span class="ru-text">Содержание</span><span class="ua-text">Зміст</span><span class="en-text">Contents</span></div><div class="ru-text"><ul><li><a href="#_1">Восемь агентов вместо пяти</a></li><li><a href="#api">Ключи API вне агента</a></li><li><a href="#git-telegram">Git в Telegram: расширенное меню</a></li><li><a href="#_2">Разговор с агентом</a></li><li><a href="#_3">Темы, клавиатура и приглашения</a></li><li><a href="#_4">Безопасность и настройки для команды</a></li><li><a href="#_5">Установка и обновление</a></li><li><a href="#_6">Мелочи</a></li><li><a href="#_7">Что осталось за кадром</a></li></ul></div><div class="ua-text"><ul><li><a href="#_1">Вісім агентів замість п’яти</a></li><li><a href="#api">Ключі API поза агентом</a></li><li><a href="#git-telegram">Git у Telegram: розширене меню</a></li><li><a href="#_2">Розмова з агентом</a></li><li><a href="#_3">Теми, клавіатура і запрошення</a></li><li><a href="#_4">Безпека і налаштування для команди</a></li><li><a href="#_5">Встановлення і оновлення</a></li><li><a href="#_6">Дрібниці</a></li><li><a href="#_7">Що залишилося за кадром</a></li></ul></div><div class="en-text"><ul><li><a href="#eight-agents-instead-of-five">Eight agents instead of five</a></li><li><a href="#api-keys-kept-away-from-the-agent">API keys kept away from the agent</a></li><li><a href="#git-in-telegram-an-extended-menu">Git in Telegram: an extended menu</a></li><li><a href="#talking-to-the-agent">Talking to the agent</a></li><li><a href="#topics-keyboard-and-invitations">Topics, keyboard and invitations</a></li><li><a href="#security-and-settings-for-teams">Security and settings for teams</a></li><li><a href="#installation-and-updates">Installation and updates</a></li><li><a href="#small-things">Small things</a></li><li><a href="#what-stayed-behind-the-scenes">What stayed behind the scenes</a></li></ul></div></aside>
+        </div>
+        <section class="b-related">
+            <h2 class="outfit-font"><span class="ru-text">Читайте также</span><span class="ua-text">Читайте також</span><span class="en-text">Related posts</span></h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <a href="../acpgram-1-30-proekty-fayly-i-git-iz-telegram/" class="bento-glass group flex flex-col p-2 rounded-3xl" data-aos="fade-up" data-aos-delay="0">
+                    <div class="bento-content flex flex-col h-full">
+                    <div class="cover h-44 rounded-2xl"><div class="cover-fallback"><i class="fa-solid fa-feather-pointed text-5xl"></i></div><img src="../images/covers/acpgram-1-30-proekty-fayly-i-git-iz-telegram.webp" alt="" loading="lazy" width="640" height="360" onerror="this.remove()"><div class="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/10 to-transparent"></div><div class="absolute top-3 left-3 text-[10px] font-mono font-bold uppercase tracking-wider px-2.5 py-1 rounded-lg backdrop-blur-md bg-slate-950/80 border border-white/10 text-purple-300"><span class="ru-text">нояб. 2026</span><span class="ua-text">листоп. 2026</span><span class="en-text">Nov 2026</span></div></div>
+                    <div class="px-3 pt-4 pb-3 flex flex-col flex-1">
+                        <div class="text-xs text-slate-400 mb-2 flex items-center gap-2"><i class="fa-regular fa-clock text-purple-400" aria-hidden="true"></i><span class="ru-text">13 мин чтения</span><span class="ua-text">13 хв читання</span><span class="en-text">13 min read</span><span class="b-lang" title="Русский">RU</span></div>
+                        <h3 class="font-bold text-[17px] leading-snug text-slate-100 group-hover:text-purple-300 transition-colors outfit-font line-clamp-3 mb-2">AcpGram 1.30: проекты, файлы и Git прямо из Telegram</h3>
+                        <p class="text-sm text-slate-400 leading-relaxed line-clamp-3 flex-1">Что нового в AcpGram с версии 1.20 по 1.30: Git в Telegram со входом без токена, файлы с секретами в обход модели, новый проект кнопкой, личные пространства и песочница агента для команды.</p>
+                        <div class="mt-4 pt-3 border-t border-white/5 flex items-center justify-between gap-3">
+                            <div class="flex flex-wrap gap-1.5"><span class="px-2 py-0.5 rounded-md bg-white/5 border border-white/5 text-[11px] text-slate-400">AcpGram</span> <span class="px-2 py-0.5 rounded-md bg-white/5 border border-white/5 text-[11px] text-slate-400">AI</span></div>
+                            <i class="fa-solid fa-arrow-right text-xs text-slate-500 group-hover:text-purple-300 transition-colors shrink-0" aria-hidden="true"></i>
+                        </div>
+                    </div>
+                    </div>
+                </a>
+                <a href="../acpgram-proekty-fayly-i-sessii-s-telefona/" class="bento-glass group flex flex-col p-2 rounded-3xl" data-aos="fade-up" data-aos-delay="60">
+                    <div class="bento-content flex flex-col h-full">
+                    <div class="cover h-44 rounded-2xl"><div class="cover-fallback"><i class="fa-solid fa-feather-pointed text-5xl"></i></div><img src="../images/covers/acpgram-proekty-fayly-i-sessii-s-telefona.webp" alt="" loading="lazy" width="640" height="360" onerror="this.remove()"><div class="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/10 to-transparent"></div><div class="absolute top-3 left-3 text-[10px] font-mono font-bold uppercase tracking-wider px-2.5 py-1 rounded-lg backdrop-blur-md bg-slate-950/80 border border-white/10 text-purple-300"><span class="ru-text">нояб. 2026</span><span class="ua-text">листоп. 2026</span><span class="en-text">Nov 2026</span></div></div>
+                    <div class="px-3 pt-4 pb-3 flex flex-col flex-1">
+                        <div class="text-xs text-slate-400 mb-2 flex items-center gap-2"><i class="fa-regular fa-clock text-purple-400" aria-hidden="true"></i><span class="ru-text">1 мин чтения</span><span class="ua-text">1 хв читання</span><span class="en-text">1 min read</span><span class="b-lang" title="Русский">RU</span></div>
+                        <h3 class="font-bold text-[17px] leading-snug text-slate-100 group-hover:text-purple-300 transition-colors outfit-font line-clamp-3 mb-2">AcpGram: проекты, файлы и сессии код-агентов с телефона</h3>
+                        <p class="text-sm text-slate-400 leading-relaxed line-clamp-3 flex-1">Видеодемонстрация возможностей AcpGram: управление проектами и топиками, загрузка файлов и .env с телефона, смена агента и модели, сохранение сессий.</p>
+                        <div class="mt-4 pt-3 border-t border-white/5 flex items-center justify-between gap-3">
+                            <div class="flex flex-wrap gap-1.5"><span class="px-2 py-0.5 rounded-md bg-white/5 border border-white/5 text-[11px] text-slate-400">AcpGram</span> <span class="px-2 py-0.5 rounded-md bg-white/5 border border-white/5 text-[11px] text-slate-400">AI</span></div>
+                            <i class="fa-solid fa-arrow-right text-xs text-slate-500 group-hover:text-purple-300 transition-colors shrink-0" aria-hidden="true"></i>
+                        </div>
+                    </div>
+                    </div>
+                </a>
+                <a href="../acpgram-teper-rabotaet-s-opencode/" class="bento-glass group flex flex-col p-2 rounded-3xl" data-aos="fade-up" data-aos-delay="120">
+                    <div class="bento-content flex flex-col h-full">
+                    <div class="cover h-44 rounded-2xl"><div class="cover-fallback"><i class="fa-solid fa-feather-pointed text-5xl"></i></div><img src="../images/covers/900003.webp" alt="" loading="lazy" width="640" height="360" onerror="this.remove()"><div class="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/10 to-transparent"></div><div class="absolute top-3 left-3 text-[10px] font-mono font-bold uppercase tracking-wider px-2.5 py-1 rounded-lg backdrop-blur-md bg-slate-950/80 border border-white/10 text-purple-300"><span class="ru-text">нояб. 2026</span><span class="ua-text">листоп. 2026</span><span class="en-text">Nov 2026</span></div></div>
+                    <div class="px-3 pt-4 pb-3 flex flex-col flex-1">
+                        <div class="text-xs text-slate-400 mb-2 flex items-center gap-2"><i class="fa-regular fa-clock text-purple-400" aria-hidden="true"></i><span class="ru-text">3 мин чтения</span><span class="ua-text">3 хв читання</span><span class="en-text">3 min read</span><span class="b-lang" title="Русский">RU</span></div>
+                        <h3 class="font-bold text-[17px] leading-snug text-slate-100 group-hover:text-purple-300 transition-colors outfit-font line-clamp-3 mb-2">AcpGram теперь работает с OpenCode: можно пользоваться бесплатно и подключать практически любую модель</h3>
+                        <p class="text-sm text-slate-400 leading-relaxed line-clamp-3 flex-1">AcpGram 1.20.0 поддерживает OpenCode. Можно пользоваться бесплатно, без ключа и аккаунта, и подключать практически любую модель — через OpenRouter или ключи Anthropic, OpenAI, Gemini,…</p>
+                        <div class="mt-4 pt-3 border-t border-white/5 flex items-center justify-between gap-3">
+                            <div class="flex flex-wrap gap-1.5"><span class="px-2 py-0.5 rounded-md bg-white/5 border border-white/5 text-[11px] text-slate-400">AcpGram</span> <span class="px-2 py-0.5 rounded-md bg-white/5 border border-white/5 text-[11px] text-slate-400">AI</span></div>
+                            <i class="fa-solid fa-arrow-right text-xs text-slate-500 group-hover:text-purple-300 transition-colors shrink-0" aria-hidden="true"></i>
+                        </div>
+                    </div>
+                    </div>
+                </a></div>
+        </section>
+        <a href="../" class="b-back"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i><span class="ru-text">Ко всем материалам</span><span class="ua-text">До всіх матеріалів</span><span class="en-text">All posts</span></a>
+    </main>
+
+    <section class="px-6 max-w-7xl mx-auto pb-24 relative z-10">
+        <div class="grid md:grid-cols-2 gap-6" data-aos="fade-up">
+            <a href="https://t.me/R4marketing" target="_blank" rel="noopener" class="bento-glass p-8 rounded-[2rem] flex items-center gap-6 group" style="background: linear-gradient(145deg, rgba(30, 41, 59, 0.4), rgba(59, 130, 246, 0.1));">
+                <div class="bento-content w-16 h-16 bg-blue-500/20 rounded-2xl flex items-center justify-center text-blue-400 text-3xl shrink-0 group-hover:scale-110 transition-transform"><i class="fa-brands fa-telegram"></i></div>
+                <div class="bento-content flex-1">
+                    <h3 class="text-xl font-bold text-white mb-1 outfit-font"><span class="ru-text">Telegram-канал R4marketing</span><span class="ua-text">Telegram-канал R4marketing</span><span class="en-text">R4marketing on Telegram</span></h3>
+                    <p class="text-slate-400 text-sm"><span class="ru-text">Новые статьи, видео и заметки по R — первыми.</span><span class="ua-text">Нові статті, відео та нотатки з R — першими.</span><span class="en-text">New articles, videos and R notes — first.</span></p>
+                </div>
+                <i class="bento-content fa-solid fa-arrow-right text-blue-400 group-hover:translate-x-1 transition-transform"></i>
+            </a>
+            <a href="https://www.youtube.com/R4marketing/?sub_confirmation=1" target="_blank" rel="noopener" class="bento-glass p-8 rounded-[2rem] flex items-center gap-6 group" style="background: linear-gradient(145deg, rgba(30, 41, 59, 0.4), rgba(239, 68, 68, 0.1));">
+                <div class="bento-content w-16 h-16 bg-red-500/20 rounded-2xl flex items-center justify-center text-red-500 text-3xl shrink-0 group-hover:scale-110 transition-transform"><i class="fa-brands fa-youtube"></i></div>
+                <div class="bento-content flex-1">
+                    <h3 class="text-xl font-bold text-white mb-1 outfit-font"><span class="ru-text">YouTube-канал R4marketing</span><span class="ua-text">YouTube-канал R4marketing</span><span class="en-text">R4marketing on YouTube</span></h3>
+                    <p class="text-slate-400 text-sm"><span class="ru-text">Видеоуроки по R, аналитике и AI-инструментам.</span><span class="ua-text">Відеоуроки з R, аналітики та AI-інструментів.</span><span class="en-text">Video lessons on R, analytics and AI tools.</span></p>
+                </div>
+                <i class="bento-content fa-solid fa-arrow-right text-red-400 group-hover:translate-x-1 transition-transform"></i>
+            </a>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="border-t border-white/5 bg-slate-950/80 backdrop-blur-md pt-16 pb-8 relative z-10">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-8">
+                <div class="sm:col-span-2 lg:col-span-4">
+                    <a href="../../" class="inline-flex items-center gap-3 group mb-5">
+                        <img src="../../logo.jpg" alt="Alexey Seleznev" class="w-10 h-10 rounded-xl object-cover border border-white/10 group-hover:border-purple-500/50 transition-colors">
+                        <span class="text-lg font-black tracking-tight uppercase outfit-font text-white">ALEXEY-SELEZNEV<span class="text-purple-500 lowercase">.pro</span></span>
+                    </a>
+                    <p class="text-sm text-slate-400 leading-relaxed max-w-sm mb-6"><span class="ru-text">Head of Analytics в Fractal (ex. Netpeak Group). Автор open source R-пакетов, бесплатных курсов по R и проекта R4marketing.</span><span class="ua-text">Head of Analytics у Fractal (ex. Netpeak Group). Автор open source R-пакетів, безкоштовних курсів з R та проєкту R4marketing.</span><span class="en-text">Head of Analytics at Fractal (ex. Netpeak Group). Author of open source R packages, free R courses and the R4marketing project.</span></p>
+                    <div class="flex flex-wrap gap-2">
+                        <a href="https://t.me/R4marketing" target="_blank" rel="noopener" aria-label="Telegram R4marketing" class="w-10 h-10 rounded-xl border border-white/10 bg-white/5 flex items-center justify-center text-slate-400 hover:text-blue-400 hover:border-blue-500/40 transition-all hover:-translate-y-0.5"><i class="fa-brands fa-telegram"></i></a>
+                        <a href="https://www.youtube.com/R4marketing" target="_blank" rel="noopener" aria-label="YouTube R4marketing" class="w-10 h-10 rounded-xl border border-white/10 bg-white/5 flex items-center justify-center text-slate-400 hover:text-red-500 hover:border-red-500/40 transition-all hover:-translate-y-0.5"><i class="fa-brands fa-youtube"></i></a>
+                        <a href="https://github.com/selesnow" target="_blank" rel="noopener" aria-label="GitHub" class="w-10 h-10 rounded-xl border border-white/10 bg-white/5 flex items-center justify-center text-slate-400 hover:text-white hover:border-white/30 transition-all hover:-translate-y-0.5"><i class="fa-brands fa-github"></i></a>
+                        <a href="https://linkedin.com/in/selesnow" target="_blank" rel="noopener" aria-label="LinkedIn" class="w-10 h-10 rounded-xl border border-white/10 bg-white/5 flex items-center justify-center text-slate-400 hover:text-blue-500 hover:border-blue-500/40 transition-all hover:-translate-y-0.5"><i class="fa-brands fa-linkedin"></i></a>
+                        <a href="https://facebook.com/selesnow" target="_blank" rel="noopener" aria-label="Facebook" class="w-10 h-10 rounded-xl border border-white/10 bg-white/5 flex items-center justify-center text-slate-400 hover:text-blue-600 hover:border-blue-600/40 transition-all hover:-translate-y-0.5"><i class="fa-brands fa-facebook"></i></a>
+                        <a href="https://www.instagram.com/alexey.selesnow" target="_blank" rel="noopener" aria-label="Instagram" class="w-10 h-10 rounded-xl border border-white/10 bg-white/5 flex items-center justify-center text-slate-400 hover:text-pink-500 hover:border-pink-500/40 transition-all hover:-translate-y-0.5"><i class="fa-brands fa-instagram"></i></a>
+                        <a href="https://habr.com/ru/users/selesnow/" target="_blank" rel="noopener" aria-label="Habr" class="w-10 h-10 rounded-xl border border-white/10 bg-white/5 flex items-center justify-center text-slate-400 hover:text-teal-400 hover:border-teal-400/40 transition-all hover:-translate-y-0.5"><i class="fa-solid fa-h"></i></a>
+                    </div>
+                </div>
+
+                <nav class="lg:col-span-2" aria-label="Site map">
+                    <h3 class="text-xs font-bold uppercase tracking-widest text-slate-500 mb-5 outfit-font"><span class="ru-text">Сайт</span><span class="ua-text">Сайт</span><span class="en-text">Site</span></h3>
+                    <ul class="space-y-3">
+                        <li><a href="../../" class="flex items-center gap-2.5 text-sm text-slate-400 hover:text-white transition-colors group/link"><i class="fa-solid fa-house w-4 text-center text-xs text-slate-600 group-hover/link:text-purple-400 transition-colors"></i><span class="ru-text">Главная</span><span class="ua-text">Головна</span><span class="en-text">Home</span></a></li>
+                        <li><a href="../../opensource/" class="flex items-center gap-2.5 text-sm text-slate-400 hover:text-white transition-colors group/link"><i class="fa-solid fa-code-branch w-4 text-center text-xs text-slate-600 group-hover/link:text-purple-400 transition-colors"></i><span class="ru-text">Open Source</span><span class="ua-text">Open Source</span><span class="en-text">Open Source</span></a></li>
+                        <li><a href="../../courses/" class="flex items-center gap-2.5 text-sm text-slate-400 hover:text-white transition-colors group/link"><i class="fa-solid fa-graduation-cap w-4 text-center text-xs text-slate-600 group-hover/link:text-purple-400 transition-colors"></i><span class="ru-text">Курсы</span><span class="ua-text">Курси</span><span class="en-text">Courses</span></a></li>
+                        <li><a href="../../videos/" class="flex items-center gap-2.5 text-sm text-slate-400 hover:text-white transition-colors group/link"><i class="fa-solid fa-circle-play w-4 text-center text-xs text-slate-600 group-hover/link:text-purple-400 transition-colors"></i><span class="ru-text">Видеоуроки</span><span class="ua-text">Відеоуроки</span><span class="en-text">Video Lessons</span></a></li>
+                        <li><a href="../../talks/" class="flex items-center gap-2.5 text-sm text-slate-400 hover:text-white transition-colors group/link"><i class="fa-solid fa-microphone-lines w-4 text-center text-xs text-slate-600 group-hover/link:text-purple-400 transition-colors"></i><span class="ru-text">Доклады и вебинары</span><span class="ua-text">Доповіді та вебінари</span><span class="en-text">Talks & Webinars</span></a></li>
+                        <li><a href="../../articles/" class="flex items-center gap-2.5 text-sm text-slate-400 hover:text-white transition-colors group/link"><i class="fa-solid fa-pen-nib w-4 text-center text-xs text-slate-600 group-hover/link:text-purple-400 transition-colors"></i><span class="ru-text">Статьи</span><span class="ua-text">Статті</span><span class="en-text">Articles</span></a></li>
+                        <li><a href="../../interviews/" class="flex items-center gap-2.5 text-sm text-slate-400 hover:text-white transition-colors group/link"><i class="fa-regular fa-newspaper w-4 text-center text-xs text-slate-600 group-hover/link:text-purple-400 transition-colors"></i><span class="ru-text">Интервью</span><span class="ua-text">Інтерв'ю</span><span class="en-text">Interviews</span></a></li>
+                        <li><a href="../../blog/" class="flex items-center gap-2.5 text-sm text-slate-400 hover:text-white transition-colors group/link"><i class="fa-solid fa-feather-pointed w-4 text-center text-xs text-slate-600 group-hover/link:text-purple-400 transition-colors"></i><span class="ru-text">Блог</span><span class="ua-text">Блог</span><span class="en-text">Blog</span></a></li>
+                    </ul>
+                </nav>
+
+                <div class="lg:col-span-3">
+                    <h3 class="text-xs font-bold uppercase tracking-widest text-slate-500 mb-5 outfit-font"><span class="ru-text">R4marketing и публикации</span><span class="ua-text">R4marketing і публікації</span><span class="en-text">R4marketing & writing</span></h3>
+                    <ul class="space-y-3">
+                        <li><a href="https://t.me/R4marketing" target="_blank" rel="noopener" class="flex items-center gap-2.5 text-sm text-slate-400 hover:text-white transition-colors group/link"><i class="fa-brands fa-telegram w-4 text-center text-xs text-slate-600 group-hover/link:text-purple-400 transition-colors"></i><span class="ru-text">Telegram-канал R4marketing</span><span class="ua-text">Telegram-канал R4marketing</span><span class="en-text">R4marketing Telegram</span></a></li>
+                        <li><a href="https://www.youtube.com/R4marketing" target="_blank" rel="noopener" class="flex items-center gap-2.5 text-sm text-slate-400 hover:text-white transition-colors group/link"><i class="fa-brands fa-youtube w-4 text-center text-xs text-slate-600 group-hover/link:text-purple-400 transition-colors"></i><span class="ru-text">YouTube-канал R4marketing</span><span class="ua-text">YouTube-канал R4marketing</span><span class="en-text">R4marketing YouTube</span></a></li>
+                        <li><a href="https://habr.com/ru/users/selesnow/" target="_blank" rel="noopener" class="flex items-center gap-2.5 text-sm text-slate-400 hover:text-white transition-colors group/link"><i class="fa-solid fa-h w-4 text-center text-xs text-slate-600 group-hover/link:text-purple-400 transition-colors"></i><span class="ru-text">Профиль на Хабре</span><span class="ua-text">Профіль на Хабрі</span><span class="en-text">Habr profile</span></a></li>
+                        <li><a href="https://alexey-seleznev.pro/publications/" target="_blank" rel="noopener" class="flex items-center gap-2.5 text-sm text-slate-400 hover:text-white transition-colors group/link"><i class="fa-solid fa-layer-group w-4 text-center text-xs text-slate-600 group-hover/link:text-purple-400 transition-colors"></i><span class="ru-text">Архив публикаций</span><span class="ua-text">Архів публікацій</span><span class="en-text">Publications archive</span></a></li>
+                        <li><a href="https://github.com/selesnow" target="_blank" rel="noopener" class="flex items-center gap-2.5 text-sm text-slate-400 hover:text-white transition-colors group/link"><i class="fa-brands fa-github w-4 text-center text-xs text-slate-600 group-hover/link:text-purple-400 transition-colors"></i><span class="ru-text">GitHub</span><span class="ua-text">GitHub</span><span class="en-text">GitHub</span></a></li>
+                    </ul>
+                </div>
+
+                <div class="lg:col-span-3">
+                    <h3 class="text-xs font-bold uppercase tracking-widest text-slate-500 mb-5 outfit-font"><span class="ru-text">Контакты</span><span class="ua-text">Контакти</span><span class="en-text">Contacts</span></h3>
+                    <ul class="space-y-4">
+                        <li><div class="text-[11px] uppercase tracking-widest text-slate-600 font-bold mb-1">Email</div><a href="mailto:me@alexey-seleznev.pro" class="text-sm text-slate-300 hover:text-purple-300 transition-colors break-all">me@alexey-seleznev.pro</a></li>
+                        <li><div class="text-[11px] uppercase tracking-widest text-slate-600 font-bold mb-1">Telegram</div><a href="https://t.me/AlexeySeleznev" target="_blank" rel="noopener" class="text-sm text-slate-300 hover:text-blue-300 transition-colors break-all">@AlexeySeleznev</a></li>
+                        <li><div class="text-[11px] uppercase tracking-widest text-slate-600 font-bold mb-1">LinkedIn</div><a href="https://linkedin.com/in/selesnow" target="_blank" rel="noopener" class="text-sm text-slate-300 hover:text-blue-300 transition-colors break-all">linkedin.com/in/selesnow</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="mt-14 pt-6 border-t border-white/5 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+                <p>© 2026 Alexey Seleznev. <span class="ru-text">Все права защищены.</span><span class="ua-text">Усі права захищені.</span><span class="en-text">All rights reserved.</span></p>
+                <a href="#" onclick="window.scrollTo({top: 0, behavior: 'smooth'}); return false;" class="inline-flex items-center gap-2 font-semibold hover:text-white transition-colors group"><span class="ru-text">Наверх</span><span class="ua-text">Нагору</span><span class="en-text">Back to top</span><span class="w-7 h-7 rounded-full border border-white/10 flex items-center justify-center group-hover:bg-purple-500 group-hover:border-purple-500 transition-all"><i class="fa-solid fa-arrow-up text-[10px]"></i></span></a>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/vanta@0.5.24/dist/vanta.net.min.js"></script>
+    <script src="../../assets/site.js"></script>
+    <script src="../../assets/motion.js"></script>
+
+    <script>
+    (function () {
+        // кнопка «Копировать» у блоков кода
+        document.querySelectorAll('.b-prose .codehilite').forEach(box => {
+            const btn = document.createElement('button');
+            btn.type = 'button'; btn.className = 'b-copy'; btn.setAttribute('aria-label', 'Copy code');
+            btn.innerHTML = '<i class="fa-regular fa-copy" aria-hidden="true"></i>';
+            btn.addEventListener('click', () => {
+                navigator.clipboard.writeText(box.querySelector('pre').innerText).then(() => {
+                    btn.innerHTML = '<i class="fa-solid fa-check" aria-hidden="true"></i>';
+                    setTimeout(() => btn.innerHTML = '<i class="fa-regular fa-copy" aria-hidden="true"></i>', 1500);
+                });
+            });
+            box.appendChild(btn);
+        });
+        // подсветка текущего раздела в оглавлении
+        const links = Array.from(document.querySelectorAll('.b-toc a'));
+        if (links.length && 'IntersectionObserver' in window) {
+            const map = new Map(links.map(a => [a.getAttribute('href').slice(1), a]));
+            const io = new IntersectionObserver(es => es.forEach(e => {
+                if (e.isIntersecting) { links.forEach(l => l.classList.remove('active')); const a = map.get(e.target.id); if (a) a.classList.add('active'); }
+            }), { rootMargin: '-80px 0px -70% 0px' });
+            map.forEach((_, id) => { const el = document.getElementById(id); if (el) io.observe(el); });
+        }
+    })();
+    </script>
+</body>
+</html>
