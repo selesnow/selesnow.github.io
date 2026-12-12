@@ -658,6 +658,41 @@
   }
  },
  {
+  "name": "appauth",
+  "cat": "utils",
+  "icon": "fa-solid fa-user-shield",
+  "since": 2026,
+  "cran": true,
+  "docs": "https://alexey-seleznev.pro/appauth/",
+  "tagline": {
+   "ru": "Авторизация в Shiny",
+   "ua": "Авторизація в Shiny",
+   "en": "Shiny authentication"
+  },
+  "desc": {
+   "ru": "Вход, управление пользователями и права доступа для Shiny-приложений на SQLite, DuckDB, MySQL или PostgreSQL. Хеширование паролей, автовход по cookie, защита от перебора, восстановление пароля по email, двухфакторная аутентификация и вход через Google, готовые UI-модули и версионные миграции схемы БД.",
+   "ua": "Вхід, керування користувачами та права доступу для Shiny-застосунків на SQLite, DuckDB, MySQL або PostgreSQL. Хешування паролів, автовхід через cookie, захист від перебору, відновлення пароля через email, двофакторна автентифікація та вхід через Google, готові UI-модулі та версійні міграції схеми БД.",
+   "en": "Login, user management and access control for Shiny apps backed by SQLite, DuckDB, MySQL or PostgreSQL. Hashed passwords, cookie auto-login, brute-force protection, password recovery by email, two-factor authentication and Google sign-in, ready-made UI modules and versioned database schema migrations."
+  },
+  "features": {
+   "ru": [
+    "Пароли, роли и серверные проверки прав",
+    "2FA (TOTP), вход через Google, восстановление по email",
+    "Готовые UI-модули и миграции схемы БД"
+   ],
+   "ua": [
+    "Паролі, ролі та серверні перевірки прав",
+    "2FA (TOTP), вхід через Google, відновлення через email",
+    "Готові UI-модулі та міграції схеми БД"
+   ],
+   "en": [
+    "Passwords, roles and server-side permission checks",
+    "2FA (TOTP), Google sign-in, recovery by email",
+    "Ready-made UI modules and DB schema migrations"
+   ]
+  }
+ },
+ {
   "name": "ryandexdirect",
   "cat": "ads",
   "icon": "fa-brands fa-yandex",

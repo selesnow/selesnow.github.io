@@ -477,7 +477,7 @@
     <section id="opensource" class="py-24 px-6 max-w-7xl mx-auto relative z-10">
         <div class="flex items-center justify-between border-b border-white/10 pb-6 mb-12" data-aos="fade-up">
             <h2 class="text-4xl font-extrabold outfit-font">Open Source <span class="ru-text">Пакеты</span><span class="ua-text">Пакети</span><span class="en-text">Packages</span></h2>
-            <div class="px-4 py-2 bg-slate-800 rounded-full text-sm font-bold text-slate-300">22 Projects</div>
+            <div class="px-4 py-2 bg-slate-800 rounded-full text-sm font-bold text-slate-300">23 Projects</div>
         </div>
         
         <div class="bento-glass p-6 md:p-10 mb-12 border-l-4 border-blue-500/50" data-aos="fade-up" data-aos-delay="100">
@@ -624,7 +624,7 @@
 
 			</div>
 
-			<!-- COLLAPSIBLE: REMAINING 12 ACTIVE + 4 ARCHIVED PACKAGES -->
+			<!-- COLLAPSIBLE: REMAINING 13 ACTIVE + 4 ARCHIVED PACKAGES -->
 			<div id="repos-more-wrap" class="pkg-collapse" aria-hidden="true" inert>
 				<div class="pkg-collapse-inner pt-4 pb-2 space-y-6">
 
@@ -879,6 +879,25 @@
 							</div>
 						</a>
 
+						<a id="appauth" href="https://github.com/selesnow/appauth" target="_blank" rel="noopener" data-archived="0" data-stars="0" data-downloads="0" class="bento-glass p-5 rounded-2xl flex flex-col group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-400" data-aos="fade-up" data-aos-delay="0">
+							<div class="bento-content flex items-center gap-3.5 mb-3">
+								<img src="assets/logos/appauth.png" alt="appauth logo" width="52" height="60" loading="lazy" class="w-[52px] h-[60px] object-contain shrink-0 drop-shadow-[0_6px_14px_rgba(0,0,0,0.45)] group-hover:scale-105 group-hover:-rotate-3 transition-transform duration-500">
+								<div class="min-w-0 flex-1">
+									<span class="inline-block px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-blue-500/15 text-blue-300 border border-blue-500/30 whitespace-nowrap mb-1">CRAN</span>
+									<h4 class="font-bold text-lg text-white group-hover:text-purple-300 transition-colors outfit-font truncate">appauth</h4>
+								</div>
+							</div>
+							<p class="bento-content text-sm text-slate-400 mb-4 flex-1">Shiny Authentication</p>
+							<div class="bento-content mt-auto flex items-center gap-4 text-xs font-mono tabular-nums bg-slate-900/50 px-3 py-2.5 rounded-xl border border-white/5">
+								<div class="flex items-center gap-1.5 text-slate-300 group-hover:text-yellow-400 transition-colors">
+									<i class="fa-solid fa-star text-yellow-500/80" aria-hidden="true"></i><span class="star-count font-bold">0</span>
+								</div>
+								<div class="flex items-center gap-1.5 text-slate-300 group-hover:text-blue-400 transition-colors cran-downloads">
+									<i class="fa-solid fa-download text-blue-400/80" aria-hidden="true"></i><span class="download-count font-bold">0</span>
+								</div>
+							</div>
+						</a>
+
 					</div>
 
 					<!-- ARCHIVED PACKAGES (LOWEST PRIORITY, AT THE END) -->
@@ -974,7 +993,7 @@
 
         <div class="mt-8 flex flex-col sm:flex-row items-center justify-between gap-4">
             <button type="button" id="toggle-more-repos" aria-expanded="false" aria-controls="repos-more-wrap" class="min-h-[44px] px-5 py-2.5 rounded-full border border-purple-500/30 bg-purple-500/10 hover:bg-purple-500/20 text-sm font-semibold text-white inline-flex items-center gap-2.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-400 transition-all">
-                <span id="toggle-more-repos-label-closed"><span class="ru-text">Показать ещё 16 пакетов</span><span class="ua-text">Показати ще 16 пакетів</span><span class="en-text">Show 16 more packages</span></span>
+                <span id="toggle-more-repos-label-closed"><span class="ru-text">Показать ещё 17 пакетов</span><span class="ua-text">Показати ще 17 пакетів</span><span class="en-text">Show 17 more packages</span></span>
                 <span id="toggle-more-repos-label-open" class="hidden"><span class="ru-text">Свернуть список</span><span class="ua-text">Згорнути список</span><span class="en-text">Show less</span></span>
                 <i id="toggle-more-repos-icon" class="fa-solid fa-chevron-down text-xs text-purple-300 transition-transform duration-300" aria-hidden="true"></i>
             </button>
@@ -2764,7 +2783,7 @@
         const cranPackages = [
             'rgoogleads', 'rfacebookstat', 'rym', 'rytstat', 'rtiktokads', 'rappleads',
             'timeperiodsR', 'getProxy', 'rappsflyer', 'rtgstat', 'ractivecampaign', 'rlinkedinads',
-            'racademyocean', 'ringostat', 'ryandexdirect', 'rmytarget', 'rvkstat', 'galigor'
+            'racademyocean', 'ringostat', 'ryandexdirect', 'rmytarget', 'rvkstat', 'galigor', 'appauth'
         ];
         
         for (const card of repoCards) {

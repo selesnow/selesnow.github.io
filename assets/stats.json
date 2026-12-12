@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-11",
+ "updated": "2026-12-12",
  "total_downloads": 431661,
  "packages": {
   "rfacebookstat": {
@@ -102,6 +102,11 @@
    "stars": 0
   },
   "rwayforpay": {
+   "stars": 0
+  },
+  "appauth": {
+   "downloads": 0,
+   "month": 0,
    "stars": 0
   }
  }

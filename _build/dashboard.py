@@ -23,7 +23,7 @@ SITE = 'https://alexey-seleznev.pro'
 GSC_SITE = os.environ.get('GSC_SITE', 'sc-domain:alexey-seleznev.pro')
 GA4_PROPERTY = os.environ.get('GA4_PROPERTY', '282495698')
 AI_RE = r'chatgpt|openai|perplexity|claude|anthropic|gemini|copilot|bard|you\.com|phind|kagi|deepseek|grok'
-BRAND_RE = r'seleznev|селезн|r4marketing|acpgram|rgoogleads|rfacebookstat|timeperiodsr|rtgstat|rytstat|rym|ryandexdirect|rmytarget|rvkstat'
+BRAND_RE = r'seleznev|селезн|r4marketing|acpgram|rgoogleads|rfacebookstat|timeperiodsr|rtgstat|rytstat|rym|ryandexdirect|rmytarget|rvkstat|appauth'
 
 # Правки сайта: вертикальные линии на графиках, чтобы видеть эффект. Добавляй новые строки сюда.
 EVENTS = [

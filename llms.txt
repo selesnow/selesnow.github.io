@@ -41,6 +41,7 @@ Author profiles: [GitHub](https://github.com/selesnow), [LinkedIn](https://linke
 - [rlinkedinads](https://github.com/selesnow/rlinkedinads): LinkedIn Advertising API
 - [rtiktokads](https://github.com/selesnow/rtiktokads): TikTok Marketing API
 - [rappleads](https://github.com/selesnow/rappleads): Apple Ads Campaign Management API
+- [appauth](https://alexey-seleznev.pro/appauth/): Authentication, roles and user management for Shiny apps (CRAN)
 - [galigor](https://alexey-seleznev.pro/galigor/): A collection of internet-marketing packages
 - [rzohobooks](https://github.com/selesnow/rzohobooks): Zoho Books accounting
 - [rwayforpay](https://github.com/selesnow/rwayforpay): WayForPay payments
