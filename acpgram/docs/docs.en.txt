@@ -392,7 +392,7 @@ What you can choose depends on the settings:
 
 - without `PROJECTS_ROOT` (a personal installation) — any existing folder, the home folder by default;
 - with `PROJECTS_ROOT` — only folders inside the root;
-- with `PROJECTS_ROOT` and `USER_WORKSPACES=1` — each teammate has a folder of their own inside the root (see [personal workspaces](#workspaces)).
+- with `PROJECTS_ROOT` and `USER_WORKSPACES=1` — each teammate has a folder of their own inside the root (see [teammate project folders](#workspaces)); the folder can also be set individually in the teammate card in `/users`.
 
 ### New project {#project-new}
 
@@ -737,9 +737,9 @@ The `/settings` command lets the administrator edit `.env` settings directly fro
 - To apply changes, the bot restarts itself immediately or once all active agents finish (requires running as a service with `ACPGRAM_SERVICE=1`, set by `acpgram service install`).
 - If the bot fails to start twice after a restart, the previous `.env` is restored automatically and the administrator is notified.
 
-### Personal workspaces {#workspaces}
+### Teammate project folders {#workspaces}
 
-By default all teammates browse the same projects root. Personal workspaces give each one a folder of their own:
+By default all teammates browse the same projects root. `USER_WORKSPACES=1` gives each one a folder of their own by default:
 
 ```sh
 PROJECTS_ROOT=/srv/projects
@@ -748,14 +748,25 @@ USER_WORKSPACES=1
 
 The `<root>/<Telegram ID>` folder is created by itself when the teammate first contacts the bot.
 
+The mode can be overridden for each teammate: `/users` → teammate card → “📁 Project folder” (requires `PROJECTS_ROOT`):
+
+- **🌐 Whole root** — the teammate sees the whole projects root, like the administrator;
+- **👤 Personal folder by ID** — `<root>/<Telegram ID>`, as with `USER_WORKSPACES=1`;
+- **📂 Choose a folder…** — any existing folder inside the root at any depth and with a readable name: pick it in the navigator, create a new one with “➕ New folder”, or enter the path as a message (relative to the root or full);
+- **↩️ Default** — the global `USER_WORKSPACES` setting applies again.
+
 - A teammate chooses projects only in their own folder: other people’s folders are not shown in `/project`, are not found by search and cannot be selected by path. Going above their own folder is not possible.
-- They see paths relative to their folder (“My workspace”, `site`, `site/landing`): the location of the folders on the server is not shown to them.
-- The “➕ New project” button creates a folder in their workspace.
-- The administrator sees the whole root; personal folders are labelled with the teammates’ names, and a teammate’s folder is shown on their card in `/users`.
+- They see paths relative to their folder (“My workspace”, “My workspace (ice)”, `site`, `site/landing`): the location of the folders on the server is not shown to them.
+- “➕ New project” and `/files` are available at any access level when the folder is assigned to this teammate only. If several teammates share one folder, the access level decides: “Read” cannot change other people’s files.
+- Only an existing folder inside `PROJECTS_ROOT` without links or junctions can be assigned. Folders with the bot’s `.env` and data, as well as the bot’s own directory, cannot be assigned — they are marked 🔒 in the navigator.
+- Nested folders are allowed: whoever has the `team` folder also sees `team/anna` of another teammate. The card and the navigator warn about overlaps in both directions.
+- The administrator sees the whole root; assigned folders are labelled with the teammates’ names, and a teammate’s folder is shown on their card in `/users`.
+- Changing the folder closes the teammate’s sessions, resets a project outside the new folder, and notifies the teammate. Assigning the same folder again changes nothing.
+- If the assigned folder is deleted or replaced with a link, access closes (the shared root is not opened) and the card shows a warning.
 - Before every agent start, the bot checks that the project folder exists and lies inside the teammate’s workspace.
 - The bot does not move or delete teammates’ folders, including when access is revoked.
 
-Personal workspaces limit which working folder can be chosen in the bot. The agent process itself is isolated by the sandbox.
+Project folders limit which working folder can be chosen in the bot. The agent process itself is isolated by the sandbox.
 
 ### Agent sandbox (Linux) {#sandbox}
 
@@ -860,7 +871,7 @@ Of the API keys, the agent process gets only the keys of its own agent: Claude C
 | Variable | Description |
 |---|---|
 | `PROJECTS_ROOT` | the projects root: the agent chooses a working folder only inside it. Without it — any folder on the machine |
-| `USER_WORKSPACES` | `1` — personal workspaces: each teammate has a folder of their own, `<root>/<Telegram ID>`. Requires `PROJECTS_ROOT` |
+| `USER_WORKSPACES` | `1` — default mode: each teammate has a folder of their own, `<root>/<Telegram ID>`. Requires `PROJECTS_ROOT`. The teammate card can override it: the whole root, a folder by ID or any folder inside the root |
 | `AGENT_SANDBOX` | `bwrap` — the agent sandbox (Linux only, needs the `bubblewrap` package) |
 | `ADMIN_SANDBOX` | `1` — sandbox the administrator too in folders inside `PROJECTS_ROOT` (only with `AGENT_SANDBOX=bwrap`; off by default) |
 | `SANDBOX_RO_PATHS` | extra folders the sandbox can read, separated by colons |
