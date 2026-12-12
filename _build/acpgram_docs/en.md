@@ -489,9 +489,13 @@ Under the list you see how the chosen agent signs in: an API key, an access toke
 
 The `/login` command signs an agent in with a link and a one-time code — no terminal on the server, and nothing secret gets into the chat.
 
-- **Codex** — ChatGPT sign-in: the bot sends a link and a code; after confirming in the browser tap “I am signed in”.
-- **Grok** and **Antigravity** — a personal sign-in for each teammate. Antigravity keeps it in a personal folder and only `modelProvider` is copied from the bot settings: after signing in in the browser, send the bot the final URL or the code as one message — the bot passes it to the agent and deletes the message at once.
-- **Copilot**, **OpenCode** and **Claude Code** — a server-wide sign-in, so the administrator performs it. Claude Code saves the subscription token to `.env` (`CLAUDE_CODE_OAUTH_TOKEN`) and never shows it in the chat.
+- **Claude Code**, **Codex**, **OpenCode**, **Grok** and **Antigravity** — each teammate signs in to their own account: their own subscription, limits and model list. The sign-in lives in the teammate's personal folder, and the administrator's keys and tokens are never passed to such an agent. “🚪 Sign out” removes only the sign-in data; history and settings stay.
+  - Claude Code signs in with `claude auth login --claudeai`, Codex with a ChatGPT link and code: after confirming in the browser tap “I am signed in”.
+  - Antigravity: after signing in in the browser, send the bot the final URL or the code as one message — the bot passes it to the agent and deletes the message at once.
+  - OpenCode: the free models work without signing in.
+- **Gemini**, **Qwen** and **Copilot** have no account sign-in from the bot, so they are shared by default. In `/login` you can send your own API key (`GEMINI_API_KEY`; `OPENROUTER_API_KEY`, `OPENAI_API_KEY` or `DASHSCOPE_API_KEY` for Qwen; `COPILOT_GITHUB_TOKEN`): the bot deletes the message with the key and passes it only to that teammate's process.
+- **The administrator picks the sign-in mode.** For everyone by default — `/users` → “🔑 Sign-in defaults by engine”, for one teammate — their card → “🔑 Engine sign-in”: personal or shared (the administrator's sign-in and keys). The bot flags shared subscription sign-in with a warning: provider terms do not allow sharing a subscription between people. In shared mode Claude Code saves the subscription token to `.env` (`CLAUDE_CODE_OAUTH_TOKEN`) and never shows it in the chat.
+- Without a personal sign-in, an agent in personal mode does not start: the bot asks to sign in and does not fall back to the administrator's sign-in. Teammates who used engines before the update stay on shared sign-in; new teammates and new grants get personal sign-in.
 - If Antigravity was signed in earlier in the bot account home folder, that sign-in is no longer used — sign in once with `/login`.
 
 ### Choosing a model {#model}
