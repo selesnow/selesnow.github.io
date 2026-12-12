@@ -22,14 +22,14 @@ To control several machines, create a separate bot for each one and install AcpG
 
 | Agent | What the machine needs | Authorization |
 |---|---|---|
-| Claude Code | Claude Code and the `claude-agent-acp` bridge | account sign-in or `ANTHROPIC_API_KEY` |
-| OpenAI Codex | Codex CLI and the `codex-acp` bridge | `codex login` or `OPENAI_API_KEY` |
-| Gemini CLI | Gemini CLI only | account sign-in or `GEMINI_API_KEY` |
-| Antigravity CLI | Antigravity CLI 1.5 or later | Google sign-in or a Gemini API key |
-| OpenCode | OpenCode only | free models without a key, or provider keys |
-| Qwen Code | Qwen Code 0.29.0 only | `OPENROUTER_API_KEY` or `OPENAI_API_KEY`; your own endpoint via `QWEN_BASE_URL` |
-| Grok Build CLI | Grok Build CLI 1.0.92 | `XAI_API_KEY` or an existing local sign-in; selected with `/engine` |
-| GitHub Copilot CLI | GitHub Copilot CLI 1.0.122 | `COPILOT_GITHUB_TOKEN` (fine-grained PAT with Copilot Requests or `gh auth token`); Copilot Free and paid plans |
+| Claude Code | Claude Code and the `claude-agent-acp` bridge | account sign-in, `ANTHROPIC_API_KEY`, or `/login` (subscription token) |
+| OpenAI Codex | Codex CLI and the `codex-acp` bridge | `codex login`, `OPENAI_API_KEY`, or sign-in from the bot — `/login` |
+| Gemini CLI | Gemini CLI only | account sign-in, `GEMINI_API_KEY`, or Vertex AI |
+| Antigravity CLI | Antigravity CLI 1.5 or later | a personal Google sign-in for each teammate (also via `/login`), or a Gemini API key |
+| OpenCode | OpenCode only | free models without a key, provider keys, or `/login` (GitHub Copilot) |
+| Qwen Code | Qwen Code 0.29.0 only | a key for the `QWEN_AUTH_TYPE` sign-in type: OpenRouter/OpenAI/DashScope, Anthropic, Gemini, Vertex AI; your own endpoint via `QWEN_BASE_URL` |
+| Grok Build CLI | Grok Build CLI 1.0.92 | `XAI_API_KEY` or sign-in with `/login` (per teammate); selected with `/engine` |
+| GitHub Copilot CLI | GitHub Copilot CLI 1.0.122 | `COPILOT_GITHUB_TOKEN`, `GH_TOKEN`, your own provider (BYOK), or `/login`; Copilot Free and paid plans |
 
 One agent is enough. You can connect the others later: AcpGram finds the installed ones by itself.
 
@@ -241,8 +241,8 @@ docker compose logs -f
 ```
 
 - `PROJECTS_DIR` is the projects folder on the host. In the container it becomes `/projects`: this is the root for `/project`. The agent sees only this folder.
-- Authorization uses the keys from `.env`: Gemini — `GEMINI_API_KEY`, Claude Code — `ANTHROPIC_API_KEY`, Codex — `OPENAI_API_KEY`, Grok Build CLI — `XAI_API_KEY`, GitHub Copilot CLI — `COPILOT_GITHUB_TOKEN`. OpenCode also works without a key, on free models.
-- Antigravity CLI: after startup, run `docker compose exec -it bot agy acp --login` once.
+- Authorization uses the keys from `.env`: Gemini — `GEMINI_API_KEY`, Claude Code — `ANTHROPIC_API_KEY` or `/login`, Codex — `OPENAI_API_KEY` or `/login`, Grok Build CLI — `XAI_API_KEY` or `/login`, GitHub Copilot CLI — `COPILOT_GITHUB_TOKEN` or `/login`, OpenCode — no key on free models or `/login`, Qwen Code — a key for `QWEN_AUTH_TYPE`.
+- Antigravity CLI: each person has their own Google sign-in — via `/login` in the bot (personal folder), or a Gemini API key and `"modelProvider": "gemini"` in the settings.
 - Grok Build CLI is selected with `/engine`, not `DEFAULT_ENGINE`; `GROK_DISABLE_AUTOUPDATER=1` keeps version 1.0.92.
 - GitHub Copilot CLI is pinned to `1.0.122` with `COPILOT_AUTO_UPDATE=false`; sessions and settings are stored in `bot-data` (`homes/<id>/.copilot`).
 - To build a lighter image, list the agents you need in `ENGINES` (`ENGINES=gemini claude`); `DEFAULT_ENGINE` must be one of those built. Grok cannot be set as `DEFAULT_ENGINE`.
@@ -481,7 +481,18 @@ The `/engine` command shows the agents available to you on this machine. The cho
 
 Agents that are not on the server are not offered. An agent that starts but is not authorized (no sign-in or API key) is marked “⚠️ sign-in needed”. The default agent is set with the `DEFAULT_ENGINE` setting, but Grok cannot be chosen that way — use `/engine`.
 
+Under the list you see how the chosen agent signs in: an API key, an access token, a saved account sign-in on the server, a cloud provider (Vertex AI, Bedrock, Foundry) or free models without a key — the “🔑 Sign-in: …” line. When the agent keeps its sign-in to itself and it cannot be checked, it says “not detected”.
+
 {{shot: engine | The /engine screen: the list of available agents, with the current one highlighted}}
+
+### Sign-in from the bot {#login}
+
+The `/login` command signs an agent in with a link and a one-time code — no terminal on the server, and nothing secret gets into the chat.
+
+- **Codex** — ChatGPT sign-in: the bot sends a link and a code; after confirming in the browser tap “I am signed in”.
+- **Grok** and **Antigravity** — a personal sign-in for each teammate. Antigravity keeps it in a personal folder and only `modelProvider` is copied from the bot settings: after signing in in the browser, send the bot the final URL or the code as one message — the bot passes it to the agent and deletes the message at once.
+- **Copilot**, **OpenCode** and **Claude Code** — a server-wide sign-in, so the administrator performs it. Claude Code saves the subscription token to `.env` (`CLAUDE_CODE_OAUTH_TOKEN`) and never shows it in the chat.
+- If Antigravity was signed in earlier in the bot account home folder, that sign-in is no longer used — sign in once with `/login`.
 
 ### Choosing a model {#model}
 
@@ -496,7 +507,7 @@ The `/model` command shows the models of the current agent (the agent itself sen
 
 ### OpenCode and free models {#opencode}
 
-OpenCode takes the models of the providers whose keys are in the bot’s `.env` or are connected with the `opencode auth login` command, plus free models that need no key.
+OpenCode takes the models of the providers whose keys are in the bot’s `.env` or are connected with the `opencode auth login` command, plus free models that need no key. GitHub Copilot sign-in can also be done from the bot: `/login` → OpenCode (server-wide, admin).
 
 - Each key adds a group of models to `/model`: Anthropic, OpenAI, Gemini, OpenRouter, Groq, DeepSeek, Mistral and other OpenCode providers.
 - OpenRouter gives hundreds of models from different developers with one key.
@@ -508,10 +519,11 @@ OpenCode takes the models of the providers whose keys are in the bot’s `.env` 
 
 ### Qwen Code models {#qwen}
 
-Qwen Code runs over ACP with an OpenAI-compatible API. AcpGram manages Qwen settings in the per-user Qwen home and does not require the native Qwen OAuth flow.
+Qwen Code runs over ACP. The sign-in type is set by `QWEN_AUTH_TYPE`: `openai` (default; OpenRouter, OpenAI, DashScope), `openai-responses`, `anthropic`, `gemini` or `vertex-ai`. AcpGram manages Qwen settings in the per-user Qwen home; Qwen Code 0.29.0 no longer has a native OAuth flow (`qwen auth` was removed).
 
 - By default AcpGram seeds free OpenRouter models: Nemotron 3.5 Lightning, Nemotron 3 Ultra 550B and ERNIE 5.5 Flash Preview.
-- Set `OPENROUTER_API_KEY` or `OPENAI_API_KEY` for the default setup, or `QWEN_BASE_URL` for another OpenAI-compatible endpoint. Other provider keys are not recognized: extend the engine keys or pass an unknown `*_KEY` through `AGENT_ENV_PASS`.
+- For the `openai` type set `OPENROUTER_API_KEY` or `OPENAI_API_KEY` (DashScope — `DASHSCOPE_API_KEY` and `QWEN_BASE_URL`), for `anthropic` — `ANTHROPIC_API_KEY`, for `gemini` and `vertex-ai` — `GEMINI_API_KEY`/`GOOGLE_API_KEY` or a service account (`GOOGLE_APPLICATION_CREDENTIALS`). For another OpenAI-compatible endpoint use `QWEN_BASE_URL`.
+- The sign-in type is passed as `--auth-type` and in `security.auth.selectedType`; the setup wizard offers Anthropic, Gemini and DashScope options.
 - Use `QWEN_MODELS` (`id|Name;id|Name`) to define your own model list. Model priority is `QWEN_MODELS` > per-user `settings.json` > global `~/.qwen/settings.json`/`QWEN_SETTINGS_FILE` > defaults. The global `settings.json` contributes only ids, names and safe generation settings; secrets, third-party API addresses and image/live routes are not copied, and the selected model is preserved.
 - Be careful with secrets in free models: they may use requests for training.
 

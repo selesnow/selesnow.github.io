@@ -24,14 +24,14 @@ AcpGram не замінює агента і сам нічого не «дума�
 
 | Агент | Що потрібно на машині | Авторизація |
 |---|---|---|
-| Claude Code | Claude Code і міст `claude-agent-acp` | вхід в акаунт або `ANTHROPIC_API_KEY` |
-| OpenAI Codex | Codex CLI і міст `codex-acp` | `codex login` або `OPENAI_API_KEY` |
-| Gemini CLI | лише Gemini CLI | вхід в акаунт або `GEMINI_API_KEY` |
-| Antigravity CLI | Antigravity CLI 1.5 або новіший | вхід через Google або ключ Gemini API |
-| OpenCode | лише OpenCode | безкоштовні моделі без ключа або ключі провайдерів |
-| Qwen Code | лише Qwen Code 0.29.0 | `OPENROUTER_API_KEY` або `OPENAI_API_KEY`; власний endpoint — `QWEN_BASE_URL` |
-| Grok Build CLI | Grok Build CLI 1.0.92 | `XAI_API_KEY` або збережений локальний вхід; вибирається через `/engine` |
-| GitHub Copilot CLI | GitHub Copilot CLI 1.0.122 | `COPILOT_GITHUB_TOKEN` (fine-grained PAT із правом Copilot Requests або `gh auth token`); Copilot Free та платні плани |
+| Claude Code | Claude Code і міст `claude-agent-acp` | вхід в акаунт, `ANTHROPIC_API_KEY` або `/login` (токен підписки) |
+| OpenAI Codex | Codex CLI і міст `codex-acp` | `codex login`, `OPENAI_API_KEY` або вхід із бота — `/login` |
+| Gemini CLI | лише Gemini CLI | вхід в акаунт, `GEMINI_API_KEY` або Vertex AI |
+| Antigravity CLI | Antigravity CLI 1.5 або новіший | свій вхід через Google у кожного (зокрема `/login`) або ключ Gemini API |
+| OpenCode | лише OpenCode | безкоштовні моделі без ключа, ключі провайдерів або `/login` (GitHub Copilot) |
+| Qwen Code | лише Qwen Code 0.29.0 | ключ за типом входу `QWEN_AUTH_TYPE`: OpenRouter/OpenAI/DashScope, Anthropic, Gemini, Vertex AI; власний endpoint — `QWEN_BASE_URL` |
+| Grok Build CLI | Grok Build CLI 1.0.92 | `XAI_API_KEY` або вхід через `/login` (свій у кожного); вибирається через `/engine` |
+| GitHub Copilot CLI | GitHub Copilot CLI 1.0.122 | `COPILOT_GITHUB_TOKEN`, `GH_TOKEN`, власний провайдер (BYOK) або `/login`; Copilot Free та платні плани |
 
 Достатньо одного агента. Решту можна підключити пізніше: AcpGram сам знаходить встановлених.
 
@@ -239,8 +239,8 @@ docker compose logs -f
 ```
 
 - `PROJECTS_DIR` — папка проєктів на хості. У контейнері вона стає `/projects`: це і є корінь для `/project`. Агент бачить лише її.
-- Авторизація за ключами з `.env`: Gemini — `GEMINI_API_KEY`, Claude Code — `ANTHROPIC_API_KEY`, Codex — `OPENAI_API_KEY`, Grok Build CLI — `XAI_API_KEY`, GitHub Copilot CLI — `COPILOT_GITHUB_TOKEN`. OpenCode працює і без ключа, на безкоштовних моделях.
-- Antigravity CLI: після запуску один раз виконайте `docker compose exec -it bot agy acp --login`.
+- Авторизація за ключами з `.env`: Gemini — `GEMINI_API_KEY`, Claude Code — `ANTHROPIC_API_KEY` або `/login`, Codex — `OPENAI_API_KEY` або `/login`, Grok Build CLI — `XAI_API_KEY` або `/login`, GitHub Copilot CLI — `COPILOT_GITHUB_TOKEN` або `/login`, OpenCode — без ключа на безкоштовних моделях або `/login`, Qwen Code — ключ за `QWEN_AUTH_TYPE`.
+- Antigravity CLI: вхід Google у кожного свій — через `/login` у боті (особистий каталог), або ключ Gemini API і `"modelProvider": "gemini"` у налаштуваннях.
 - Grok Build CLI вибирається командою `/engine`, не через `DEFAULT_ENGINE`; `GROK_DISABLE_AUTOUPDATER=1` зберігає версію 1.0.92.
 - GitHub Copilot CLI зафіксовано на версії `1.0.122` із `COPILOT_AUTO_UPDATE=false`; сесії та налаштування зберігаються в `bot-data` (`homes/<id>/.copilot`).
 - Щоб зібрати легший образ, перелічіть потрібних агентів у `ENGINES` (`ENGINES=gemini claude`); `DEFAULT_ENGINE` має бути з-поміж зібраних. Grok у `DEFAULT_ENGINE` не задається.
@@ -453,6 +453,17 @@ npm run setup
 
 Агенти, яких немає на сервері, не пропонуються. Агент, який запускається, але не авторизований (немає входу або ключа API), позначений «⚠️ потрібен вхід». Агент за замовчуванням задається налаштуванням `DEFAULT_ENGINE`, але Grok так вибрати не можна — лише командою `/engine`.
 
+Під списком видно, як вибраний агент входить: ключ API, токен доступу, збережений вхід акаунта на сервері, хмарний провайдер (Vertex AI, Bedrock, Foundry) або безкоштовні моделі без ключа — рядок «🔑 Вхід: …». Якщо агент зберігає вхід у себе й перевірити його неможливо, буде «не визначено».
+
+### Вхід із бота {#login}
+
+Команда `/login` входить в агента за посиланням і одноразовим кодом — термінал на сервері не потрібен, а в чат не потрапляє нічого секретного.
+
+- **Codex** — вхід ChatGPT: бот надсилає посилання й код, після підтвердження в браузері натисніть «Я увійшов».
+- **Grok** і **Antigravity** — свій вхід у кожного співробітника. Antigravity зберігає вхід в особистому каталозі, з налаштувань бота переноситься лише `modelProvider`: після входу в браузері надішліть боту фінальний URL або код одним повідомленням — бот передасть його агенту й одразу видалить повідомлення.
+- **Copilot**, **OpenCode** і **Claude Code** — спільний вхід машини, тому його виконує адміністратор. Claude Code зберігає токен підписки в `.env` (`CLAUDE_CODE_OAUTH_TOKEN`) і не показує його в чаті.
+- Якщо вхід Antigravity було зроблено раніше в домашній папці акаунта бота, він більше не використовується — увійдіть один раз через `/login`.
+
 ### Вибір моделі {#model}
 
 Команда `/model` показує моделі поточного агента (список надсилає сам агент) і рівень міркувань, де він є: у Claude Code, Antigravity CLI та GitHub Copilot CLI (на платних планах). У Grok Build CLI рівня міркувань немає, а в GitHub Copilot Free доступна лише модель «Авто».
@@ -476,10 +487,11 @@ OpenCode бере моделі тих провайдерів, чиї ключі 
 
 ### Моделі Qwen Code {#qwen}
 
-Qwen Code працює по ACP через OpenAI-сумісний API. AcpGram керує налаштуваннями Qwen в окремому Qwen home користувача і не потребує нативного Qwen OAuth.
+Qwen Code працює по ACP. Тип входу задає `QWEN_AUTH_TYPE`: `openai` (за замовчуванням; OpenRouter, OpenAI, DashScope), `openai-responses`, `anthropic`, `gemini` або `vertex-ai`. AcpGram керує налаштуваннями Qwen в окремому Qwen home користувача; нативного Qwen OAuth у 0.29.0 більше немає (`qwen auth` видалено).
 
 - За замовчуванням AcpGram додає безкоштовні моделі OpenRouter: Nemotron 3.5 Lightning, Nemotron 3 Ultra 550B і ERNIE 5.5 Flash Preview.
-- Для налаштування за замовчуванням вкажіть `OPENROUTER_API_KEY` або `OPENAI_API_KEY`, для іншого OpenAI-сумісного endpoint — `QWEN_BASE_URL`. Інші ключі провайдерів движок не розуміє: потрібно розширити його ключі або передати невідомий `*_KEY` через `AGENT_ENV_PASS`.
+- Для типу `openai` вкажіть `OPENROUTER_API_KEY` або `OPENAI_API_KEY` (DashScope — `DASHSCOPE_API_KEY` і `QWEN_BASE_URL`), для `anthropic` — `ANTHROPIC_API_KEY`, для `gemini` і `vertex-ai` — `GEMINI_API_KEY`/`GOOGLE_API_KEY` або сервісний акаунт (`GOOGLE_APPLICATION_CREDENTIALS`). Для іншого OpenAI-сумісного endpoint — `QWEN_BASE_URL`.
+- Тип входу передається прапорцем `--auth-type` і в `security.auth.selectedType`; у майстрі налаштування є варіанти для Anthropic, Gemini і DashScope. Інші ключі провайдерів движок не розуміє: потрібно розширити його ключі або передати невідомий `*_KEY` через `AGENT_ENV_PASS`.
 - Власний список моделей задається в `QWEN_MODELS` (`id|Назва;id|Назва`). Пріоритет: `QWEN_MODELS` > per-user `settings.json` > глобальний `~/.qwen/settings.json`/`QWEN_SETTINGS_FILE` > значення за замовчуванням. Із глобального `settings.json` беруться лише id, назви та безпечні параметри генерації; секрети, чужі адреси API й image/live-маршрути не копіюються, вибрана модель зберігається.
 - З безкоштовними моделями будьте обережні із секретами: провайдер може використовувати запити для навчання.
 
