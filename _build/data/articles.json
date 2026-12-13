@@ -1,5 +1,20 @@
 [
  {
+  "i": 150,
+  "title": "I Put My Coding Agents in Telegram, and Now I Can Leave My Desk",
+  "src": "Medium",
+  "y": 2026,
+  "m": 12,
+  "url": "https://medium.com/@selesnow/i-put-my-coding-agents-in-telegram-and-now-i-can-leave-my-desk-9cd7bc3908d1",
+  "img": "",
+  "desc": "How to work with coding agents (Claude Code, Codex, Gemini CLI, Antigravity CLI) through Telegram with AcpGram, so they are no longer tied to the terminal.",
+  "via": "",
+  "topics": [
+   "ai",
+   "bot"
+  ]
+ },
+ {
   "i": 146,
   "title": "Как работать с кодинг агентами (Claude Code, Codex, Gemini CLI, Antigravity CLI) через Telegram",
   "src": "Хабр",
