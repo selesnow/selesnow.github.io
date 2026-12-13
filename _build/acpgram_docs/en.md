@@ -1124,3 +1124,12 @@ If you cannot change this setting, add `.cmd` to the commands: `npm.cmd install 
 ### How to report a bug {#report-bug}
 
 Create an issue on [GitHub](https://github.com/selesnow/acpgram/issues): specify the operating system, the AcpGram version, the agent and the steps to reproduce. Do not attach tokens or API keys.
+
+## Application mode {#app-mode}
+
+Run AcpGram as a Telegram wrapper around a ready-made coding-agent project (`AGENTS.md`, skills, MCP) for teammates who do not develop. Enabled only when `APP_PROJECT` is set in `.env` (or via `/settings` → **Application**); without it, everything works as before.
+
+- **Config (`.acpgram/app.json`):** sets the application `name`, optional `welcome` file, `writable` folders (e.g. `["work/"]`), `engines` policy (`fixed` or `choice`, allowed engines, models, and `shared`/`personal`/`both` sign-in), and `ui` (`showSteps`, `showTokens`, `showModel`).
+- **App user level (`app`):** reduced command set (hides `/files`, `/git`, `/project`; shows `/engine`, `/model`, `/login` only when allowed), pinned project directory, no permission prompts, and fail-closed access if the config is invalid.
+- **Git guard:** snapshots the repository before and after each turn, reverts changes outside `writable`, quarantines modified files in `data/app-guard/`, and notifies the administrator. Protects against agent mistakes, not intentional bypasses via shell (use OS permissions or the Linux sandbox for strict isolation).
+- **Identity variables (`ACPGRAM_*`):** `ACPGRAM_USER_ID`, `ACPGRAM_USERNAME`, `ACPGRAM_FIRST_NAME`, `ACPGRAM_ROLE`, `ACPGRAM_LEVEL`, `ACPGRAM_LANG` are passed as context hints for skills (not for access control, as shell commands can override them).
