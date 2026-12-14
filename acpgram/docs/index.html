@@ -1155,21 +1155,24 @@ npm run setup</code></pre><button type="button" class="ap-copy">Copy</button></d
 </ul></div></section><section id="copilot" class="ad-sub"><h3><span class="ru-text">GitHub Copilot CLI</span><span class="ua-text">GitHub Copilot CLI</span><span class="en-text">GitHub Copilot CLI</span><a class="ad-anchor" href="#copilot" aria-label="Link to this section">#</a></h3><div class="ru-text ad-lang"><p>GitHub Copilot CLI подключается по ACP (<code>copilot --acp --stdio</code>), работает с Copilot Free и платными планами.</p>
 <ul>
 <li>Версия проверяется при старте: <code>1.0.122+</code> (<code>copilot --version</code>); автообновление отключено (<code>COPILOT_AUTO_UPDATE=false</code>).</li>
-<li>Авторизация: <code>COPILOT_GITHUB_TOKEN</code> — fine-grained PAT с правом <strong>Copilot Requests</strong> или токен из <code>gh auth token</code> (classic <code>ghp_</code> не подходит). Токен передаётся только процессу Copilot и скрыт от его команд флагом <code>--secret-env-vars=COPILOT_GITHUB_TOKEN</code>.</li>
+<li>Авторизация: <code>COPILOT_GITHUB_TOKEN</code> (или <code>GH_TOKEN</code> / <code>GITHUB_TOKEN</code>) — fine-grained PAT с правом <strong>Copilot Requests</strong> или токен из <code>gh auth token</code> (classic <code>ghp_</code> не подходит). Токен передаётся только процессу Copilot и скрыт от его команд флагом <code>--secret-env-vars=COPILOT_GITHUB_TOKEN</code>.</li>
+<li><strong>Свой провайдер (BYOK).</strong> Вместо подписки GitHub можно подключить OpenAI-совместимый API: <code>COPILOT_PROVIDER_BASE_URL</code>, <code>COPILOT_PROVIDER_TYPE=openai</code> и <code>COPILOT_PROVIDER_API_KEY</code> (или <code>COPILOT_PROVIDER_BEARER_TOKEN</code>). Переменные получает только процесс Copilot, подписка GitHub тогда не нужна.</li>
 <li>На Copilot Free доступна только модель «Авто» и общая квота AI-кредитов на аккаунт.</li>
 <li>Сессии и настройки хранятся отдельно для каждого сотрудника в <code>homes/&lt;id&gt;/.copilot</code>.</li>
 <li>Можно задать агентом по умолчанию (<code>DEFAULT_ENGINE=copilot</code>) или выбирать через <code>/engine</code>.</li>
 </ul></div><div class="ua-text ad-lang"><p>GitHub Copilot CLI підключається за ACP (<code>copilot --acp --stdio</code>), працює з Copilot Free та платними планами.</p>
 <ul>
 <li>Версія перевіряється під час старту: <code>1.0.122+</code> (<code>copilot --version</code>); автооновлення вимкнено (<code>COPILOT_AUTO_UPDATE=false</code>).</li>
-<li>Авторизація: <code>COPILOT_GITHUB_TOKEN</code> — fine-grained PAT із правом <strong>Copilot Requests</strong> або токен із <code>gh auth token</code> (classic <code>ghp_</code> не підходить). Токен передається лише процесу Copilot і прихований від його команд прапором <code>--secret-env-vars=COPILOT_GITHUB_TOKEN</code>.</li>
+<li>Авторизація: <code>COPILOT_GITHUB_TOKEN</code> (або <code>GH_TOKEN</code> / <code>GITHUB_TOKEN</code>) — fine-grained PAT із правом <strong>Copilot Requests</strong> або токен із <code>gh auth token</code> (classic <code>ghp_</code> не підходить). Токен передається лише процесу Copilot і прихований від його команд прапором <code>--secret-env-vars=COPILOT_GITHUB_TOKEN</code>.</li>
+<li><strong>Власний провайдер (BYOK).</strong> Замість підписки GitHub можна підключити OpenAI-сумісний API: <code>COPILOT_PROVIDER_BASE_URL</code>, <code>COPILOT_PROVIDER_TYPE=openai</code> і <code>COPILOT_PROVIDER_API_KEY</code> (або <code>COPILOT_PROVIDER_BEARER_TOKEN</code>). Змінні отримує лише процес Copilot, підписка GitHub тоді не потрібна.</li>
 <li>На Copilot Free доступна лише модель «Авто» та спільна квота AI-кредитів на акаунт.</li>
 <li>Сесії й налаштування зберігаються окремо для кожного співробітника в <code>homes/&lt;id&gt;/.copilot</code>.</li>
 <li>Можна задати агентом за замовчуванням (<code>DEFAULT_ENGINE=copilot</code>) або обирати через <code>/engine</code>.</li>
 </ul></div><div class="en-text ad-lang"><p>GitHub Copilot CLI connects over ACP (<code>copilot --acp --stdio</code>) and works with both Copilot Free and paid plans.</p>
 <ul>
 <li>Version is checked at startup: <code>1.0.122+</code> (<code>copilot --version</code>); auto-update is disabled (<code>COPILOT_AUTO_UPDATE=false</code>).</li>
-<li>Authorization: <code>COPILOT_GITHUB_TOKEN</code> — a fine-grained PAT with the <strong>Copilot Requests</strong> permission or a token from <code>gh auth token</code> (classic <code>ghp_</code> tokens do not work). The token is passed only to the Copilot process and stripped from its commands via <code>--secret-env-vars=COPILOT_GITHUB_TOKEN</code>.</li>
+<li>Authorization: <code>COPILOT_GITHUB_TOKEN</code> (or <code>GH_TOKEN</code> / <code>GITHUB_TOKEN</code>) — a fine-grained PAT with the <strong>Copilot Requests</strong> permission or a token from <code>gh auth token</code> (classic <code>ghp_</code> tokens do not work). The token is passed only to the Copilot process and stripped from its commands via <code>--secret-env-vars=COPILOT_GITHUB_TOKEN</code>.</li>
+<li><strong>Your own provider (BYOK).</strong> Instead of a GitHub subscription you can connect an OpenAI-compatible API: <code>COPILOT_PROVIDER_BASE_URL</code>, <code>COPILOT_PROVIDER_TYPE=openai</code> and <code>COPILOT_PROVIDER_API_KEY</code> (or <code>COPILOT_PROVIDER_BEARER_TOKEN</code>). Only the Copilot process receives the variables, and the GitHub subscription is not needed then.</li>
 <li>On Copilot Free only the Auto model is available, with a shared account AI credit quota.</li>
 <li>Sessions and settings are stored separately for each teammate in <code>homes/&lt;id&gt;/.copilot</code>.</li>
 <li>Can be set as the default agent (<code>DEFAULT_ENGINE=copilot</code>) or chosen with <code>/engine</code>.</li>
@@ -2124,6 +2127,10 @@ USER_WORKSPACES=1</code></pre><button type="button" class="ap-copy">Copy</button
 <td>токен GitHub Copilot CLI: fine-grained PAT с правом <strong>Copilot Requests</strong> или токен <code>gh auth token</code>; classic <code>ghp_</code> не подходит. Передаётся только процессу Copilot</td>
 </tr>
 <tr>
+<td><code>COPILOT_PROVIDER_BASE_URL</code>, <code>COPILOT_PROVIDER_TYPE</code>, <code>COPILOT_PROVIDER_API_KEY</code></td>
+<td>свой провайдер (BYOK) для GitHub Copilot CLI вместо подписки GitHub: адрес OpenAI-совместимого API, тип (<code>openai</code>) и ключ; вместо ключа можно <code>COPILOT_PROVIDER_BEARER_TOKEN</code>. Передаются только процессу Copilot</td>
+</tr>
+<tr>
 <td><code>OPENROUTER_API_KEY</code>, <code>GROQ_API_KEY</code>, <code>DEEPSEEK_API_KEY</code>, <code>MISTRAL_API_KEY</code></td>
 <td>ключи провайдеров для OpenCode: каждый добавляет группу моделей в <code>/model</code>. Подходят и другие провайдеры OpenCode со своими переменными</td>
 </tr>
@@ -2187,6 +2194,14 @@ USER_WORKSPACES=1</code></pre><button type="button" class="ap-copy">Copy</button
 <td><code>AGENT_START_TIMEOUT</code></td>
 <td>сколько секунд ждать запуска агента (по умолчанию 120)</td>
 </tr>
+<tr>
+<td><code>ENGINE_VERSION_POLICY</code></td>
+<td><code>warn</code> — не блокировать движок со слишком старой или неразбираемой версией, а оставить его доступным с предупреждением в <code>/engine</code>; без переменной такой движок не предлагается. Движок новее проверенной версии работает, но помечается предупреждением</td>
+</tr>
+<tr>
+<td><code>QWEN_MIN_VERSION</code>, <code>GROK_MIN_VERSION</code>, <code>COPILOT_MIN_VERSION</code>, <code>AGY_MIN_VERSION</code></td>
+<td>минимальная версия конкретного движка вместо проверенной: например, <code>QWEN_MIN_VERSION=0.29.0</code></td>
+</tr>
 </tbody>
 </table></div>
 <p>Процесс агента получает из ключей API только ключи своего агента: Claude Code — <code>ANTHROPIC_API_KEY</code>, Codex — <code>OPENAI_API_KEY</code>, Gemini CLI и Antigravity CLI — ключи Google, Grok Build CLI — <code>XAI_API_KEY</code>, GitHub Copilot CLI — <code>COPILOT_GITHUB_TOKEN</code>, OpenCode — все. Токен бота агенту не передаётся. В песочнице передаётся только минимальный набор системных переменных и ключи агента.</p></div><div class="ua-text ad-lang"><div class="ad-table"><table>
@@ -2220,6 +2235,10 @@ USER_WORKSPACES=1</code></pre><button type="button" class="ap-copy">Copy</button
 <tr>
 <td><code>COPILOT_GITHUB_TOKEN</code></td>
 <td>токен GitHub Copilot CLI: fine-grained PAT із правом <strong>Copilot Requests</strong> або токен <code>gh auth token</code>; classic <code>ghp_</code> не підходить. Передається лише процесу Copilot</td>
+</tr>
+<tr>
+<td><code>COPILOT_PROVIDER_BASE_URL</code>, <code>COPILOT_PROVIDER_TYPE</code>, <code>COPILOT_PROVIDER_API_KEY</code></td>
+<td>власний провайдер (BYOK) для GitHub Copilot CLI замість підписки GitHub: адреса OpenAI-сумісного API, тип (<code>openai</code>) і ключ; замість ключа можна <code>COPILOT_PROVIDER_BEARER_TOKEN</code>. Передаються лише процесу Copilot</td>
 </tr>
 <tr>
 <td><code>OPENROUTER_API_KEY</code>, <code>GROQ_API_KEY</code>, <code>DEEPSEEK_API_KEY</code>, <code>MISTRAL_API_KEY</code></td>
@@ -2285,6 +2304,14 @@ USER_WORKSPACES=1</code></pre><button type="button" class="ap-copy">Copy</button
 <td><code>AGENT_START_TIMEOUT</code></td>
 <td>скільки секунд чекати запуску агента (за замовчуванням 120)</td>
 </tr>
+<tr>
+<td><code>ENGINE_VERSION_POLICY</code></td>
+<td><code>warn</code> — не блокувати рушій із надто старою або нерозпізнаною версією, а лишити його доступним із попередженням у <code>/engine</code>; без змінної такий рушій не пропонується. Рушій новіший за перевірену версію працює, але позначається попередженням</td>
+</tr>
+<tr>
+<td><code>QWEN_MIN_VERSION</code>, <code>GROK_MIN_VERSION</code>, <code>COPILOT_MIN_VERSION</code>, <code>AGY_MIN_VERSION</code></td>
+<td>мінімальна версія конкретного рушія замість перевіреної: наприклад, <code>QWEN_MIN_VERSION=0.29.0</code></td>
+</tr>
 </tbody>
 </table></div>
 <p>Процес агента отримує з ключів API лише ключі свого агента: Claude Code — <code>ANTHROPIC_API_KEY</code>, Codex — <code>OPENAI_API_KEY</code>, Gemini CLI й Antigravity CLI — ключі Google, Grok Build CLI — <code>XAI_API_KEY</code>, GitHub Copilot CLI — <code>COPILOT_GITHUB_TOKEN</code>, OpenCode — усі. Токен бота агенту не передається. У пісочниці передається лише мінімальний набір системних змінних і ключі агента.</p></div><div class="en-text ad-lang"><div class="ad-table"><table>
@@ -2318,6 +2345,10 @@ USER_WORKSPACES=1</code></pre><button type="button" class="ap-copy">Copy</button
 <tr>
 <td><code>COPILOT_GITHUB_TOKEN</code></td>
 <td>GitHub Copilot CLI token: a fine-grained PAT with the <strong>Copilot Requests</strong> permission or a token from <code>gh auth token</code>; classic <code>ghp_</code> tokens do not work. Passed only to the Copilot process</td>
+</tr>
+<tr>
+<td><code>COPILOT_PROVIDER_BASE_URL</code>, <code>COPILOT_PROVIDER_TYPE</code>, <code>COPILOT_PROVIDER_API_KEY</code></td>
+<td>your own provider (BYOK) for GitHub Copilot CLI instead of a GitHub subscription: the OpenAI-compatible endpoint, the type (<code>openai</code>) and the key; <code>COPILOT_PROVIDER_BEARER_TOKEN</code> can be used instead of the key. Passed only to the Copilot process</td>
 </tr>
 <tr>
 <td><code>OPENROUTER_API_KEY</code>, <code>GROQ_API_KEY</code>, <code>DEEPSEEK_API_KEY</code>, <code>MISTRAL_API_KEY</code></td>
@@ -2382,6 +2413,14 @@ USER_WORKSPACES=1</code></pre><button type="button" class="ap-copy">Copy</button
 <tr>
 <td><code>AGENT_START_TIMEOUT</code></td>
 <td>how many seconds to wait for the agent to start (120 by default)</td>
+</tr>
+<tr>
+<td><code>ENGINE_VERSION_POLICY</code></td>
+<td><code>warn</code> - do not block an agent with too old or unparsable version but keep it available with a warning in <code>/engine</code>; without the variable such an agent is not offered. An agent newer than the checked version works but is marked with a warning</td>
+</tr>
+<tr>
+<td><code>QWEN_MIN_VERSION</code>, <code>GROK_MIN_VERSION</code>, <code>COPILOT_MIN_VERSION</code>, <code>AGY_MIN_VERSION</code></td>
+<td>the minimum version of one agent instead of the checked one: for example, <code>QWEN_MIN_VERSION=0.29.0</code></td>
 </tr>
 </tbody>
 </table></div>

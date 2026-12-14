@@ -545,7 +545,8 @@ Grok Build CLI connects over ACP and reports its model list itself. AcpGram does
 GitHub Copilot CLI connects over ACP (`copilot --acp --stdio`) and works with both Copilot Free and paid plans.
 
 - Version is checked at startup: `1.0.122+` (`copilot --version`); auto-update is disabled (`COPILOT_AUTO_UPDATE=false`).
-- Authorization: `COPILOT_GITHUB_TOKEN` — a fine-grained PAT with the **Copilot Requests** permission or a token from `gh auth token` (classic `ghp_` tokens do not work). The token is passed only to the Copilot process and stripped from its commands via `--secret-env-vars=COPILOT_GITHUB_TOKEN`.
+- Authorization: `COPILOT_GITHUB_TOKEN` (or `GH_TOKEN` / `GITHUB_TOKEN`) — a fine-grained PAT with the **Copilot Requests** permission or a token from `gh auth token` (classic `ghp_` tokens do not work). The token is passed only to the Copilot process and stripped from its commands via `--secret-env-vars=COPILOT_GITHUB_TOKEN`.
+- **Your own provider (BYOK).** Instead of a GitHub subscription you can connect an OpenAI-compatible API: `COPILOT_PROVIDER_BASE_URL`, `COPILOT_PROVIDER_TYPE=openai` and `COPILOT_PROVIDER_API_KEY` (or `COPILOT_PROVIDER_BEARER_TOKEN`). Only the Copilot process receives the variables, and the GitHub subscription is not needed then.
 - On Copilot Free only the Auto model is available, with a shared account AI credit quota.
 - Sessions and settings are stored separately for each teammate in `homes/<id>/.copilot`.
 - Can be set as the default agent (`DEFAULT_ENGINE=copilot`) or chosen with `/engine`.
@@ -928,6 +929,7 @@ The `.env` file contains the token and keys: do not commit it or send it to anyo
 | `OPENAI_API_KEY` | OpenAI API key for Codex and for OpenAI models in OpenCode |
 | `XAI_API_KEY` | xAI key for Grok Build CLI; not needed if the agent is already authorized through a local `auth.json` |
 | `COPILOT_GITHUB_TOKEN` | GitHub Copilot CLI token: a fine-grained PAT with the **Copilot Requests** permission or a token from `gh auth token`; classic `ghp_` tokens do not work. Passed only to the Copilot process |
+| `COPILOT_PROVIDER_BASE_URL`, `COPILOT_PROVIDER_TYPE`, `COPILOT_PROVIDER_API_KEY` | your own provider (BYOK) for GitHub Copilot CLI instead of a GitHub subscription: the OpenAI-compatible endpoint, the type (`openai`) and the key; `COPILOT_PROVIDER_BEARER_TOKEN` can be used instead of the key. Passed only to the Copilot process |
 | `OPENROUTER_API_KEY`, `GROQ_API_KEY`, `DEEPSEEK_API_KEY`, `MISTRAL_API_KEY` | provider keys for OpenCode: each adds a group of models to `/model`. Other OpenCode providers work too, with their own variables |
 | `GEMINI_COMMAND` | full path to Gemini CLI. Under a service, global npm packages are often not in `PATH` |
 | `CLAUDE_COMMAND` | the Claude Code bridge command (`claude-agent-acp` by default) |
@@ -944,6 +946,8 @@ The `.env` file contains the token and keys: do not commit it or send it to anyo
 | `ACP_MODE`, `CLAUDE_ADMIN_MODE`, `AGY_ADMIN_MODE`, `CODEX_ADMIN_MODE`, `OPENCODE_ADMIN_MODE`, `QWEN_ADMIN_MODE`, `COPILOT_ADMIN_MODE` | the mode of each agent for the administrator (see [access levels](#access-levels)) |
 | `AGENT_ENV_HIDE`, `AGENT_ENV_PASS` | extra environment variables to hide from the agent or, respectively, to pass through (comma-separated lists) |
 | `AGENT_START_TIMEOUT` | how many seconds to wait for the agent to start (120 by default) |
+| `ENGINE_VERSION_POLICY` | `warn` - do not block an agent with too old or unparsable version but keep it available with a warning in `/engine`; without the variable such an agent is not offered. An agent newer than the checked version works but is marked with a warning |
+| `QWEN_MIN_VERSION`, `GROK_MIN_VERSION`, `COPILOT_MIN_VERSION`, `AGY_MIN_VERSION` | the minimum version of one agent instead of the checked one: for example, `QWEN_MIN_VERSION=0.29.0` |
 
 Of the API keys, the agent process gets only the keys of its own agent: Claude Code — `ANTHROPIC_API_KEY`, Codex — `OPENAI_API_KEY`, Gemini CLI and Antigravity CLI — the Google keys, Grok Build CLI — `XAI_API_KEY`, GitHub Copilot CLI — `COPILOT_GITHUB_TOKEN`, OpenCode — all of them. The bot token is not passed to the agent. In the sandbox, only a minimal set of system variables and the agent’s keys are passed.
 

@@ -547,7 +547,8 @@ Grok Build CLI підключається за ACP і сам надсилає с
 GitHub Copilot CLI підключається за ACP (`copilot --acp --stdio`), працює з Copilot Free та платними планами.
 
 - Версія перевіряється під час старту: `1.0.122+` (`copilot --version`); автооновлення вимкнено (`COPILOT_AUTO_UPDATE=false`).
-- Авторизація: `COPILOT_GITHUB_TOKEN` — fine-grained PAT із правом **Copilot Requests** або токен із `gh auth token` (classic `ghp_` не підходить). Токен передається лише процесу Copilot і прихований від його команд прапором `--secret-env-vars=COPILOT_GITHUB_TOKEN`.
+- Авторизація: `COPILOT_GITHUB_TOKEN` (або `GH_TOKEN` / `GITHUB_TOKEN`) — fine-grained PAT із правом **Copilot Requests** або токен із `gh auth token` (classic `ghp_` не підходить). Токен передається лише процесу Copilot і прихований від його команд прапором `--secret-env-vars=COPILOT_GITHUB_TOKEN`.
+- **Власний провайдер (BYOK).** Замість підписки GitHub можна підключити OpenAI-сумісний API: `COPILOT_PROVIDER_BASE_URL`, `COPILOT_PROVIDER_TYPE=openai` і `COPILOT_PROVIDER_API_KEY` (або `COPILOT_PROVIDER_BEARER_TOKEN`). Змінні отримує лише процес Copilot, підписка GitHub тоді не потрібна.
 - На Copilot Free доступна лише модель «Авто» та спільна квота AI-кредитів на акаунт.
 - Сесії й налаштування зберігаються окремо для кожного співробітника в `homes/<id>/.copilot`.
 - Можна задати агентом за замовчуванням (`DEFAULT_ENGINE=copilot`) або обирати через `/engine`.
@@ -930,6 +931,7 @@ sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
 | `OPENAI_API_KEY` | ключ OpenAI API для Codex і моделей OpenAI в OpenCode |
 | `XAI_API_KEY` | ключ xAI для Grok Build CLI; не потрібен, якщо агент уже авторизований через локальний `auth.json` |
 | `COPILOT_GITHUB_TOKEN` | токен GitHub Copilot CLI: fine-grained PAT із правом **Copilot Requests** або токен `gh auth token`; classic `ghp_` не підходить. Передається лише процесу Copilot |
+| `COPILOT_PROVIDER_BASE_URL`, `COPILOT_PROVIDER_TYPE`, `COPILOT_PROVIDER_API_KEY` | власний провайдер (BYOK) для GitHub Copilot CLI замість підписки GitHub: адреса OpenAI-сумісного API, тип (`openai`) і ключ; замість ключа можна `COPILOT_PROVIDER_BEARER_TOKEN`. Передаються лише процесу Copilot |
 | `OPENROUTER_API_KEY`, `GROQ_API_KEY`, `DEEPSEEK_API_KEY`, `MISTRAL_API_KEY` | ключі провайдерів для OpenCode: кожен додає групу моделей у `/model`. Підходять й інші провайдери OpenCode зі своїми змінними |
 | `GEMINI_COMMAND` | повний шлях до Gemini CLI. Під службою глобальні пакети npm часто не в `PATH` |
 | `CLAUDE_COMMAND` | команда моста Claude Code (за замовчуванням `claude-agent-acp`) |
@@ -946,6 +948,8 @@ sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
 | `ACP_MODE`, `CLAUDE_ADMIN_MODE`, `AGY_ADMIN_MODE`, `CODEX_ADMIN_MODE`, `OPENCODE_ADMIN_MODE`, `QWEN_ADMIN_MODE`, `COPILOT_ADMIN_MODE` | режим кожного агента для адміністратора (див. [рівні доступу](#access-levels)) |
 | `AGENT_ENV_HIDE`, `AGENT_ENV_PASS` | додаткові змінні оточення, які відповідно приховати від агента або передати йому (списки через кому) |
 | `AGENT_START_TIMEOUT` | скільки секунд чекати запуску агента (за замовчуванням 120) |
+| `ENGINE_VERSION_POLICY` | `warn` — не блокувати рушій із надто старою або нерозпізнаною версією, а лишити його доступним із попередженням у `/engine`; без змінної такий рушій не пропонується. Рушій новіший за перевірену версію працює, але позначається попередженням |
+| `QWEN_MIN_VERSION`, `GROK_MIN_VERSION`, `COPILOT_MIN_VERSION`, `AGY_MIN_VERSION` | мінімальна версія конкретного рушія замість перевіреної: наприклад, `QWEN_MIN_VERSION=0.29.0` |
 
 Процес агента отримує з ключів API лише ключі свого агента: Claude Code — `ANTHROPIC_API_KEY`, Codex — `OPENAI_API_KEY`, Gemini CLI й Antigravity CLI — ключі Google, Grok Build CLI — `XAI_API_KEY`, GitHub Copilot CLI — `COPILOT_GITHUB_TOKEN`, OpenCode — усі. Токен бота агенту не передається. У пісочниці передається лише мінімальний набір системних змінних і ключі агента.
 
