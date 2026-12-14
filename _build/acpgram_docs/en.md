@@ -778,6 +778,8 @@ At the “Full” level, Gemini CLI and Antigravity CLI edit files without confi
 
 In Qwen Code, “Read-only” denies writes and hides exit-plan options `proceed_always`, `proceed_once` and `restore_previous`: only cancellation remains.
 
+A separate level — **“App user”** (`app`) — exists only while `APP_PROJECT` is set. For the agent such a user works as at the “Full” level, but writing is limited to the application folders, permission prompts are not shown, and changes outside those folders are reverted by the guard. See [application mode](#app-mode).
+
 The administrator’s mode can be changed in `.env`: `ACP_MODE`, `CLAUDE_ADMIN_MODE`, `AGY_ADMIN_MODE`, `CODEX_ADMIN_MODE`, `OPENCODE_ADMIN_MODE`, `QWEN_ADMIN_MODE`, `COPILOT_ADMIN_MODE` (`plan`, `agent` or `autopilot`). Grok has no separate variable.
 
 > Give the “Full” level only to people you trust. Without the [sandbox](#sandbox), the agent runs with the rights of the bot’s account and can change files outside the project.
@@ -802,6 +804,8 @@ The `/active` command shows the active sessions and buttons to end them.
 
 The `/usage` command shows the administrator the requests, tokens and cost for each teammate over 24 hours, 7 and 30 days.
 
+For app users the same numbers are shown against the limits: how many requests, tokens and money are left before the [limit](#app-limits).
+
 {{shot: usage | The /usage screen: requests and tokens by teammate, period buttons}}
 
 ### Bot settings: /settings {#settings}
@@ -811,6 +815,7 @@ The `/settings` command lets the administrator edit `.env` settings directly fro
 - Changed categories and parameters are marked with `•`; all unapplied edits can be undone in one tap (restoring `.env` from backup).
 - To apply changes, the bot restarts itself immediately or once all active agents finish (requires running as a service with `ACPGRAM_SERVICE=1`, set by `acpgram service install`).
 - If the bot fails to start twice after a restart, the previous `.env` is restored automatically and the administrator is notified.
+- The “🧩 Application” section sets the application folder (`APP_PROJECT`), reloads `.acpgram/app.json` and turns application mode off without restarting the bot; it also shows config errors, the guard status and warnings (see [application mode](#app-mode)).
 
 ### Teammate project folders {#workspaces}
 
