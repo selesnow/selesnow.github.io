@@ -572,6 +572,8 @@ Agent output is limited: one output line is up to 32 MB, and the final answer is
 
 Only files from the project folder and from the bot’s outgoing files folder are sent. Files with secrets (`.env`, keys, the bot’s database and logs, the `.git` folder) are not sent to the chat.
 
+Before sending, the bot checks the file for secrets in a separate thread: unpacking large `xlsx` and `zip` files does not stall the bot, and a file changed after the check is not sent (its SHA-256 fingerprint is compared). The type is detected by content, not by extension: `zip` (`xlsx`, `docx`), `tar` and `gzip` (including `.rds`) are unpacked, and everything else is searched as UTF-8 and UTF-16 text. If a file cannot be checked — nesting deeper than two levels, an entry over 20 MB, an encrypted archive, `7z`, `xz`, `bzip2`, `rar` or `zstd` — it is not sent. Compressed streams inside PDFs and data a skill exports to Google Sheets around the bot are not checked.
+
 ### Project files and secrets: /files {#files-project}
 
 Everything you write to the bot or send it as a file goes to the agent, and therefore into a model request. That is not suitable for passwords, tokens and keys. The `/files` command puts a file straight into the project folder, bypassing the agent.
@@ -905,6 +907,7 @@ The `.env` file contains the token and keys: do not commit it or send it to anyo
 | `ALLOWED_USER_ID` | the numeric Telegram ID of the main administrator. Required |
 | `DEFAULT_ENGINE` | the default agent: `gemini`, `claude`, `agy`, `codex`, `opencode`, `qwen` or `copilot`. If it is not installed, the bot does not start. Grok cannot be set here — select it with `/engine` |
 | `API_KEY_PROXY` | `1` enables a local API-key proxy: the agent receives a short-lived token and the real key stays in the bot process. Supported: `gemini`, `claude`, `agy`, `codex` and `qwen`; `grok`, `opencode` and `copilot` are unavailable when the proxy is on. The bot does not start without a running proxy |
+| `SECRET_MASK` | `all` - hide secret values (from `.env`, `.Renviron` and environment variables with secret names) in agent replies not only for app users but also for developers and the administrator. Off by default; see [secret protection](#app-secrets) |
 | `DEFAULT_LANG` | the bot language when the user’s Telegram language is not Russian, Ukrainian or English: `en` (default), `ru` or `uk` |
 | `ACPGRAM_LANG` | the language of the `acpgram` commands in the terminal: `ru`, `uk` or `en`. Usually not needed: the language is taken from the system |
 | `ACPGRAM_HOME` | the data folder when installed through npm (`~/.acpgram` by default) |
@@ -943,6 +946,7 @@ Of the API keys, the agent process gets only the keys of its own agent: Claude C
 
 | Variable | Description |
 |---|---|
+| `APP_PROJECT` | the application folder: turns on [application mode](#app-mode). Changed in `/settings` → “Application” without a restart |
 | `PROJECTS_ROOT` | the projects root: the agent chooses a working folder only inside it. Without it — any folder on the machine |
 | `USER_WORKSPACES` | `1` — default mode: each teammate has a folder of their own, `<root>/<Telegram ID>`. Requires `PROJECTS_ROOT`. The teammate card can override it: the whole root, a folder by ID or any folder inside the root |
 | `AGENT_SANDBOX` | `bwrap` — the agent sandbox (Linux only, needs the `bubblewrap` package) |
@@ -994,6 +998,9 @@ Of the API keys, the agent process gets only the keys of its own agent: Claude C
 - **The bot names unsafe combinations itself.** It tells the administrator once in the chat when teammates have no sandbox, when the administrator works without one in a shared folder, or when `.env` is readable by local user groups on Windows.
 - **The data folder is protected.** On Linux and macOS, the data folder and the database are created with restricted permissions; on Windows, the wizard removes broad permissions from `.env` and `data`.
 
+
+- **Masking.** App users always get secret values hidden, and for developers and the administrator it is turned on by `SECRET_MASK=all`: the reply, the work log, errors, buttons and history show the “secret hidden” marker instead of the value.
+- **File checks.** Before a file goes to the chat it is checked for secrets, inside archives too; a file that cannot be checked is not sent (see [files from the agent](#files-from-agent)).
 ### Secrets {#security-secrets}
 
 - Put passwords and keys into the project through [/files](#files-project): that way they do not get into a model request.
@@ -1127,9 +1134,113 @@ Create an issue on [GitHub](https://github.com/selesnow/acpgram/issues): specify
 
 ## Application mode {#app-mode}
 
-Run AcpGram as a Telegram wrapper around a ready-made coding-agent project (`AGENTS.md`, skills, MCP) for teammates who do not develop. Enabled only when `APP_PROJECT` is set in `.env` (or via `/settings` → **Application**); without it, everything works as before.
+The second way to use AcpGram is **a wrapper around a coding agent for people who do not develop**. A developer builds the agent project: its own `AGENTS.md`, skills with scripts and subagents, MCP servers with access to company data. Teammates ask in plain words (“export this client’s sales for the month to a spreadsheet”) instead of going to the team. The main scenario — an AI development environment in Telegram — stays the same: the mode is switched on only by `APP_PROJECT`, and without it the bot works as before. One installation serves one application: several applications mean several installations, each with its own data folder, `.env` and service.
 
-- **Config (`.acpgram/app.json`):** sets the application `name`, optional `welcome` file, `writable` folders (e.g. `["work/"]`), `engines` policy (`fixed` or `choice`, allowed engines, models, and `shared`/`personal`/`both` sign-in), and `ui` (`showSteps`, `showTokens`, `showModel`).
-- **App user level (`app`):** reduced command set (hides `/files`, `/git`, `/project`; shows `/engine`, `/model`, `/login` only when allowed), pinned project directory, no permission prompts, and fail-closed access if the config is invalid.
-- **Git guard:** snapshots the repository before and after each turn, reverts changes outside `writable`, quarantines modified files in `data/app-guard/`, and notifies the administrator. Protects against agent mistakes, not intentional bypasses via shell (use OS permissions or the Linux sandbox for strict isolation).
-- **Identity variables (`ACPGRAM_*`):** `ACPGRAM_USER_ID`, `ACPGRAM_USERNAME`, `ACPGRAM_FIRST_NAME`, `ACPGRAM_ROLE`, `ACPGRAM_LEVEL`, `ACPGRAM_LANG` are passed as context hints for skills (not for access control, as shell commands can override them).
+### Setting it up {#app-setup}
+
+1. Prepare the application project: `AGENTS.md`, skills, MCP servers. The folder must be a git repository with at least one commit — the [git guard](#app-guard) works from it.
+2. Create `.acpgram/app.json` — the application settings file (see [application config](#app-config)).
+3. Set the folder: `APP_PROJECT=<path>` in `.env`, or `/settings` → **Application** → “Set the application folder”. It applies without a restart; the folder must not lie inside the bot’s data and must not contain it.
+4. Give access: the “App user” level appears in `/invite`, in access requests and in the `/users` card. The level exists only while `APP_PROJECT` is set.
+
+### Application config {#app-config}
+
+The application settings live in `.acpgram/app.json` in the application folder:
+
+```json
+{
+  "name": "Analytics on demand",
+  "welcome": "welcome.md",
+  "engines": {
+    "mode": "choice",
+    "default": "opencode",
+    "allowed": {
+      "opencode": { "auth": "shared",   "models": { "mode": "fixed", "value": "provider/model" } },
+      "claude":   { "auth": "personal", "models": { "mode": "any" } }
+    }
+  },
+  "ui": { "showSteps": true, "showTokens": false, "showModel": false },
+  "writable": ["work/", "output/"]
+}
+```
+
+| Field | Meaning |
+|---|---|
+| `name` | the application name: shown in `/start` and in messages instead of server paths |
+| `welcome` | the welcome file (path from the application folder, up to 8 KB) for `/start` |
+| `engines.mode` | `fixed` — one agent, the user does not choose; `choice` — the user picks from a list |
+| `engines.default` | the default agent (always granted) |
+| `engines.allowed.<agent>.auth` | sign-in: `shared` — the server account, `personal` — each user’s own account, `both` — shared by default, personal enabled in the teammate card |
+| `engines.allowed.<agent>.models` | models: `{"mode": "fixed", "value": …}` — one, `{"mode": "list", "values": […]}` — a list, `{"mode": "any"}` — any model of the agent |
+| `ui.showSteps`, `ui.showTokens`, `ui.showModel` | the work log (on by default), tokens and cost, model and sign-in type in the reply (hidden by default) |
+| `writable` | project folders the agent may write to; without them the project is closed for writing entirely |
+| `secrets` | `{"files": [...], "minLength": 8}`: extra files with secrets (relative paths, absolute paths, `~`, for example `.Renviron`) and the minimum value length to mask |
+| `userFolders` | `true` — a personal folder for every user: `folder/<user id>/` |
+| `retentionDays` | how long files stay in personal folders, 30 days by default |
+| `limits` | common limits for users: `requestsPerHour`, `requestsPerDay`, `tokensPerDay`, `costPerDayUsd`, `turnMinutes`; every field is optional |
+
+The `quickPrompts`, `schedule` and `feedback` fields are parsed but do not work yet: later stages turn them on.
+
+### What an app user sees {#app-user}
+
+- `/start`, `/help`, `/new`, `/stop`, `/close`, `/sessions`, `/topics`, `/language` and `/keyboard` are always available. Topics and returning to past dialogs work as usual.
+- `/engine` and `/model` appear only when the application offers a choice of agent or model; `/login` — only when an agent has personal sign-in.
+- `/project`, `/files`, `/git` and administrator commands are closed: they are missing from the Telegram menu and the `/start` buttons, and typing them gets “command unavailable”.
+- The project is pinned to the application and server paths are hidden: the application name is shown instead. The work log stays; tokens, cost and model are hidden by `ui`.
+- No permission prompts: the agent works as at the [“Full” level](#access-levels), and writing is limited to the `writable` folders.
+
+### Rights and project protection {#app-guard}
+
+The rights of an app user are the intersection of the `app.json` policy and what the `/users` card grants: the application sets the frame, and the administrator can narrow it for one person but cannot widen it beyond it.
+
+An app user cannot judge a command like `Rscript -e …`, so permission prompts are not shown to them. What the application skills do is allowed, and file writing is limited to `writable`: an edit without a known path, or outside those folders, is rejected.
+
+- **OpenCode** gets path-based rights: edits only in `writable`, commands and network allowed, leaving the project folder closed.
+- **Git guard.** The bot compares the project state before and after each turn and reverts everything that changed outside `writable`: modified and deleted files come back, extra new files are removed. The revert goes back to the state *before the turn*, so the developer’s uncommitted edits are kept. Before a revert the agent’s version is copied to the `data/app-guard/` quarantine, the user gets a short message, and the administrator gets the file list, the request and the quarantine path. The guard notices tampered repository settings, a moved `HEAD`, the `assume-unchanged` / `skip-worktree` flags and edits to `.git/info/exclude` and `.git/hooks`.
+- **Personal-folder guard.** The git guard does not see files inside `writable` and folders from `.gitignore`, so after a turn the bot compares the list of files in personal folders: new files in other people’s personal folders are removed (with a copy in quarantine), and edits and deletions elsewhere in `writable` are reported to the administrator. Folders of people whose turns ran at the same time count as their own.
+- **What the protection does not do.** It saves you from agent mistakes, not from a deliberate bypass through the shell: strict isolation comes from OS permissions and the [sandbox](#sandbox). Agents other than OpenCode have no folder protection of their own — `/settings` → “Application” shows that warning.
+- **Failure means closed access.** If `APP_PROJECT` is removed or `app.json` fails validation, app users are not admitted and see “the application is temporarily unavailable” (their records stay), and the administrator gets a warning with the reason.
+
+### Secret protection {#app-secrets}
+
+Masking is always on for app users: values from the application `.env` and `.Renviron` and from the `secrets.files` files, and from the bot’s `.env` and the environment only variables with secret names (`*_TOKEN`, `*_SECRET`, `*_PASSWORD`, `*_PWD`, `*_PAT`, `*_KEY`), are replaced with the “secret hidden” marker in the user’s language. The marker works in the live draft, the reply, the work log, errors, buttons, topic names and the database. The original, URL-encoded and JSON-escaped form of a value is searched, and the start of a token in the stream is hidden temporarily.
+
+Files with secrets are not sent: before `[[send:]]` the bot checks the file in a separate thread, see [files from the agent](#files-from-agent).
+
+For developers and the administrator masking is turned on by `SECRET_MASK=all`. The administrator gets one notice per turn with the variable name and never its value.
+
+Masking does not catch re-encoded values (base64, for example), compressed streams inside PDFs, or data a skill exports to Google Sheets around the bot. For credentials an MCP server that keeps them itself is the better choice: the secret then stays out of the project and out of the agent’s environment.
+
+### Personal folders {#app-folders}
+
+`userFolders: true` turns every folder in `writable` into a personal one: `folder/<user id>/`, created by the bot before a turn. Writing is allowed only to your own folder: permission decisions and OpenCode rights are counted per personal folder, and a file from someone else’s folder is not sent through `[[send:]]`. The agent gets the `ACPGRAM_WORKDIR` variable with the personal folder path.
+
+Files older than `retentionDays` (30 days by default) are deleted once a day; subfolders with ids the bot does not know are left alone.
+
+Without the OS sandbox, reading other people’s folders through the agent’s shell is not closed.
+
+### Limits {#app-limits}
+
+`limits` in `app.json` sets common limits for app users: requests per hour and per day, tokens and cost per day (sliding windows) and the maximum turn duration `turnMinutes`. Above a limit the request is refused with the time the limit frees up, and the administrator gets one notice per day per person. In the `/users` card → “⏱ Limits” a person’s limits can be widened (×2, ×5) or removed, and [/usage](#usage) shows consumption against them. Agents without tokens and cost only have the request counter.
+
+If a turn does not fit into `turnMinutes`, the agent is stopped — otherwise one request would hold a slot forever.
+
+### Audit log {#app-audit}
+
+The `/users` card → “📜 Log” shows a user’s requests page by page and a request card: steps, commands, permission decisions and events — file sent or blocked, secret hidden, guard revert, limit refusal, timeout, rejected action. The “📄 Export” button sends a request or a whole session as a Markdown file.
+
+The log is read-only and available to the administrator only; it is kept according to `HISTORY_KEEP_DAYS`.
+
+### Identity for skills {#app-identity}
+
+The bot passes variables with the user’s details to the agent and into the sandbox:
+
+| Variable | Value |
+|---|---|
+| `ACPGRAM_USER_ID` | Telegram ID |
+| `ACPGRAM_USERNAME`, `ACPGRAM_FIRST_NAME` | Telegram username and first name (may be empty) |
+| `ACPGRAM_ROLE` | `admin`, `developer` or `app` |
+| `ACPGRAM_LEVEL` | access level (`read`, `normal`, `full`, `app`; `admin` for the administrator) |
+| `ACPGRAM_LANG` | interface language (`en`, `ru`, `uk`) |
+
+**This is a hint for skills, not access control:** the agent has a shell and can override the variables in a child command. Do not check data access by them — access control needs a separate MCP server that receives the identity from the bot directly.
