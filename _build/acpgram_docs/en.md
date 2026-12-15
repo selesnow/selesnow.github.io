@@ -988,6 +988,9 @@ Of the API keys, the agent process gets only the keys of its own agent: Claude C
 | `UPLOADS_QUOTA_MB` | quota for the uploads folder in MB; `0` (default) means no quota |
 | `TURN_IDLE_MINUTES` | stop a request when the agent sends no updates for this many minutes; `0` (default) disables the timer |
 | `HISTORY_KEEP_DAYS` | delete request history and closed sessions older than this many days; `0` (default) keeps everything |
+| `SCHEDULE_USERS` | subscriptions for developers: `off` (default), `admin` — administrator only, `all` — all employees; see [subscriptions](#app-schedule) |
+| `SCHEDULE_CONCURRENCY` | how many subscriptions may run at the same time (2 by default) |
+| `SCHEDULE_DAILY_MAX` | cap of subscription runs per day for the whole bot (200 by default) |
 | `LOGS_KEEP` | delete `data/debug.log.N` archives older than this many days; `0` (default) keeps everything |
 | `WIDGETS` | `1` — show `/model` and `/sessions` as Telegram widgets. Off by default: Telegram does not accept widgets from regular bots yet |
 | `ANIMATED_ICONS` | `0` — regular emoji instead of animated icons in the draft |
@@ -1057,6 +1060,7 @@ How to report a vulnerability is described in the [security policy](https://gith
 | `/stop` | everyone | stop the running request |
 | `/close`, `/exit` | everyone | close the session and unload the agent process |
 | `/topics` | everyone | dialogs mode (“Dialogs” or “One chat”); for the administrator — also bot topic, sidebar and group settings |
+| `/schedule` | app users (if `schedule.enabled`), developers too with `SCHEDULE_USERS` | subscriptions: list, run now, pause, history, delete; the administrator sees everyone's subscriptions |
 | `/language` | everyone | interface language |
 | `/keyboard` | everyone | show the button menu if the keyboard is hidden |
 | `/help` | everyone | a short guide to commands and buttons |
@@ -1187,8 +1191,13 @@ The application settings live in `.acpgram/app.json` in the application folder:
 | `userFolders` | `true` — a personal folder for every user: `folder/<user id>/` |
 | `retentionDays` | how long files stay in personal folders, 30 days by default |
 | `limits` | common limits for users: `requestsPerHour`, `requestsPerDay`, `tokensPerDay`, `costPerDayUsd`, `turnMinutes`; every field is optional |
+| `schedule.enabled` | `true` — app users get subscriptions (`/schedule`), `false` by default |
+| `schedule.maxPerUser` | how many subscriptions one user may have, 5 by default |
+| `schedule.timezone` | time zone of the schedules (IANA, for example `Europe/Kyiv`); the server time zone if omitted |
+| `schedule.minIntervalMinutes` | how often a subscription may run (at most once per N minutes), 60 by default |
+| `schedule.catchUpHours` | if the bot was stopped, a missed run not older than N hours runs once; an older one is marked "missed" (12 by default, `0` — do not catch up) |
 
-The `quickPrompts`, `schedule` and `feedback` fields are parsed but do not work yet: later stages turn them on.
+The `quickPrompts` and `feedback` fields are parsed but do not work yet: later stages turn them on.
 
 ### What an app user sees {#app-user}
 
@@ -1239,6 +1248,24 @@ If a turn does not fit into `turnMinutes`, the agent is stopped — otherwise on
 The `/users` card → “📜 Log” shows a user’s requests page by page and a request card: steps, commands, permission decisions and events — file sent or blocked, secret hidden, guard revert, limit refusal, timeout, rejected action. The “📄 Export” button sends a request or a whole session as a Markdown file.
 
 The log is read-only and available to the administrator only; it is kept according to `HISTORY_KEEP_DAYS`.
+
+### Subscriptions {#app-schedule}
+
+When `schedule.enabled` is on in `app.json`, a user can ask the agent to do something regularly: "send me the sales summary every weekday at 9:00".
+
+1. The agent never creates a subscription itself: it puts the marker `[[schedule: <cron> | <title> | <prompt>]]` in the reply and the bot shows a **card**: the title, the schedule in words with the time zone, the next run and the full text of the prompt (what will actually be run). Buttons: "✅ Save", "✏️ Change" (the next message goes to the agent as a request to send a corrected marker) and "Cancel". The card is stored in the database, so its buttons keep working after a bot restart.
+2. On save the bot checks rights, the schedule, `minIntervalMinutes` and `maxPerUser` again, creates the topic "⏰ Title" (with topics off, results arrive in the general chat with a heading) and sends a link to it.
+3. The scheduler checks subscriptions every 30 seconds and runs due ones **through the same turn as a regular message**: secret masking, the git guard, limits and budget, file checks and the audit log all apply with no separate code. A run opens with the message "⏰ Subscription «…» · run DD.MM HH:MM"; every run starts a new session (the context does not grow), while follow-up questions in the topic continue the session of the last run. The prompt must be self-contained: the agent does not remember earlier conversation at run time.
+4. Runs count toward the user's limits like regular requests. An exhausted limit or daily budget skips the run (status "limit") with a short message. A topic busy with the user's own turn is retried in 2 minutes; no free agent slot — up to three retries every 5 minutes.
+5. On an error there is one retry after 10 minutes; after three failed runs in a row the subscription is paused and both the user and the administrator get the reason (the error text is masked). Subscriptions of a user who lost access stay paused and can be resumed when access returns.
+6. If the bot was stopped, a missed run not older than `catchUpHours` runs once on start; an older one gets a "missed" mark in the history. Changing `schedule.timezone` recalculates the next runs. Runs interrupted by a stop are marked with the error "restart" and repeated.
+7. Deleting the subscription's topic deletes the subscription too (the bot notices at the next run).
+
+`/schedule`: the list of subscriptions, a card (next run, status, last run, prompt text), "▶️ Run now", "⏸ Pause" / "▶️ Resume", "📜 History" (the last 10 runs with status and reason) and "🗑 Delete" with a confirmation. The administrator sees the subscriptions of all users and can pause and delete them; the `/users` card of an app user has a "⏰ Subscriptions" button. Creating, pausing, running and deleting are written to the audit log.
+
+Safeguards: a bot-wide cap of `SCHEDULE_DAILY_MAX` runs per day (200 by default), at most `SCHEDULE_CONCURRENCY` runs at the same time (2 by default), one due time can never run twice, and the run history is kept for `HISTORY_KEEP_DAYS`.
+
+**Subscriptions for developers.** The `SCHEDULE_USERS` setting (`/settings` → "Access" or `.env`): `off` (default) — disabled, `admin` — administrator only, `all` — every teammate. The mechanism is the same; a developer's subscription runs in the project of its topic with the developer's access level (developers have no git guard, as usual), the server time zone applies, and the limits are 5 subscriptions and at most one run per hour.
 
 ### Identity for skills {#app-identity}
 
