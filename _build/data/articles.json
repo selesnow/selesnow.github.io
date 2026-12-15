@@ -1,5 +1,20 @@
 [
  {
+  "i": 151,
+  "title": "Как работать с кодинг агентами (Claude Code, Codex, Gemini CLI, Antigravitu CLI) через Telegram",
+  "src": "proglib",
+  "y": 2026,
+  "m": 11,
+  "url": "https://proglib.io/p/kak-rabotat-s-koding-agentami-claude-code-codex-gemini-cli-antigravitu-cli-cherez-telegram-2026-11-12",
+  "img": "https://media.proglib.io/article-preview/2026/11/07/2b96916dee65d1238d8573574d5a837e.jpg",
+  "desc": "Последние месяцы я всё чаще работаю с ИИ-агентами для кодинга: Gemini CLI, Claude Code, Codex и Antigravity. Они невероятно хороши в решении сложных задач, но у них есть одно фундаментальное неудобство — они привязаны к терминалу.",
+  "via": "",
+  "topics": [
+   "ai",
+   "bot"
+  ]
+ },
+ {
   "i": 150,
   "title": "I Put My Coding Agents in Telegram, and Now I Can Leave My Desk",
   "src": "Medium",
