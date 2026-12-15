@@ -196,6 +196,25 @@ On Windows, the service needs the **password** of your account: the agents are s
 
 `acpgram service stop` stops the service without removing it: after a reboot it starts again. The service log is `data/service.log` in the bot’s data folder (on Linux also `journalctl --user -u acpgram -f`).
 
+### Several bots on one server {#multi}
+
+You need this when one server hosts several applications (one installation serves one application) or a working and a test bot. An **instance** is one bot: its own Telegram token, its own data folder (`.env`, `data/`: database, outgoing files, logs, personal sign-ins) and its own service. The code is installed once; instances differ only by the data folder.
+
+```sh
+acpgram --home C:\bots\sales setup
+acpgram --instance sales service install
+acpgram --instance sales service restart
+acpgram instances
+```
+
+- **Instance name.** `ACPGRAM_INSTANCE` in `.env` (a–z, 0–9, hyphen, up to 32 characters). The service is named `acpgram-<name>` and shown as “AcpGram (<name>)”. Without a name it is the default instance, as before. The setup wizard asks for the name itself when another instance or the `acpgram` service already exists.
+- **Choosing an instance.** `--home <folder>` selects by data folder, `--instance <name>` by the list of instances; the flag can go anywhere in the command, both at once are not allowed. The service remembers its own folder, so the folder you run the command from does not matter.
+- **The list of instances.** `acpgram instances` shows each bot’s folder, its service and whether it is running. The list is stored in `~/.acpgram/instances.json` (no tokens, only a short hash to spot a repeated token) and is shared by one OS account.
+- **One token — one bot.** Two bots with the same token cannot work: Telegram answers `409 Conflict`. The bot writes about it to the log and tells the administrator once, then retries with growing pauses (30 s to 5 min). `acpgram instances` and the wizard warn about a repeated token in advance.
+- **One application project — one bot.** A project in `APP_PROJECT` is held by a lock in its `.git` folder. While another running bot owns the project, the application is not ready and the administrator sees the reason; after the other bot stops, press “Reload config”.
+- **Limits add up.** `MAX_AGENTS` and the other limits apply to each instance separately; the server load is their sum (with several instances, `/settings` reminds you of this). One agent takes about 300–600 MB of RAM; leave about 2 GB for the system. Total `MAX_AGENTS` across all instances: 4 GB of RAM — 3–6, 8 GB — 10–20, 16 GB — 23–45, 32 GB — 50–100.
+- **What is shared.** The shared agent sign-in in the OS account home folder (`~/.claude`, `~/.codex`, `~/.gemini`) is common to all bots of that account. For different accounts use personal sign-in or run the services under different OS accounts. Docker is an alternative: one container per bot.
+
 ### Updating {#update}
 
 If you installed with the installer:
@@ -917,6 +936,7 @@ The `.env` file contains the token and keys: do not commit it or send it to anyo
 | `DEFAULT_LANG` | the bot language when the user’s Telegram language is not Russian, Ukrainian or English: `en` (default), `ru` or `uk` |
 | `ACPGRAM_LANG` | the language of the `acpgram` commands in the terminal: `ru`, `uk` or `en`. Usually not needed: the language is taken from the system |
 | `ACPGRAM_HOME` | the data folder when installed through npm (`~/.acpgram` by default) |
+| `ACPGRAM_INSTANCE` | the instance name when several bots run on one server (a–z, 0–9, hyphen, up to 32): the service is called `acpgram-<name>`. See [several bots on one server](#multi) |
 | `NSSM_PATH` | full path to `nssm.exe` (Windows only): needed to install and restart the service when NSSM is not in `PATH`; otherwise the bot looks for a private `bin\nssm.exe` and `PATH` |
 
 ### Agents and keys {#env-engines}
@@ -1117,7 +1137,7 @@ If you cannot change this setting, add `.cmd` to the commands: `npm.cmd install 
 
 **The bot does not answer.** Check the service: `acpgram service status`, then the log. Make sure the machine is on and not asleep.
 
-**A `Conflict` error in the log.** Two instances of the bot are running with the same token, for example an old service and a new installation. Stop the extra one.
+**A `Conflict` error in the log.** Two instances of the bot are running with the same token, for example an old service and a new installation. Stop the extra one. If these are two bots on one server, give each its own token from @BotFather (see [several bots on one server](#multi)): the bot tells the administrator about the conflict once and retries by itself.
 
 **An agent is marked “⚠️ sign-in needed”.** The agent starts but is not authorized. Sign in to it in the terminal under the same account the bot runs under, or add an API key to `.env`.
 
@@ -1149,7 +1169,7 @@ Create an issue on [GitHub](https://github.com/selesnow/acpgram/issues): specify
 
 ## Application mode {#app-mode}
 
-The second way to use AcpGram is **a wrapper around a coding agent for people who do not develop**. A developer builds the agent project: its own `AGENTS.md`, skills with scripts and subagents, MCP servers with access to company data. Teammates ask in plain words (“export this client’s sales for the month to a spreadsheet”) instead of going to the team. The main scenario — an AI development environment in Telegram — stays the same: the mode is switched on only by `APP_PROJECT`, and without it the bot works as before. One installation serves one application: several applications mean several installations, each with its own data folder, `.env` and service.
+The second way to use AcpGram is **a wrapper around a coding agent for people who do not develop**. A developer builds the agent project: its own `AGENTS.md`, skills with scripts and subagents, MCP servers with access to company data. Teammates ask in plain words (“export this client’s sales for the month to a spreadsheet”) instead of going to the team. The main scenario — an AI development environment in Telegram — stays the same: the mode is switched on only by `APP_PROJECT`, and without it the bot works as before. One installation serves one application: several applications mean several instances on one server, each with its own data folder, `.env` and service (see [several bots on one server](#multi)).
 
 ### Setting it up {#app-setup}
 
