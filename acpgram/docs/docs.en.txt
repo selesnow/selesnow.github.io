@@ -991,6 +991,8 @@ How to report a vulnerability is described in the [security policy](https://gith
 | `/close`, `/exit` | everyone | close the session and unload the agent process |
 | `/topics` | everyone | dialogs mode (“Dialogs” or “One chat”); for the administrator — also bot topic, sidebar and group settings |
 | `/schedule` | app users (if `schedule.enabled`), developers too with `SCHEDULE_USERS` | subscriptions: list, run now, pause, history, delete; the administrator sees everyone's subscriptions |
+| `/profile` | everyone | app user profile: email, time zone and language |
+| `/support` | app users | “call a human”: the question and the last messages of the dialog go to the application developers |
 | `/language` | everyone | interface language |
 | `/keyboard` | everyone | show the button menu if the keyboard is hidden |
 | `/help` | everyone | a short guide to commands and buttons |
@@ -1126,12 +1128,18 @@ The application settings live in `.acpgram/app.json` in the application folder:
 | `schedule.timezone` | time zone of the schedules (IANA, for example `Europe/Kyiv`); the server time zone if omitted |
 | `schedule.minIntervalMinutes` | how often a subscription may run (at most once per N minutes), 60 by default |
 | `schedule.catchUpHours` | if the bot was stopped, a missed run not older than N hours runs once; an older one is marked "missed" (12 by default, `0` — do not catch up) |
-
-The `quickPrompts` and `feedback` fields are parsed but do not work yet: later stages turn them on.
+| `quickPrompts` | quick requests: up to 12 items, a string or `{"text": …, "label": …}`; the text and label may be translations `{"ru": …, "en": …, "uk": …}`; `{field}` in the text makes the bot ask for the value before sending |
+| `profile.emailRequired` | `true` — the first request without an email does not reach the agent: the bot asks for the address and runs the request after it is entered; `false` by default |
+| `profile.emailDomains` | allowed email domains (for example `["company.com"]`); empty — any |
+| `feedback.chat` | where the bot sends 👍/👎 ratings — a chat id or `@channel`; without it — to the main administrator (the format is checked when the application connects) |
+| `feedback.escalate` | where "Call a human" requests go; without it — to `feedback.chat`, without both — to the administrator |
+| `hygiene.contextPct` | at what context fill level (%) to suggest a new topic, 80 by default |
+| `hygiene.idleHours` | after how many idle hours to suggest a new topic, 24 by default |
 
 ### What an app user sees {#app-user}
 
-- `/start`, `/help`, `/new`, `/stop`, `/close`, `/sessions`, `/topics`, `/language` and `/keyboard` are always available. Topics and returning to past dialogs work as usual.
+- `/start`, `/help`, `/new`, `/stop`, `/close`, `/sessions`, `/topics`, `/profile`, `/support`, `/language` and `/keyboard` are always available. Topics and returning to past dialogs work as usual.
+- Under the greeting in `/start` and in every new topic the bot may show quick request buttons from `app.json`; under an answer — 👍/👎 rating buttons (see [quick requests](#app-quick), [ratings](#app-feedback)).
 - `/engine` and `/model` appear only when the application offers a choice of agent or model; `/login` — only when an agent has personal sign-in.
 - `/project`, `/files`, `/git` and administrator commands are closed: they are missing from the Telegram menu and the `/start` buttons, and typing them gets “command unavailable”.
 - The project is pinned to the application and server paths are hidden: the application name is shown instead. The work log stays; tokens, cost and model are hidden by `ui`.
@@ -1197,6 +1205,40 @@ Safeguards: a bot-wide cap of `SCHEDULE_DAILY_MAX` runs per day (200 by default)
 
 **Subscriptions for developers.** The `SCHEDULE_USERS` setting (`/settings` → "Access" or `.env`): `off` (default) — disabled, `admin` — administrator only, `all` — every teammate. The mechanism is the same; a developer's subscription runs in the project of its topic with the developer's access level (developers have no git guard, as usual), the server time zone applies, and the limits are 5 subscriptions and at most one run per hour.
 
+### Quick requests {#app-quick}
+
+The application author lists ready-made requests in `quickPrompts` (up to 12), and the bot shows them as buttons, two per row: under the greeting in `/start` and in every new topic. A tap sends the request to the agent as a regular message — with all protections, limits and the audit log.
+
+If the request text contains `{field}`, the bot first asks for the value, one field at a time; any command cancels the input and returns to normal work. The text and the button label can be given in Russian, English and Ukrainian: the bot shows the user’s language, then English, then the first one given.
+
+The list can be edited on the fly: buttons store a short hash of the list, so after editing `app.json` old buttons answer that the list has been updated and show the new ones.
+
+### Profile {#app-profile}
+
+`/profile` — the app user’s email, time zone and language (the language is still shared with `/language`). The profile is stored apart from access: revoking access does not delete it, and an administrator without a row in `/users` can fill it in too.
+
+- **Email** is checked by form (up to 254 characters) and by the domains in `profile.emailDomains`. The message with the address is deleted from the chat after saving, the address is shown masked in messages, and it is not written to the audit log. The administrator sees the address in the `/users` card and can set or clear it for the person.
+- **Time zone** — buttons (the server zone and common ones) or typing an IANA zone. After a change the bot offers to convert existing subscriptions to the new zone.
+- **The agent receives** `ACPGRAM_EMAIL` and `ACPGRAM_TZ` (into the sandbox too). After saving, the user’s free agent is restarted and a busy dialog is restarted before the next turn, so the new values are seen at once rather than a turn or two later.
+- **Subscriptions** count time in the personal zone: personal → the application `schedule.timezone` → the server zone. With a personal zone, a bot restart does not change the subscription zone.
+- **`profile.emailRequired`.** If the author turns this field on, the first request without an email does not reach the agent: the bot asks for the address and runs the request after it is entered. The author sets this field in `app.json`, the user cannot turn it off.
+
+### Ratings and calling a developer {#app-feedback}
+
+Under an app user’s answer there are 👍 and 👎 buttons — except for answers with `[[ask:]]` buttons, with a reply keyboard, stopped and empty ones. The chosen button is marked, and tapping the other one changes the rating.
+
+- **Where feedback goes.** To `feedback.chat` (a chat id or `@channel`), and if it is not set or unreachable — to the main administrator. The message has the application, the user, the time, the question and the start of the answer; the question and the answer are taken from the database and masked for secrets again.
+- **Comment.** A 👎 is sent at once, and the bot offers a comment as the next message (you can "Skip"); then it offers to forward the question to a developer.
+- **`/support`** (and a button in `/start`) — "call a human": the user describes what is needed or sends it without a description. To `feedback.escalate` (otherwise `feedback.chat`, otherwise the administrator) goes a card with a link to the user, the subject and the description, and a Markdown file with the last five exchanges of the dialog (steps briefly, secrets hidden). At most once per 10 minutes. Communication is one-way: the developer answers the user themselves.
+- **Settings check.** The `feedback.chat` and `feedback.escalate` addresses are checked when the application connects and on "Reload config": on an error a warning appears in `/settings` → "Application" and the administrator gets one notification. Access stays open.
+- **Where to see it.** In `/usage` for app users — the number of 👍/👎, in an audit log request card — the rating and the comment, audit events — `feedback` and `escalated`. Records are kept in the `feedback` table and cleaned up by `HISTORY_KEEP_DAYS`.
+
+### Long dialogs {#app-hygiene}
+
+The bot never resets anything by itself, but suggests starting a new topic. The hint appears for app users in "Dialogs" mode when the context is filled to `hygiene.contextPct` % (80 by default) or the topic is returned to after `hygiene.idleHours` hours of idleness (24 by default; the time of the last message is taken from the database). Under the answer a line and a "🆕 New topic with this question" button appear: a topic is created, the same question goes there, and the old one keeps a link. At most once a day per topic and not in subscription topics.
+
+The agent’s `[[topic:]]` marker no longer creates a topic for an app user: the bot shows an "Open topic «…»" button, and the topic appears only after the tap. The agent gets a separate hint that the bot creates the topic on a button. Developers keep the previous behavior.
+
 ### Identity for skills {#app-identity}
 
 The bot passes variables with the user’s details to the agent and into the sandbox:
@@ -1208,5 +1250,7 @@ The bot passes variables with the user’s details to the agent and into the san
 | `ACPGRAM_ROLE` | `admin`, `developer` or `app` |
 | `ACPGRAM_LEVEL` | access level (`read`, `normal`, `full`, `app`; `admin` for the administrator) |
 | `ACPGRAM_LANG` | interface language (`en`, `ru`, `uk`) |
+| `ACPGRAM_EMAIL` | the email from the profile (may be empty) |
+| `ACPGRAM_TZ` | the effective time zone: personal from the profile → application time zone → server time zone (IANA) |
 
 **This is a hint for skills, not access control:** the agent has a shell and can override the variables in a child command. Do not check data access by them — access control needs a separate MCP server that receives the identity from the bot directly.
