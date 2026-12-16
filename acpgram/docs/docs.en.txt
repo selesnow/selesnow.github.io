@@ -942,6 +942,7 @@ Of the API keys, the agent process gets only the keys of its own agent: Claude C
 | `SCHEDULE_USERS` | subscriptions for developers: `off` (default), `admin` — administrator only, `all` — all employees; see [subscriptions](#app-schedule) |
 | `SCHEDULE_CONCURRENCY` | how many subscriptions may run at the same time (2 by default) |
 | `SCHEDULE_DAILY_MAX` | cap of subscription runs per day for the whole bot (200 by default) |
+| `SCHEDULE_PIN` | pinned subscription scripts for developers: `1` — a “📌 Pin” button after a successful run (for application users — `schedule.pinScripts`) |
 | `LOGS_KEEP` | delete `data/debug.log.N` archives older than this many days; `0` (default) keeps everything |
 | `WIDGETS` | `1` — show `/model` and `/sessions` as Telegram widgets. Off by default: Telegram does not accept widgets from regular bots yet |
 | `ANIMATED_ICONS` | `0` — regular emoji instead of animated icons in the draft |
@@ -1011,6 +1012,8 @@ How to report a vulnerability is described in the [security policy](https://gith
 | `/close`, `/exit` | everyone | close the session and unload the agent process |
 | `/topics` | everyone | dialogs mode (“Dialogs” or “One chat”); for the administrator — also bot topic, sidebar and group settings |
 | `/schedule` | app users (if `schedule.enabled`), developers too with `SCHEDULE_USERS` | subscriptions: list, run now, pause, history, delete; the administrator sees everyone's subscriptions |
+| `/templates` | app users (if `templates.enabled`) | saved request buttons: list, rename, delete; the administrator sees all and can make a button shared |
+| `/groups` | administrator | work groups: list, member count, disconnect |
 | `/profile` | everyone | app user profile: email, time zone and language |
 | `/support` | app users | “call a human”: the question and the last messages of the dialog go to the application developers |
 | `/language` | everyone | interface language |
@@ -1148,6 +1151,9 @@ The application settings live in `.acpgram/app.json` in the application folder:
 | `schedule.timezone` | time zone of the schedules (IANA, for example `Europe/Kyiv`); the server time zone if omitted |
 | `schedule.minIntervalMinutes` | how often a subscription may run (at most once per N minutes), 60 by default |
 | `schedule.catchUpHours` | if the bot was stopped, a missed run not older than N hours runs once; an older one is marked "missed" (12 by default, `0` — do not catch up) |
+| `schedule.pinScripts` | `true` — after a successful subscription run a "📌 Pin" button appears: the agent writes a script, and from then on the subscription runs it without the model (`false` by default; for developers — `SCHEDULE_PIN=1`) |
+| `groups` | `{"enabled": true, "filesInPrivate": false}` — work groups: the bot answers on mention, access by group membership (off by default); `filesInPrivate` — files from a group go to the author’s private chat |
+| `templates` | `{"enabled": true, "maxPerUser": 10, "scripts": false}` — saved request buttons: "⭐ In my buttons" under 👍 and the `/templates` command (off by default; up to `maxPerUser` personal buttons, up to 20 shared; `scripts: true` — a button can become a script that runs without the model) |
 | `quickPrompts` | quick requests: up to 12 items, a string or `{"text": …, "label": …}`; the text and label may be translations `{"ru": …, "en": …, "uk": …}`; `{field}` in the text makes the bot ask for the value before sending |
 | `profile.emailRequired` | `true` — the first request without an email does not reach the agent: the bot asks for the address and runs the request after it is entered; `false` by default |
 | `profile.emailDomains` | allowed email domains (for example `["company.com"]`); empty — any |
@@ -1160,7 +1166,7 @@ The application settings live in `.acpgram/app.json` in the application folder:
 
 - `/start`, `/help`, `/new`, `/stop`, `/close`, `/sessions`, `/topics`, `/profile`, `/support`, `/language` and `/keyboard` are always available. Topics and returning to past dialogs work as usual.
 - Under the greeting in `/start` and in every new topic the bot may show quick request buttons from `app.json`; under an answer — 👍/👎 rating buttons (see [quick requests](#app-quick), [ratings](#app-feedback)).
-- `/engine` and `/model` appear only when the application offers a choice of agent or model; `/login` — only when an agent has personal sign-in.
+- `/engine` and `/model` appear only when the application offers a choice of agent or model; `/login` — only when an agent has personal sign-in; `/schedule` — only if subscriptions are enabled (`schedule.enabled`); `/templates` — only if saved buttons are enabled (`templates.enabled`).
 - `/project`, `/files`, `/git` and administrator commands are closed: they are missing from the Telegram menu and the `/start` buttons, and typing them gets “command unavailable”.
 - The project is pinned to the application and server paths are hidden: the application name is shown instead. The work log stays; tokens, cost and model are hidden by `ui`.
 - No permission prompts: the agent works as at the [“Full” level](#access-levels), and writing is limited to the `writable` folders.
@@ -1223,6 +1229,8 @@ When `schedule.enabled` is on in `app.json`, a user can ask the agent to do some
 
 Safeguards: a bot-wide cap of `SCHEDULE_DAILY_MAX` runs per day (200 by default), at most `SCHEDULE_CONCURRENCY` runs at the same time (2 by default), one due time can never run twice, and the run history is kept for `HISTORY_KEEP_DAYS`.
 
+**Pinned scripts (`schedule.pinScripts`).** After a successful run the run header gets a “📌 Pin” button: the agent writes a self-contained script (`run.mjs`, `run.R` or `run.py`) and a `pin.json` manifest (`runtime`, `entry`, `outputs` — up to 5 result files), and the bot checks them and keeps a protected copy in the bot data. From then on the subscription runs as a script **without the model**: faster, cheaper and repeatable. The script runs without a shell, only from the protected copy and only after a SHA-256 check; it gets no model keys, its output and files are masked and checked for secrets, and on Linux it runs in the sandbox. If the script fails or the copy was changed, the agent does that run (it receives the error text); two failures in a row unpin the subscription automatically, while a tampered copy unpins it at once and notifies the administrator. The subscription card has “📌 Unpin” and “🧪 Test script” (runs the script only). For developers pinning is enabled with `SCHEDULE_PIN=1`.
+
 **Subscriptions for developers.** The `SCHEDULE_USERS` setting (`/settings` → "Access" or `.env`): `off` (default) — disabled, `admin` — administrator only, `all` — every teammate. The mechanism is the same; a developer's subscription runs in the project of its topic with the developer's access level (developers have no git guard, as usual), the server time zone applies, and the limits are 5 subscriptions and at most one run per hour.
 
 ### Quick requests {#app-quick}
@@ -1249,7 +1257,7 @@ Under an app user’s answer there are 👍 and 👎 buttons — except for answ
 
 - **Where feedback goes.** To `feedback.chat` (a chat id or `@channel`), and if it is not set or unreachable — to the main administrator. The message has the application, the user, the time, the question and the start of the answer; the question and the answer are taken from the database and masked for secrets again.
 - **Comment.** A 👎 is sent at once, and the bot offers a comment as the next message (you can "Skip"); then it offers to forward the question to a developer.
-- **`/support`** (and a button in `/start`) — "call a human": the user describes what is needed or sends it without a description. To `feedback.escalate` (otherwise `feedback.chat`, otherwise the administrator) goes a card with a link to the user, the subject and the description, and a Markdown file with the last five exchanges of the dialog (steps briefly, secrets hidden). At most once per 10 minutes. Communication is one-way: the developer answers the user themselves.
+- **`/support`** (and a button in `/start`) — "call a human": the user describes what is needed or sends it without a description. To `feedback.escalate` (otherwise `feedback.chat`, otherwise the administrator) goes a card with a link to the user, the subject and the description, and a Markdown file with the last five exchanges of the dialog (steps briefly, secrets hidden). At most once per 10 minutes. A developer replies **to the card** in the feedback chat: the bot forwards the reply (text or attachment) to the author marked “💬 Reply from the developer” and puts a 👌 reaction as a delivery confirmation; any member of that chat can reply.
 - **Settings check.** The `feedback.chat` and `feedback.escalate` addresses are checked when the application connects and on "Reload config": on an error a warning appears in `/settings` → "Application" and the administrator gets one notification. Access stays open.
 - **Where to see it.** In `/usage` for app users — the number of 👍/👎, in an audit log request card — the rating and the comment, audit events — `feedback` and `escalated`. Records are kept in the `feedback` table and cleaned up by `HISTORY_KEEP_DAYS`.
 
@@ -1274,3 +1282,26 @@ The bot passes variables with the user’s details to the agent and into the san
 | `ACPGRAM_TZ` | the effective time zone: personal from the profile → application time zone → server time zone (IANA) |
 
 **This is a hint for skills, not access control:** the agent has a shell and can override the variables in a child command. Do not check data access by them — access control needs a separate MCP server that receives the identity from the bot directly.
+
+### Server protection check {#app-hardening}
+
+`/settings` → **Application** → “🛡 Server protection” opens a checklist (✅ / ⚠️ / ➖): the bot runs without administrator rights, under a separate (not personal) account, with an OS-level sandbox (bwrap or Docker) and with a closed data folder; the screen also gives a hint on how to strengthen each point. In application mode the administrator gets one warning at startup about administrator rights or a missing sandbox.
+
+With `AGENT_SANDBOX=bwrap` application users get **exact write access**: the application project is mounted read-only, and only their `writable` folders (personal ones with `userFolders`), home folder and outgoing files folder are writable. The ready Docker template for one application is in `docker/app`: the project is mounted read-only, `writable` read-write and bot data in a separate volume.
+
+### Work groups {#app-groups}
+
+When `groups.enabled` is on in `app.json`, the administrator can add the bot to a team group. On joining the bot asks the administrator with “✅ Connect” / “🚫 Reject” buttons; if the server protection check has ⚠️ for administrator rights or the sandbox, a second confirmation is needed. In a connected group the bot answers an **@mention**, a reply to its message and the commands `/new`, `/stop`, `/help`, `/support` with `@bot` (keep the bot’s privacy mode in BotFather on). Other commands, as well as the administrator and developers, are asked to write in a private chat. The administrator manages groups in `/groups`: the list with the number of members and “Disconnect” (members who got access through the group lose it).
+
+- **Access by membership.** Any group member gets the “App user” level on the first mention, marked “via group”; when they leave the group, access is revoked and their sessions are closed. Membership is checked with a 10-minute cache when someone addresses the bot, and a periodic check asks Telegram a little at a time: recently active members once an hour, the rest once every 12 hours, at most 30 members per pass. A member whose Telegram lookup keeps failing stays in the group and does not take up the budget. If the administrator revokes access manually, the group does not restore it.
+- **Separate dialog.** Every member has their own dialog in every group, and the answer is sent as a reply. Instead of a draft the chat shows “⏳ Working…” (updated at most once every 5 seconds and removed before the answer); the work log is hidden. Topics, subscriptions and `/project` are unavailable in a group; the agent’s `[[topic:]]` and `[[schedule:]]` markers are simply removed. The buttons under an answer (👍/👎, `[[ask:]]` and the queue buttons) are only for the author of the request.
+- **Files and email.** With `groups.filesInPrivate: true` files from a group go to the author’s private chat with a short note in the group. If `profile.emailRequired` is on and the user has no email yet, the bot asks them to fill in `/profile` in private.
+- **Supergroup migration.** If a group becomes a supergroup and gets a new chat id, the bot moves the connection, the administrator’s decision and the members to the new id and tells the administrator; administrator buttons with the old id keep working. Removing the bot disconnects the group and revokes group-based access only after a 30-second pause, so a migration is not mistaken for a removal; re-adding the bot during the pause cancels it.
+
+### Saved request buttons {#app-templates}
+
+When `templates.enabled` is on in `app.json`, a good answer can be saved as a button. Under 👍 the “⭐ In my buttons” button appears: the bot suggests a label (the first words of the request, up to 40 characters) and the text, and both can be changed. In the text you can put up to five `{field}` placeholders — the bot asks for their values on every run. The text is taken from the request after secret masking; an empty or longer-than-2000-character text and wrong placeholders are rejected with a clear message.
+
+- Personal buttons are stored per user (up to `templates.maxPerUser`, 10 by default), shared ones — up to 20. The buttons appear in `/start` and in a new topic after the quick requests: shared first, then personal ones marked with ⭐; a tap works like a regular request or asks for the `{field}` values one by one.
+- `/templates` lists the buttons with “✏️ Rename” and “🗑 Delete”. The administrator sees all buttons and can make a personal one **shared** with all application users (a copy is made; duplicates by text are not created). Someone else’s or a deleted button cannot be run.
+- **Script instead of the model** (`templates.scripts: true`). A personal button without `{fields}` can be turned into a script: “⚙️ Save as a script” when saving, or “⚙️ Make it a script” on the button card. The agent writes a self-contained script and a `pin.json` manifest; the bot checks the manifest and keeps a protected copy with a SHA-256 hash. A button marked ⚙️ runs without the model under the same rules as pinned subscription scripts: no shell, only the entry file, the protected copy after a hash check, the OS sandbox on Linux, the guard, secret masking and the file check. If the script fails or the copy was changed, the request is done by the agent (with the error text); two failures in a row remove the script while the button stays a request, and a tampered copy is removed at once with a notice to the administrator. The button card has “Remove the script” and “Test script” (the script only, without the model). Shared buttons cannot be scripts. Audit events: `template_pinned`, `template_unpinned`.
