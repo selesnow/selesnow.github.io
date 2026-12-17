@@ -1101,6 +1101,7 @@ How to report a vulnerability is described in the [security policy](https://gith
 |---|---|
 | `acpgram` | start the bot in the current terminal |
 | `acpgram setup` | the setup wizard; can be run again |
+| `acpgram app init [folder]` | create or complete an Application Mode project: `.acpgram/app.json`, `AGENTS.md`, `welcome.md`, `.gitignore` and writable folders; never overwrites existing files, validates the config and on confirmation initializes git with the first commit (`--name`, `--engine`, `--model`, `--writable`, `--no-git`, `--yes`, `--dry-run`) |
 | `acpgram update` | update to the latest release (for an installation made with the installer) |
 | `acpgram service install` | register the service |
 | `acpgram service status` | the service status |
@@ -1175,6 +1176,8 @@ Create an issue on [GitHub](https://github.com/selesnow/acpgram/issues): specify
 The second way to use AcpGram is **a wrapper around a coding agent for people who do not develop**. A developer builds the agent project: its own `AGENTS.md`, skills with scripts and subagents, MCP servers with access to company data. Teammates ask in plain words (“export this client’s sales for the month to a spreadsheet”) instead of going to the team. The main scenario — an AI development environment in Telegram — stays the same: the mode is switched on only by `APP_PROJECT`, and without it the bot works as before. One installation serves one application: several applications mean several instances on one server, each with its own data folder, `.env` and service (see [several bots on one server](#multi)).
 
 ### Setting it up {#app-setup}
+
+Run `acpgram app init [folder]` to create or complete a starter project: it adds only the missing `.acpgram/app.json`, `AGENTS.md`, `welcome.md`, `.gitignore` and writable folders, never overwrites existing files, validates the configuration and on confirmation (or automatically for a new folder) initializes a git repository with a first commit of the created files. Options: `--name`, `--engine`, `--model`, `--writable`, `--no-git`, `--yes`, `--dry-run`; help — `acpgram app init --help`.
 
 1. Prepare the application project: `AGENTS.md`, skills, MCP servers. The folder must be a git repository with at least one commit — the [git guard](#app-guard) works from it.
 2. Create `.acpgram/app.json` — the application settings file (see [application config](#app-config)).
