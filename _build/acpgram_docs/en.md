@@ -1102,6 +1102,9 @@ How to report a vulnerability is described in the [security policy](https://gith
 | `acpgram` | start the bot in the current terminal |
 | `acpgram setup` | the setup wizard; can be run again |
 | `acpgram app init [folder]` | create or complete an Application Mode project: `.acpgram/app.json`, `AGENTS.md`, `welcome.md`, `.gitignore` and writable folders; never overwrites existing files, validates the config and on confirmation initializes git with the first commit (`--name`, `--engine`, `--model`, `--writable`, `--no-git`, `--yes`, `--dry-run`) |
+| `acpgram app check [folder]` | check an Application Mode project without changing anything: configuration, `AGENTS.md`, welcome file, writable folders, git repository and commits, project lock; `--json` prints a JSON report, `--strict` treats warnings as errors; without a folder it uses `APP_PROJECT` of the selected instance |
+| `acpgram app link [folder]` | check the project and write `APP_PROJECT` to `.env` of the selected instance with a backup in `data/.env.app-link.bak` (comments and CRLF kept, paths with spaces or `#` encoded); `--yes`, `--dry-run`; the change applies after a bot restart |
+| `acpgram app unlink` | remove the active `APP_PROJECT` from `.env` of the selected instance (the line stays a comment) with a backup; `--yes`, `--dry-run`; the change applies after a bot restart |
 | `acpgram update` | update to the latest release (for an installation made with the installer) |
 | `acpgram service install` | register the service |
 | `acpgram service status` | the service status |
@@ -1177,11 +1180,11 @@ The second way to use AcpGram is **a wrapper around a coding agent for people wh
 
 ### Setting it up {#app-setup}
 
-Run `acpgram app init [folder]` to create or complete a starter project: it adds only the missing `.acpgram/app.json`, `AGENTS.md`, `welcome.md`, `.gitignore` and writable folders, never overwrites existing files, validates the configuration and on confirmation (or automatically for a new folder) initializes a git repository with a first commit of the created files. Options: `--name`, `--engine`, `--model`, `--writable`, `--no-git`, `--yes`, `--dry-run`; help — `acpgram app init --help`.
+Run `acpgram app init [folder]` to create or complete a starter project: it adds only the missing `.acpgram/app.json`, `AGENTS.md`, `welcome.md`, `.gitignore` and writable folders, never overwrites existing files, validates the configuration and on confirmation (or automatically for a new folder) initializes a git repository with a first commit of the created files. Options: `--name`, `--engine`, `--model`, `--writable`, `--no-git`, `--yes`, `--dry-run`; help — `acpgram app init --help`. Check readiness without changing anything with `acpgram app check [folder]` (`--json`, `--strict`; without a folder it uses `APP_PROJECT` of the selected instance). Link a checked project to the selected instance with `acpgram app link [folder]` (`--yes`, `--dry-run`): it writes `APP_PROJECT` to `.env` with a backup in `data/.env.app-link.bak` and applies after a bot restart; `acpgram app unlink` removes the binding. These commands never restart the service.
 
 1. Prepare the application project: `AGENTS.md`, skills, MCP servers. The folder must be a git repository with at least one commit — the [git guard](#app-guard) works from it.
 2. Create `.acpgram/app.json` — the application settings file (see [application config](#app-config)).
-3. Set the folder: `APP_PROJECT=<path>` in `.env`, or `/settings` → **Application** → “Set the application folder”. It applies without a restart; the folder must not lie inside the bot’s data and must not contain it.
+3. Set the folder: `APP_PROJECT=<path>` in `.env`, `/settings` → **Application** → “Set the application folder” (applies without a restart), or `acpgram app link [folder]` (checks the project first and applies after a restart; `acpgram app unlink` removes it). The folder must not lie inside the bot’s data and must not contain it.
 4. Give access: the “App user” level appears in `/invite`, in access requests and in the `/users` card. The level exists only while `APP_PROJECT` is set.
 
 ### Application config {#app-config}
