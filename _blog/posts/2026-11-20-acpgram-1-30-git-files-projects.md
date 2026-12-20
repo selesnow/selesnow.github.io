@@ -218,4 +218,6 @@ AGENT_SANDBOX=bwrap
 
 В ближайших планах вход по ссылке и коду для своих серверов GitLab и GitHub Enterprise, удаление веток и список запросов на слияние в `/git`, а для команд — лимиты на место и ресурсы.
 
+Что появилось в следующих версиях, читайте в статье [«AcpGram 1.40: что изменилось после 1.30»](https://alexey-seleznev.pro/blog/acpgram-1-40-chto-izmenilos-posle-1-30/).
+
 Если нашли ошибку или не хватает какой-то возможности, напишите в [GitHub Issues](https://github.com/selesnow/acpgram/issues). А если AcpGram вам пригодился, поставьте [звезду на GitHub](https://github.com/selesnow/acpgram): это помогает проекту.
