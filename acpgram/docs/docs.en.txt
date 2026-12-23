@@ -1054,6 +1054,7 @@ How to report a vulnerability is described in the [security policy](https://gith
 |---|---|
 | `acpgram` | start the bot in the current terminal |
 | `acpgram setup` | the setup wizard; can be run again |
+| `acpgram skill install` | install the `acpgram-app` skill into coding agents so they build applications for you (also `list`, `uninstall`), see [the skill](#app-skill) |
 | `acpgram app init [folder]` | create or complete an Application Mode project: `.acpgram/app.json`, `AGENTS.md`, `welcome.md`, `HELP.md`, `.gitignore` and writable folders; never overwrites existing files, validates the config and on confirmation initializes git with the first commit (`--name`, `--engine`, `--model`, `--writable`, `--no-git`, `--yes`, `--dry-run`) |
 | `acpgram app check [folder]` | check an Application Mode project without changing anything: configuration, `AGENTS.md`, welcome file, writable folders, git repository and commits, project lock; `--json` prints a JSON report, `--strict` treats warnings as errors; without a folder it uses `APP_PROJECT` of the selected instance |
 | `acpgram app link [folder]` | check the project and write `APP_PROJECT` to `.env` of the selected instance with a backup in `data/.env.app-link.bak` (comments and CRLF kept, paths with spaces or `#` encoded); `--yes`, `--dry-run`; the change applies after a bot restart |
@@ -1131,6 +1132,18 @@ Create an issue on [GitHub](https://github.com/selesnow/acpgram/issues): specify
 ## Application mode {#app-mode}
 
 The second way to use AcpGram is **a wrapper around a coding agent for people who do not develop**. A developer builds the agent project: its own `AGENTS.md`, skills with scripts and subagents, MCP servers with access to company data. Teammates ask in plain words (“export this client’s sales for the month to a spreadsheet”) instead of going to the team. The main scenario — an AI development environment in Telegram — stays the same: the mode is switched on only by `APP_PROJECT`, and without it the bot works as before. One installation serves one application: several applications mean several instances on one server, each with its own data folder, `.env` and service (see [several bots on one server](#multi)).
+
+### Build it with your coding agent {#app-skill}
+
+AcpGram ships the `acpgram-app` skill: with it your coding agent interviews you, builds the application project, connects it, changes its settings and helps to troubleshoot it. Only what the agent cannot reach stays manual: the bot token and API keys, BotFather and invitations in Telegram.
+
+```sh
+acpgram skill install
+```
+
+Tick the agents with the arrows and space, then choose “global” or “this project”. In a new agent session ask: “create an AcpGram application for …”. The skill is written in English; the agent answers in your language. It is installed only on request — the setup wizard offers it too, “no” by default.
+
+`acpgram skill list` shows where it is installed, `acpgram skill uninstall` removes it; flags for scripts: `--agent`, `--global`, `--project`, `--yes`. Claude Code reads `.claude/skills`, the other agents share `.agents/skills`. Copies not changed by hand are updated together with AcpGram. Do not install it inside an application folder: its users would see it. Other agents: `npx skills add selesnow/acpgram`.
 
 ### Setting it up {#app-setup}
 
