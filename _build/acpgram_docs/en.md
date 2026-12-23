@@ -619,7 +619,7 @@ Who can change files: the administrator; a teammate — in their personal worksp
 
 ## Git: GitHub and GitLab {#git}
 
-The `/git` command connects projects to GitHub, GitLab.com and your own GitLab and GitHub Enterprise servers. You can connect an account, clone a repository, view changes, push code and open a merge request with buttons, without opening a terminal.
+The `/git` command connects projects to GitHub, GitLab.com and your own GitLab and GitHub Enterprise servers. You can connect an account, clone a repository, view changes, push code, open a merge request and work with issues with buttons, without opening a terminal.
 
 {{shot: git | The /git screen: connected accounts, the buttons for publishing the project and cloning}}
 
@@ -729,6 +729,18 @@ The bot creates the repository, makes the first commit without files with secret
 On the main branch and when there are commits not pushed yet, the bot explains what to do first.
 
 {{shot: git-mr | Creating a merge request: the title and the link to the finished request}}
+
+### Issues {#git-issues}
+
+The “📌 Issues” button in `/git` shows the repository’s issues on GitHub and GitLab: a list with an “open / closed / all” filter and a card with the author, labels, description and comments. GitHub pull requests are not in the list.
+
+- **“➕ New issue”** and **“💬 Comment”** — the bot asks for the text, shows a preview and sends it only after “Send”. On GitLab, lines starting with “/” run as commands — the bot warns about this.
+- **“✅ Close”** and **“♻️ Reopen”** — with a separate confirmation.
+- **“🤖 Send to the agent”** — the bot builds a request from the title, description and up to 20 latest comments and shows the whole of it before sending. The agent proposes a plan and does not change code without your confirmation.
+
+Issue text may have been written by strangers. The bot marks it for the agent as data rather than instructions: this lowers the risk of prompt injection but does not remove it, so read the request before sending.
+
+Any user with access to `/git` and a connected account can view issues; creating, commenting, closing and reopening are for those who are allowed to change the project files. The permissions are the same as for merge requests: if the account is already connected with them, there is no need to reconnect it. If a GitHub organization restricts OAuth apps, its owner has to approve the code sign-in first.
 
 ### Advanced Git {#git-advanced}
 
