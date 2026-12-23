@@ -570,6 +570,16 @@ GitHub Copilot CLI connects over ACP (`copilot --acp --stdio`) and works with bo
 - Sessions and settings are stored separately for each teammate in `homes/<id>/.copilot`.
 - Can be set as the default agent (`DEFAULT_ENGINE=copilot`) or chosen with `/engine`.
 
+### Agent skills: /skills {#skills}
+
+`/skills` shows the skills (`SKILL.md`) of the current agent and project, so you do not have to remember their names. The agent reports what it has, and the bot keeps only the entries it finds a `SKILL.md` for (project, home folder, installed plugins). Built-in skills and the agent's own commands are not shown.
+
+- Pinned, five recent and project skills come first, then a collapsible list of all with short descriptions.
+- “🗂 Choose from all” pages through the skills; “🔍 Search” or `/skills git` search by name and description.
+- A skill card has the full description and “✏️ Give a task” (your next message or captioned file goes with this skill), “▶️ Run”, “📋 Copy” and “⭐ Pin”.
+- If the agent has not run in this dialog yet, `/skills` starts it without a model request. If the agent sends no skill list, the bot says so.
+- In application mode only the application's own skills are visible. The command is not available in work groups.
+
 ## Files {#files}
 
 ### Files for the agent {#files-to-agent}
@@ -1088,6 +1098,7 @@ How to report a vulnerability is described in the [security policy](https://gith
 | `/git` | everyone | Git: accounts, cloning, changes, branches, pushing, publishing, merge request |
 | `/engine [name]` | everyone | choosing the agent: `gemini`, `claude`, `agy`, `codex`, `opencode`, `qwen` |
 | `/model [name]` | everyone | choosing the model and reasoning level; with a name — model search |
+| `/skills [query]` | everyone | skills of the current agent and project: list, search, run |
 | `/new` | everyone | a new session (in “Dialogs” mode — a new topic) |
 | `/sessions` | everyone | past sessions of the current project and returning to the selected one |
 | `/stop` | everyone | stop the running request |
