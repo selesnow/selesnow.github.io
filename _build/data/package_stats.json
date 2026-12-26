@@ -1,93 +1,93 @@
 {
  "packages": {
   "rfacebookstat": {
-   "downloads": 54532,
-   "month": 1016,
+   "downloads": 54556,
+   "month": 1018,
    "stars": 30
   },
   "timeperiodsR": {
-   "downloads": 45708,
-   "month": 693,
+   "downloads": 45728,
+   "month": 699,
    "stars": 7
   },
   "rgoogleads": {
-   "downloads": 39982,
-   "month": 1171,
+   "downloads": 40017,
+   "month": 1167,
    "stars": 14
   },
   "getProxy": {
-   "downloads": 30048,
-   "month": 557,
+   "downloads": 30068,
+   "month": 550,
    "stars": 8
   },
   "rtgstat": {
-   "downloads": 24027,
-   "month": 602,
+   "downloads": 24043,
+   "month": 596,
    "stars": 11
   },
   "ringostat": {
-   "downloads": 14855,
-   "month": 443,
+   "downloads": 14871,
+   "month": 436,
    "stars": 0
   },
   "rappsflyer": {
-   "downloads": 14875,
-   "month": 481,
+   "downloads": 14894,
+   "month": 475,
    "stars": 1
   },
   "ractivecampaign": {
-   "downloads": 14116,
-   "month": 465,
+   "downloads": 14128,
+   "month": 456,
    "stars": 0
   },
   "rytstat": {
-   "downloads": 13401,
-   "month": 433,
+   "downloads": 13418,
+   "month": 441,
    "stars": 2
   },
   "racademyocean": {
-   "downloads": 13271,
+   "downloads": 13294,
    "month": 461,
    "stars": 0
   },
   "rlinkedinads": {
-   "downloads": 7348,
+   "downloads": 7366,
    "month": 368,
    "stars": 0
   },
   "rtiktokads": {
-   "downloads": 3106,
+   "downloads": 3116,
    "month": 298,
    "stars": 1
   },
   "rappleads": {
-   "downloads": 2891,
-   "month": 286,
+   "downloads": 2903,
+   "month": 284,
    "stars": 0
   },
   "galigor": {
-   "downloads": 13384,
-   "month": 164,
+   "downloads": 13398,
+   "month": 172,
    "stars": 1
   },
   "ryandexdirect": {
-   "downloads": 41897,
-   "month": 571,
+   "downloads": 41912,
+   "month": 569,
    "stars": 53
   },
   "rym": {
-   "downloads": 38440,
-   "month": 552,
+   "downloads": 38463,
+   "month": 560,
    "stars": 13
   },
   "rvkstat": {
-   "downloads": 30306,
-   "month": 540,
+   "downloads": 30317,
+   "month": 534,
    "stars": 15
   },
   "rmytarget": {
-   "downloads": 34644,
-   "month": 306,
+   "downloads": 34651,
+   "month": 309,
    "stars": 5
   },
   "rmixpanel": {
@@ -103,10 +103,10 @@
    "stars": 0
   },
   "appauth": {
-   "downloads": 382,
-   "month": 382,
+   "downloads": 411,
+   "month": 411,
    "stars": 0
   }
  },
- "date": "2026-12-25"
+ "date": "2026-12-26"
 }
