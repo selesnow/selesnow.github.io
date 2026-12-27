@@ -36,6 +36,7 @@ EVENTS = [
     ('2026-12-14', 'AcpGram 1.46.x: секция «Режим приложения» на лендинге и расширенная документация'),
     ('2026-12-20', 'Внутренняя перелинковка: статья AcpGram 1.30 ведёт на 1.40'),
     ('2026-12-20', 'Meta description лендинга: имя на двух языках, R-пакеты, R4marketing, AcpGram'),
+    ('2026-12-27', 'Title и meta description статьи о GitHub Actions; цели по индексу Bing подняты'),
 ]
 # Точка отсчёта на 21.11.2026 (Search Console 2026-08-21..2026-11-18, GA4 за 90 дней до 20.11.2026)
 BASELINE = {'date': '2026-11-21', 'gsc_clicks': 2, 'gsc_impressions': 192, 'gsc_position': 10.3,
@@ -56,25 +57,25 @@ GOALS = [
         'months': 3, 'date': '2027-02-28', 'label': '3 месяца',
         'title': 'Техническое выравнивание и выход блога',
         'outcome': 'Сайт виден во всех 3 индексах (Google, Bing, Brave); дубли курсов склеены; блог даёт первый стабильный поток читателей, а AI перестают путать AcpGram с R-пакетами.',
-        'targets': {'gsc_clicks': 40, 'gsc_impressions': 1800, 'bing_clicks': 10, 'bing_index': 150, 'ga_ai': 5, 'gsc_brand': 80},
+        'targets': {'gsc_clicks': 40, 'gsc_impressions': 1800, 'bing_clicks': 10, 'bing_index': 260, 'ga_ai': 5, 'gsc_brand': 80},
     },
     {
         'months': 6, 'date': '2027-05-29', 'label': '6 месяцев',
         'title': 'Закрепление ядра и первые регулярные AI-переходы',
         'outcome': 'Стабильный приток целевых аналитиков и разработчиков из Google и Bing + регулярные рекомендации в ChatGPT и Perplexity → рост установок R-пакетов, звёзд AcpGram и подписчиков R4marketing.',
-        'targets': {'gsc_clicks': 110, 'gsc_impressions': 4000, 'bing_clicks': 30, 'bing_index': 185, 'ga_ai': 15, 'gsc_brand': 140},
+        'targets': {'gsc_clicks': 110, 'gsc_impressions': 4000, 'bing_clicks': 30, 'bing_index': 290, 'ga_ai': 15, 'gsc_brand': 140},
     },
     {
         'months': 9, 'date': '2027-08-29', 'label': '9 месяцев',
         'title': 'Переток веса и выход в англоязычный GEO',
         'outcome': 'Основной домен полностью забирает вес старых площадок; растёт узнаваемость личного бренда и международная аудитория продуктов (AcpGram, R-пакеты).',
-        'targets': {'gsc_clicks': 200, 'gsc_impressions': 7000, 'bing_clicks': 60, 'bing_index': 200, 'ga_ai': 30, 'gsc_brand': 220},
+        'targets': {'gsc_clicks': 200, 'gsc_impressions': 7000, 'bing_clicks': 60, 'bing_index': 320, 'ga_ai': 30, 'gsc_brand': 220},
     },
     {
         'months': 12, 'date': '2027-11-29', 'label': '12 месяцев',
         'title': 'Устойчивый экспертный хаб в 3 поисковиках и AI',
         'outcome': 'Постоянный бесплатный поток целевой аудитории из поиска и AI-ассистентов → усиление личного бренда, входящие запросы на рекламу/выступления и органический рост open-source проектов.',
-        'targets': {'gsc_clicks': 320, 'gsc_impressions': 10000, 'bing_clicks': 100, 'bing_index': 210, 'ga_ai': 45, 'gsc_brand': 320},
+        'targets': {'gsc_clicks': 320, 'gsc_impressions': 10000, 'bing_clicks': 100, 'bing_index': 350, 'ga_ai': 45, 'gsc_brand': 320},
     },
 ]
 
