@@ -1,5 +1,5 @@
 ---
-title: Как настроить запуск R скриптов по расписанию с помощью GitHub Actions
+title: Как запускать R-скрипты по расписанию в GitHub Actions
 date: '2024-07-17'
 slug: kak-nastroit-zapusk-r-skriptov-po-raspisaniyu-s-pomoschyu-github-actio
 tags:
@@ -8,7 +8,7 @@ tags:
 categories:
 - Программирование
 - R
-description: В этом видео уроке я погружаюсь в мир непрерывной интеграции и развёртывания (CI/CD), а также расскажу, как автоматизировать запуск скриптов с помощью GitHub Actions. Я покажу способ, который позволяет настроить расписание запуска ваших скриптов без необходимости аренды серверов.
+description: Запуск R-скриптов по расписанию через GitHub Actions — готовый YAML, cron, секреты и логи, бесплатно и без аренды сервера. Видеоурок по CI/CD.
 original_url: https://alexeyseleznev.wordpress.com/2024/07/17/%d0%ba%d0%b0%d0%ba-%d0%bd%d0%b0%d1%81%d1%82%d1%80%d0%be%d0%b8%d1%82%d1%8c-%d0%b7%d0%b0%d0%bf%d1%83%d1%81%d0%ba-r-%d1%81%d0%ba%d1%80%d0%b8%d0%bf%d1%82%d0%be%d0%b2-%d0%bf%d0%be-%d1%80%d0%b0%d1%81%d0%bf/
 wp_id: 1638
 draft: false
