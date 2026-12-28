@@ -37,6 +37,7 @@ EVENTS = [
     ('2026-12-20', 'Внутренняя перелинковка: статья AcpGram 1.30 ведёт на 1.40'),
     ('2026-12-20', 'Meta description лендинга: имя на двух языках, R-пакеты, R4marketing, AcpGram'),
     ('2026-12-27', 'Title и meta description статьи о GitHub Actions; цели по индексу Bing; исправлен canonical /publications/'),
+    ('2026-12-28', 'Статья «Командная работа в AcpGram» с YouTube Shorts; AcpGram и документация — в футере всех страниц, lastmod в sitemap и sameAs'),
 ]
 # Точка отсчёта на 21.11.2026 (Search Console 2026-08-21..2026-11-18, GA4 за 90 дней до 20.11.2026)
 BASELINE = {'date': '2026-11-21', 'gsc_clicks': 2, 'gsc_impressions': 192, 'gsc_position': 10.3,

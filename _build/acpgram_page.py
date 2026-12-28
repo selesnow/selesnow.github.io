@@ -358,6 +358,10 @@ def build_acpgram():
              'https://t.me/acpgram_ua',
              'https://www.facebook.com/share/1FGj73Y2kC/',
              'https://www.facebook.com/share/19vdxHLC7X/',
+             'https://github.com/selesnow/acpgram',
+             'https://www.npmjs.com/package/acpgram',
+             'https://habr.com/ru/articles/1107278/',
+             'https://medium.com/@selesnow/i-put-my-coding-agents-in-telegram-and-now-i-can-leave-my-desk-9cd7bc3908d1',
          ],
          'author': {'@type': 'Person', 'name': 'Alexey Seleznev', 'url': 'https://alexey-seleznev.pro/'}},
         {'@type': 'FAQPage', 'mainEntity': [{'@type': 'Question', 'name': q[0], 'acceptedAnswer': {'@type': 'Answer', 'text': a[0]}} for q, a in FAQ]}]}

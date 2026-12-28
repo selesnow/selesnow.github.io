@@ -394,6 +394,10 @@ def footer(prefix='../'):
         for u, icon, hover, label in FOOTER_SOCIALS)
     pages = [f'<li><a href="{home}" class="{link_cls}"><i class="fa-solid fa-house {icon_cls}"></i>{T("Главная", "Головна", "Home")}</a></li>']
     pages += [f'<li><a href="{prefix}{slug}/" class="{link_cls}"><i class="{icon} {icon_cls}"></i>{T(*labels)}</a></li>' for slug, icon, labels in PAGES]
+    pages += [
+        f'<li><a href="{prefix}acpgram/" class="{link_cls}"><i class="fa-solid fa-robot {icon_cls}"></i>AcpGram</a></li>',
+        f'<li><a href="{prefix}acpgram/docs/" class="{link_cls}"><i class="fa-solid fa-book {icon_cls}"></i>{T("Документация AcpGram", "Документація AcpGram", "AcpGram docs")}</a></li>',
+    ]
     resources = [f'<li><a href="{u}" target="_blank" rel="noopener" class="{link_cls}"><i class="{icon} {icon_cls}"></i>{T(*labels)}</a></li>' for u, icon, labels in FOOTER_RESOURCES]
     nl = '\n                        '
     contacts = [
