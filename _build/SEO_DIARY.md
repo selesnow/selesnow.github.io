@@ -83,8 +83,8 @@
 - **`SoftwareApplication` JSON-LD лендинга AcpGram:** в `sameAs` добавлены GitHub-репозиторий, npm-пакет, статья на Хабре и статья на Medium (для связки сущности «AcpGram» с домом).
 - Событие добавлено в `EVENTS` в `_build/dashboard.py`.
 
-**Что сделать вручную (вне сайта):**
-1. **GSC UI → «Запросить индексирование»** для `https://alexey-seleznev.pro/acpgram/docs/`, `https://alexey-seleznev.pro/acpgram/` и `https://alexey-seleznev.pro/blog/acpgram-komandnaya-rabota/` (API этого не умеет).
+**Что сделано вручную:**
+1. **GSC UI → «Запросить индексирование»** для `https://alexey-seleznev.pro/acpgram/docs/`, `https://alexey-seleznev.pro/acpgram/` и `https://alexey-seleznev.pro/blog/acpgram-komandnaya-rabota/` — **автор запросил `2026-12-28`**. Ждём переобхода (API этого не умеет, проверить `gsc.py inspect` на срезе `~2027-01-10`).
 2. **В статье на Хабре** add/заменить ссылки на `https://alexey-seleznev.pro/acpgram/` и `https://alexey-seleznev.pro/acpgram/docs/` (сейчас только `selesnow.github.io`).
 3. **В README репозитория `selesnow/acpgram` и на npm** добавить ссылку на `/acpgram/docs/`; в статье на Medium проверить ссылки на лендинг и документацию.
 
