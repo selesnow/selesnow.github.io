@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="ru" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <meta name="robots" content="index, follow">
+    <meta name="author" content="Alexey Seleznev">
+    <meta name="theme-color" content="#030712">
+    <link rel="canonical" href="https://alexey-seleznev.pro/blog/acpgram-komandnaya-rabota/">
+
+    <title>AcpGram: командная работа с код-агентами через Telegram</title>
+    <meta name="title" content="AcpGram: командная работа с код-агентами через Telegram">
+    <meta name="description" content="Как пустить команду к AcpGram: приглашения, уровни доступа, личные входы и модели, свои папки проектов, лимиты и расход по каждому сотруднику.">
+
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://alexey-seleznev.pro/blog/acpgram-komandnaya-rabota/">
+    <meta property="og:site_name" content="ALEXEY-SELEZNEV.pro">
+    <meta property="og:title" content="AcpGram: командная работа с код-агентами через Telegram">
+    <meta property="og:description" content="Как пустить команду к AcpGram: приглашения, уровни доступа, личные входы и модели, свои папки проектов, лимиты и расход по каждому сотруднику.">
+    <meta property="og:image" content="https://alexey-seleznev.pro/blog/images/covers/acpgram-komandnaya-rabota.webp">
+    <meta property="og:image:alt" content="Алексей Селезнёв">
+    <meta property="og:locale" content="ru_RU">
+    <meta property="article:published_time" content="2026-12-28">
+    <meta property="article:author" content="https://alexey-seleznev.pro/">
+
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:url" content="https://alexey-seleznev.pro/blog/acpgram-komandnaya-rabota/">
+    <meta name="twitter:title" content="AcpGram: командная работа с код-агентами через Telegram">
+    <meta name="twitter:description" content="Как пустить команду к AcpGram: приглашения, уровни доступа, личные входы и модели, свои папки проектов, лимиты и расход по каждому сотруднику.">
+    <meta name="twitter:image" content="https://alexey-seleznev.pro/blog/images/covers/acpgram-komandnaya-rabota.webp">
+
+
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-Z56YHE916N"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-Z56YHE916N');
+    </script>
+    <link rel="icon" type="image/jpeg" href="../../logo.jpg">
+    <link rel="apple-touch-icon" href="../../logo.jpg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;700;800;900&display=swap">
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../../assets/site.css">
+    <!-- Tailwind собран заранее (_build/build.py) и подключается последним, как это делал CDN-скрипт -->
+    <link rel="stylesheet" href="../../assets/tailwind.css">
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BlogPosting",
+      "headline": "AcpGram: командная работа с код-агентами через Telegram",
+      "datePublished": "2026-12-28",
+      "dateModified": "2026-12-28",
+      "inLanguage": "ru",
+      "description": "Как пустить команду к AcpGram: приглашения, уровни доступа, личные входы и модели, свои папки проектов, лимиты и расход по каждому сотруднику.",
+      "author": {
+        "@id": "https://alexey-seleznev.pro/#person"
+      },
+      "publisher": {
+        "@id": "https://alexey-seleznev.pro/#person"
+      },
+      "mainEntityOfPage": "https://alexey-seleznev.pro/blog/acpgram-komandnaya-rabota/",
+      "image": "https://alexey-seleznev.pro/blog/images/covers/acpgram-komandnaya-rabota.webp"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Главная",
+          "item": "https://alexey-seleznev.pro/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Блог",
+          "item": "https://alexey-seleznev.pro/blog/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "AcpGram: командная работа с код-агентами через Telegram",
+          "item": "https://alexey-seleznev.pro/blog/acpgram-komandnaya-rabota/"
+        }
+      ]
+    }
+  ]
+}
+    </script>
+    <!-- Микродвижения (идеи из transitions.dev) — после Tailwind, чтобы перекрыть его transition -->
+    <link rel="stylesheet" href="../../assets/motion.css">
+    <link rel="stylesheet" href="../blog.css">
+</head>
+<body class="relative lang-en">
+
+    <!-- Interactive Background -->
+    <div id="vanta-bg"></div>
+
+    <!-- NAVIGATION -->
+    <nav class="fixed w-full z-50 top-0 left-0 border-b border-white/5 bg-slate-950/60 backdrop-blur-xl">
+        <div class="max-w-7xl mx-auto px-3 sm:px-4 md:px-6 h-16 flex items-center justify-between">
+            <a href="../../" class="flex items-center gap-2 sm:gap-2.5 md:gap-3 group shrink min-w-0">
+                <img src="../../logo.jpg" alt="Alexey Seleznev" class="w-7 h-7 sm:w-8 sm:h-8 md:w-9 md:h-9 rounded-lg sm:rounded-xl object-cover shadow-md border border-white/10 group-hover:border-purple-500/50 group-hover:scale-105 transition-all shrink-0">
+                <span class="text-xs min-[400px]:text-sm sm:text-base md:text-xl font-black tracking-tight uppercase outfit-font whitespace-nowrap text-white">ALEXEY-SELEZNEV<span class="text-purple-500 lowercase">.pro</span></span>
+            </a>
+            <div class="hidden xl:flex gap-4 text-sm font-semibold text-slate-400">
+                <a href="../../" class="nav-link hover:text-white transition-colors"><span class="ru-text">Главная</span><span class="ua-text">Головна</span><span class="en-text">Home</span></a>
+                <a href="../../opensource/" class="nav-link hover:text-white transition-colors"><span class="ru-text">Open Source</span><span class="ua-text">Open Source</span><span class="en-text">Open Source</span></a>
+                <a href="../../courses/" class="nav-link hover:text-white transition-colors"><span class="ru-text">Курсы</span><span class="ua-text">Курси</span><span class="en-text">Courses</span></a>
+                <a href="../../videos/" class="nav-link hover:text-white transition-colors"><span class="ru-text">Видеоуроки</span><span class="ua-text">Відеоуроки</span><span class="en-text">Video Lessons</span></a>
+                <a href="../../talks/" class="nav-link hover:text-white transition-colors"><span class="ru-text">Доклады и вебинары</span><span class="ua-text">Доповіді та вебінари</span><span class="en-text">Talks & Webinars</span></a>
+                <a href="../../articles/" class="nav-link hover:text-white transition-colors"><span class="ru-text">Статьи</span><span class="ua-text">Статті</span><span class="en-text">Articles</span></a>
+                <a href="../../interviews/" class="nav-link hover:text-white transition-colors"><span class="ru-text">Интервью</span><span class="ua-text">Інтерв'ю</span><span class="en-text">Interviews</span></a>
+                <a href="../../blog/" class="nav-link hover:text-white transition-colors active"><span class="ru-text">Блог</span><span class="ua-text">Блог</span><span class="en-text">Blog</span></a>
+            </div>
+
+            <div class="flex items-center gap-1.5 sm:gap-2 md:gap-4 shrink-0">
+                <div class="lang-switcher flex gap-1 sm:gap-1.5 md:gap-2 text-[11px] sm:text-xs md:text-sm font-bold border-r border-white/10 pr-1.5 sm:pr-3 md:pr-4 mr-0.5 sm:mr-1 md:mr-2 outfit-font">
+                    <button onclick="changeLang('en')" id="btn-en" class="active hover:text-white transition-colors">EN</button>
+                    <span class="text-slate-600">/</span>
+                    <button onclick="changeLang('ru')" id="btn-ru" class="text-slate-500 hover:text-white transition-colors">RU</button>
+                    <span class="text-slate-600">/</span>
+                    <button onclick="changeLang('ua')" id="btn-ua" class="text-slate-500 hover:text-white transition-colors">UA</button>
+                </div>
+
+                <a href="https://t.me/R4marketing" target="_blank" rel="noopener" class="text-slate-400 hover:text-blue-400 transition-colors hidden sm:block" aria-label="Telegram"><i class="fa-brands fa-telegram text-lg md:text-xl"></i></a>
+                <a href="https://github.com/selesnow" target="_blank" rel="noopener" class="text-slate-400 hover:text-white transition-colors hidden sm:block" aria-label="GitHub"><i class="fa-brands fa-github text-lg md:text-xl"></i></a>
+
+                <!-- Mobile Menu Button -->
+                <button id="mobile-menu-btn" class="xl:hidden w-8 h-8 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-slate-300 hover:text-white hover:bg-purple-500/20 hover:border-purple-500/40 transition-all focus:outline-none" aria-label="Toggle Navigation Menu" aria-expanded="false">
+                    <span class="m-burger" aria-hidden="true"><span></span><span></span></span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Navigation Menu Dropdown -->
+        <div id="mobile-menu" class="hidden xl:hidden border-t border-white/10 bg-slate-950/95 backdrop-blur-2xl shadow-2xl overflow-y-auto max-h-[calc(100vh-4rem)] transition-all">
+            <div class="max-w-7xl mx-auto px-6 py-6 space-y-1">
+                <a href="../../" class="flex items-center gap-3.5 px-4 py-3 rounded-xl text-slate-300 hover:text-white hover:bg-white/5 font-semibold text-base transition-colors">
+                    <i class="fa-solid fa-house text-purple-400 w-5 text-center"></i>
+                    <span class="ru-text">Главная</span><span class="ua-text">Головна</span><span class="en-text">Home</span>
+                </a>
+                <a href="../../opensource/" class="flex items-center gap-3.5 px-4 py-3 rounded-xl text-slate-300 hover:text-white hover:bg-white/5 font-semibold text-base transition-colors">
+                    <i class="fa-solid fa-code-branch text-purple-400 w-5 text-center"></i>
+                    <span class="ru-text">Open Source</span><span class="ua-text">Open Source</span><span class="en-text">Open Source</span>
+                </a>
+                <a href="../../courses/" class="flex items-center gap-3.5 px-4 py-3 rounded-xl text-slate-300 hover:text-white hover:bg-white/5 font-semibold text-base transition-colors">
+                    <i class="fa-solid fa-graduation-cap text-purple-400 w-5 text-center"></i>
+                    <span class="ru-text">Курсы</span><span class="ua-text">Курси</span><span class="en-text">Courses</span>
+                </a>
+                <a href="../../videos/" class="flex items-center gap-3.5 px-4 py-3 rounded-xl text-slate-300 hover:text-white hover:bg-white/5 font-semibold text-base transition-colors">
+                    <i class="fa-solid fa-circle-play text-purple-400 w-5 text-center"></i>
+                    <span class="ru-text">Видеоуроки</span><span class="ua-text">Відеоуроки</span><span class="en-text">Video Lessons</span>
+                </a>
+                <a href="../../talks/" class="flex items-center gap-3.5 px-4 py-3 rounded-xl text-slate-300 hover:text-white hover:bg-white/5 font-semibold text-base transition-colors">
+                    <i class="fa-solid fa-microphone-lines text-purple-400 w-5 text-center"></i>
+                    <span class="ru-text">Доклады и вебинары</span><span class="ua-text">Доповіді та вебінари</span><span class="en-text">Talks & Webinars</span>
+                </a>
+                <a href="../../articles/" class="flex items-center gap-3.5 px-4 py-3 rounded-xl text-slate-300 hover:text-white hover:bg-white/5 font-semibold text-base transition-colors">
+                    <i class="fa-solid fa-pen-nib text-purple-400 w-5 text-center"></i>
+                    <span class="ru-text">Статьи</span><span class="ua-text">Статті</span><span class="en-text">Articles</span>
+                </a>
+                <a href="../../interviews/" class="flex items-center gap-3.5 px-4 py-3 rounded-xl text-slate-300 hover:text-white hover:bg-white/5 font-semibold text-base transition-colors">
+                    <i class="fa-regular fa-newspaper text-purple-400 w-5 text-center"></i>
+                    <span class="ru-text">Интервью</span><span class="ua-text">Інтерв'ю</span><span class="en-text">Interviews</span>
+                </a>
+                <a href="../../blog/" class="flex items-center gap-3.5 px-4 py-3 rounded-xl text-white bg-white/5 hover:text-white hover:bg-white/5 font-semibold text-base transition-colors">
+                    <i class="fa-solid fa-feather-pointed text-purple-400 w-5 text-center"></i>
+                    <span class="ru-text">Блог</span><span class="ua-text">Блог</span><span class="en-text">Blog</span>
+                </a>
+
+                <div class="pt-4 mt-3 border-t border-white/10 flex items-center justify-around text-slate-400">
+                    <a href="https://t.me/R4marketing" target="_blank" rel="noopener" class="p-2 hover:text-blue-400 transition-colors flex items-center gap-2 text-sm font-semibold">
+                        <i class="fa-brands fa-telegram text-xl"></i> Telegram
+                    </a>
+                    <a href="https://github.com/selesnow" target="_blank" rel="noopener" class="p-2 hover:text-white transition-colors flex items-center gap-2 text-sm font-semibold">
+                        <i class="fa-brands fa-github text-xl"></i> GitHub
+                    </a>
+                    <a href="https://www.youtube.com/R4marketing" target="_blank" rel="noopener" class="p-2 hover:text-red-500 transition-colors flex items-center gap-2 text-sm font-semibold">
+                        <i class="fa-brands fa-youtube text-xl"></i> YouTube
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="b-wrap relative z-10">
+        <nav class="b-crumbs" aria-label="breadcrumb">
+            <a href="../../"><span class="ru-text">Главная</span><span class="ua-text">Головна</span><span class="en-text">Home</span></a><span>/</span><a href="../"><span class="ru-text">Блог</span><span class="ua-text">Блог</span><span class="en-text">Blog</span></a><span>/</span><a href="../?cat=ai#posts">AI</a>
+        </nav>
+        <div class="b-layout has-toc">
+            <article class="bento-glass no-lift b-article" data-aos="fade-up">
+                <div class="bento-content">
+                    <div class="b-cats"><a class="b-chip b-chip-cat" href="../?cat=ai#posts">AI</a></div>
+                    <h1 class="b-title outfit-font"><span class="ru-text">AcpGram: командная работа с код-агентами через Telegram</span><span class="ua-text">AcpGram: командна робота з код-агентами через Telegram</span><span class="en-text">AcpGram: team work with coding agents via Telegram</span></h1>
+                    <div class="b-meta">
+                        <span><i class="fa-regular fa-calendar" aria-hidden="true"></i><span class="ru-text">28 декабря 2026</span><span class="ua-text">28 грудня 2026</span><span class="en-text">28 Dec 2026</span></span>
+                        <span><i class="fa-regular fa-clock" aria-hidden="true"></i><span class="ru-text">3 мин чтения</span><span class="ua-text">3 хв читання</span><span class="en-text">3 min read</span></span>
+                        <span class="b-lang" title="Русский, українська, English">RU · UA · EN</span>
+                    </div>
+                    
+                    <figure class="b-cover"><img src="../images/covers/acpgram-komandnaya-rabota.webp" alt="" width="1200" height="630" decoding="async"></figure>
+                    <div class="b-prose ru-text"><p><strong>AcpGram</strong> можно поставить на общий сервер и пустить к нему всю команду — в том числе тех, кто не работает в терминале: всё управление идёт из Telegram. Каждый сотрудник пишет задачи агенту в своём чате, а администратор решает, кому что доступно. В этом ролике — обзор командной работы:</p>
+<div class="b-video b-short"><iframe src="https://www.youtube-nocookie.com/embed/LSyeHI1zh9A" title="Video" loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+
+<h2 id="_1">Как добавить сотрудника</h2>
+<p>По умолчанию бот отвечает только владельцу (настройка <code>ALLOWED_USER_ID</code>). Остальных добавляют тремя способами:</p>
+<ul>
+<li><strong>Одноразовая ссылка.</strong> <code>/invite</code> спрашивает уровень доступа и создаёт ссылку, которая действует 24 часа.</li>
+<li><strong>Приглашение из контактов.</strong> Там же кнопка «👥 Пригласить из контактов» — можно подключить до 10 человек сразу.</li>
+<li><strong>Запрос доступа.</strong> Человек пишет боту, администратор получает заявку и одобряет или отклоняет её кнопками.</li>
+</ul>
+<p>Команда <code>/users</code> показывает список сотрудников. В карточке — уровень доступа, доступные агенты и модели, папка проектов и кнопка отзыва доступа.</p>
+<h2 id="_2">Уровни доступа</h2>
+<div class="b-table"><table>
+<thead>
+<tr>
+<th>Уровень</th>
+<th>Что может агент</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Чтение</td>
+<td>только читает и анализирует, ничего не меняет</td>
+</tr>
+<tr>
+<td>Обычный</td>
+<td>спрашивает разрешение на правки и команды, запросы приходят сотруднику</td>
+</tr>
+<tr>
+<td>Полный</td>
+<td>работает с минимумом подтверждений или совсем без них</td>
+</tr>
+<tr>
+<td>Администратор</td>
+<td>полный доступ и управление сотрудниками</td>
+</tr>
+</tbody>
+</table></div>
+<p>Уровень «Полный» давайте только тем, кому доверяете: без песочницы агент работает с правами учётной записи бота и может менять файлы за пределами проекта.</p>
+<h2 id="_3">Свои агенты, модели и вход</h2>
+<ul>
+<li>Новому сотруднику доступен только агент по умолчанию, остальных администратор включает переключателями в его карточке.</li>
+<li>Модели тоже ограничиваются в карточке. Если агент всё же выйдет на запрещённую модель, запрос остановится.</li>
+<li>У Claude Code, Codex, OpenCode, Grok и Antigravity у каждого сотрудника свой вход в свою учётную запись: подписка, лимиты и ключи администратора ему не передаются. Для Gemini, Qwen и Copilot по умолчанию вход общий, но сотрудник может прислать свой ключ через <code>/login</code> — бот удалит сообщение с ключом из чата.</li>
+</ul>
+<h2 id="_4">Свои папки и безопасность</h2>
+<ul>
+<li><code>USER_WORKSPACES=1</code> вместе с <code>PROJECTS_ROOT</code> даёт каждому сотруднику личную папку <code>&lt;корень&gt;/&lt;Telegram ID&gt;</code>. В <code>/users</code> можно назначить и любую существующую папку внутри корня — сотрудник не увидит чужие проекты и не поднимется выше своего пространства.</li>
+<li>На Linux агента можно изолировать песочницей (<code>AGENT_SANDBOX=bwrap</code>), чтобы он не выходил за пределы рабочей папки.</li>
+</ul>
+<h2 id="_5">Контроль и лимиты</h2>
+<ul>
+<li><code>/active</code> — кто работает прямо сейчас и кнопки завершения сессий.</li>
+<li>Одновременно у команды работает не больше трёх агентов сотрудников (<code>MAX_AGENTS</code>), администратор в лимит не входит; у одного сотрудника — до двух агентов, у администратора — до четырёх. Простаивающая сессия закрывается через 30 минут (<code>IDLE_MINUTES</code>).</li>
+<li><code>/usage</code> — запросы, токены и стоимость по каждому сотруднику за 24 часа, 7 и 30 дней.</li>
+<li><code>/settings</code> — администратор меняет основные параметры <code>.env</code> прямо из Telegram. Секреты и API-ключи в чат не попадают.</li>
+</ul>
+<h2 id="_6">Если бот работает в группе</h2>
+<p>В режиме приложения бота можно подключить к рабочей группе: доступ выдаётся по членству, бот отвечает на <strong>@упоминание</strong> и реплай, а у каждого участника свой диалог. Подробности — в разделе <a href="https://alexey-seleznev.pro/acpgram/docs/#app-groups">«Рабочие группы»</a>.</p>
+<h2 id="_7">Где смотреть дальше</h2>
+<ul>
+<li><a href="https://alexey-seleznev.pro/acpgram/docs/#team">Документация: работа в команде</a> — приглашения, уровни доступа, папки, лимиты и <code>/usage</code> подробно.</li>
+<li><a href="https://alexey-seleznev.pro/acpgram/">Страница AcpGram</a> — возможности, скриншоты и установка в пять шагов.</li>
+<li><a href="https://alexey-seleznev.pro/blog/acpgram-agenty-i-git-v-telegram/">Предыдущая статья: агенты и Git прямо в Telegram</a> — полный цикл работы над проектом из чата.</li>
+</ul></div><div class="b-prose ua-text"><p><strong>AcpGram</strong> можна встановити на спільний сервер і надати доступ усій команді — зокрема тим, хто не працює в терміналі: усе керування відбувається з Telegram. Кожен співробітник пише завдання агенту у своєму чаті, а адміністратор вирішує, кому що доступно. У цьому ролику — огляд командної роботи:</p>
+<div class="b-video b-short"><iframe src="https://www.youtube-nocookie.com/embed/LSyeHI1zh9A" title="Video" loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+
+<h2 id="_1">Як додати співробітника</h2>
+<p>За замовчуванням бот відповідає лише власнику (налаштування <code>ALLOWED_USER_ID</code>). Решту додають трьома способами:</p>
+<ul>
+<li><strong>Одноразове посилання.</strong> <code>/invite</code> запитує рівень доступу й створює посилання, яке діє 24 години.</li>
+<li><strong>Запрошення з контактів.</strong> Там само кнопка «👥 Запросити з контактів» — можна підключити до 10 людей одразу.</li>
+<li><strong>Запит доступу.</strong> Людина пише боту, адміністратор отримує заявку і схвалює або відхиляє її кнопками.</li>
+</ul>
+<p>Команда <code>/users</code> показує список співробітників. У картці — рівень доступу, доступні агенти й моделі, папка проєктів і кнопка відкликання доступу.</p>
+<h2 id="_2">Рівні доступу</h2>
+<div class="b-table"><table>
+<thead>
+<tr>
+<th>Рівень</th>
+<th>Що може агент</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Читання</td>
+<td>лише читає й аналізує, нічого не змінює</td>
+</tr>
+<tr>
+<td>Звичайний</td>
+<td>запитує дозвіл на редагування й команди; запити надходять співробітнику</td>
+</tr>
+<tr>
+<td>Повний</td>
+<td>працює з мінімумом підтверджень або зовсім без них</td>
+</tr>
+<tr>
+<td>Адміністратор</td>
+<td>повний доступ і керування співробітниками</td>
+</tr>
+</tbody>
+</table></div>
+<p>Рівень «Повний» надавайте лише тим, кому довіряєте: без пісочниці агент працює з правами облікового запису бота й може змінювати файли за межами проєкту.</p>
+<h2 id="_3">Свої агенти, моделі та вхід</h2>
+<ul>
+<li>Новому співробітнику доступний лише агент за замовчуванням, решту адміністратор вмикає перемикачами в його картці.</li>
+<li>Моделі теж обмежуються в картці. Якщо агент усе ж використає заборонену модель, запит зупиниться.</li>
+<li>У Claude Code, Codex, OpenCode, Grok і Antigravity у кожного співробітника свій вхід до своєї облікової записи: підписка, ліміти й ключі адміністратора йому не передаються. Для Gemini, Qwen і Copilot за замовчуванням вхід спільний, але співробітник може надіслати свій ключ через <code>/login</code> — бот видалить повідомлення з ключем із чату.</li>
+</ul>
+<h2 id="_4">Свої папки й безпека</h2>
+<ul>
+<li><code>USER_WORKSPACES=1</code> разом із <code>PROJECTS_ROOT</code> дає кожному співробітнику особисту папку <code>&lt;корінь&gt;/&lt;Telegram ID&gt;</code>. У <code>/users</code> можна призначити й будь-яку наявну папку всередині кореня — співробітник не побачить чужі проєкти й не підніметься вище свого простору.</li>
+<li>На Linux агента можна ізолювати пісочницею (<code>AGENT_SANDBOX=bwrap</code>), щоб він не виходив за межі робочої папки.</li>
+</ul>
+<h2 id="_5">Контроль і ліміти</h2>
+<ul>
+<li><code>/active</code> — хто працює просто зараз і кнопки завершення сесій.</li>
+<li>Одночасно в команди працює не більше трьох агентів співробітників (<code>MAX_AGENTS</code>), адміністратор у ліміт не входить; в одного співробітника — до двох агентів, в адміністратора — до чотирьох. Сесія простою закривається через 30 хвилин (<code>IDLE_MINUTES</code>).</li>
+<li><code>/usage</code> — запити, токени й вартість за кожним співробітником за 24 години, 7 і 30 днів.</li>
+<li><code>/settings</code> — адміністратор змінює основні параметри <code>.env</code> прямо з Telegram. Секрети й API-ключі до чату не потрапляють.</li>
+</ul>
+<h2 id="_6">Якщо бот працює в групі</h2>
+<p>У режимі застосунку бота можна підключити до робочої групи: доступ видається за членством, бот відповідає на <strong>@згадку</strong> й реплай, а в кожного учасника свій діалог. Докладніше — у розділі <a href="https://alexey-seleznev.pro/acpgram/docs/#app-groups">«Робочі групи»</a>.</p>
+<h2 id="_7">Де дивитися далі</h2>
+<ul>
+<li><a href="https://alexey-seleznev.pro/acpgram/docs/#team">Документація: робота в команді</a> — запрошення, рівні доступу, папки, ліміти та <code>/usage</code> докладно.</li>
+<li><a href="https://alexey-seleznev.pro/acpgram/">Сторінка AcpGram</a> — можливості, скріншоти й встановлення в п’ять кроків.</li>
+<li><a href="https://alexey-seleznev.pro/blog/acpgram-agenty-i-git-v-telegram/">Попередня стаття: агенти й Git прямо в Telegram</a> — повний цикл роботи над проєктом із чату.</li>
+</ul></div><div class="b-prose en-text"><p>You can install <strong>AcpGram</strong> on a shared server and open it to the whole team — including people who never touch a terminal: everything is controlled from Telegram. Each teammate sends tasks to the agent in their own chat, and the administrator decides who can do what. This video gives an overview of team work:</p>
+<div class="b-video b-short"><iframe src="https://www.youtube-nocookie.com/embed/LSyeHI1zh9A" title="Video" loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+
+<h2 id="how-to-add-a-teammate">How to add a teammate</h2>
+<p>By default the bot answers only the owner (the <code>ALLOWED_USER_ID</code> setting). Others are added in three ways:</p>
+<ul>
+<li><strong>One-time link.</strong> <code>/invite</code> asks for the access level and creates a link valid for 24 hours.</li>
+<li><strong>Invite from contacts.</strong> The same screen has the “👥 Invite from contacts” button — up to 10 people at once.</li>
+<li><strong>Access request.</strong> The person writes to the bot, and the administrator gets a request and approves or rejects it with buttons.</li>
+</ul>
+<p>The <code>/users</code> command lists your teammates. A card shows the access level, available agents and models, the project folder and a revoke access button.</p>
+<h2 id="access-levels">Access levels</h2>
+<div class="b-table"><table>
+<thead>
+<tr>
+<th>Level</th>
+<th>What the agent can do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Read-only</td>
+<td>only reads and analyzes, changes nothing</td>
+</tr>
+<tr>
+<td>Standard</td>
+<td>asks permission for edits and commands; requests go to the teammate</td>
+</tr>
+<tr>
+<td>Full</td>
+<td>works with minimal confirmations or none at all</td>
+</tr>
+<tr>
+<td>Administrator</td>
+<td>full access and teammate management</td>
+</tr>
+</tbody>
+</table></div>
+<p>Give the “Full” level only to people you trust: without the sandbox the agent runs with the bot account’s rights and can change files outside the project.</p>
+<h2 id="personal-agents-models-and-logins">Personal agents, models and logins</h2>
+<ul>
+<li>A new teammate only gets the default agent; the administrator enables the rest with toggles on their card.</li>
+<li>Models can be limited on the card too. If the agent does use a disallowed model, the request is stopped.</li>
+<li>With Claude Code, Codex, OpenCode, Grok and Antigravity every teammate signs in to their own account: the administrator’s subscription, limits and keys are not passed to them. Gemini, Qwen and Copilot share a login by default, but a teammate can send their own key via <code>/login</code> — the bot deletes the message with the key from the chat.</li>
+</ul>
+<h2 id="own-folders-and-security">Own folders and security</h2>
+<ul>
+<li><code>USER_WORKSPACES=1</code> together with <code>PROJECTS_ROOT</code> gives each teammate a personal folder <code>&lt;root&gt;/&lt;Telegram ID&gt;</code>. In <code>/users</code> you can also assign any existing folder inside the root — a teammate never sees other people’s projects and cannot go above their own space.</li>
+<li>On Linux the agent can be isolated with a sandbox (<code>AGENT_SANDBOX=bwrap</code>) so it cannot leave the working folder.</li>
+</ul>
+<h2 id="control-and-limits">Control and limits</h2>
+<ul>
+<li><code>/active</code> — who is working right now, with buttons to end sessions.</li>
+<li>The team runs no more than three teammate agents at once (<code>MAX_AGENTS</code>); the administrator is not counted. One teammate can have up to two agents, the administrator up to four. An idle session closes after 30 minutes (<code>IDLE_MINUTES</code>).</li>
+<li><code>/usage</code> — requests, tokens and cost per teammate over 24 hours, 7 and 30 days.</li>
+<li><code>/settings</code> — the administrator edits the main <code>.env</code> settings right from Telegram. Secrets and API keys never appear in the chat.</li>
+</ul>
+<h2 id="when-the-bot-works-in-a-group">When the bot works in a group</h2>
+<p>In application mode the bot can be connected to a work group: access is granted by membership, the bot replies to <strong>@mentions</strong> and replies, and every participant has their own dialog. See <a href="https://alexey-seleznev.pro/acpgram/docs/#app-groups">“Work groups”</a> for details.</p>
+<h2 id="where-to-go-next">Where to go next</h2>
+<ul>
+<li><a href="https://alexey-seleznev.pro/acpgram/docs/#team">Documentation: team work</a> — invitations, access levels, folders, limits and <code>/usage</code> in detail.</li>
+<li><a href="https://alexey-seleznev.pro/acpgram/">AcpGram page</a> — features, screenshots and installation in five steps.</li>
+<li><a href="https://alexey-seleznev.pro/blog/acpgram-agenty-i-git-v-telegram/">Previous article: agents and Git right inside Telegram</a> — the full project workflow from the chat.</li>
+</ul></div>
+                    
+                    <div class="b-tags"><a class="b-chip" href="../?tag=acpgram#posts">AcpGram</a><a class="b-chip" href="../?tag=ai#posts">AI</a><a class="b-chip" href="../?tag=telegram#posts">Telegram</a><a class="b-chip" href="../?tag=vibe-coding#posts">Vibe coding</a></div>
+                </div>
+            </article>
+            <aside class="b-toc" aria-label="Contents"><div class="b-toc-title"><span class="ru-text">Содержание</span><span class="ua-text">Зміст</span><span class="en-text">Contents</span></div><div class="ru-text"><ul><li><a href="#_1">Как добавить сотрудника</a></li><li><a href="#_2">Уровни доступа</a></li><li><a href="#_3">Свои агенты, модели и вход</a></li><li><a href="#_4">Свои папки и безопасность</a></li><li><a href="#_5">Контроль и лимиты</a></li><li><a href="#_6">Если бот работает в группе</a></li><li><a href="#_7">Где смотреть дальше</a></li></ul></div><div class="ua-text"><ul><li><a href="#_1">Як додати співробітника</a></li><li><a href="#_2">Рівні доступу</a></li><li><a href="#_3">Свої агенти, моделі та вхід</a></li><li><a href="#_4">Свої папки й безпека</a></li><li><a href="#_5">Контроль і ліміти</a></li><li><a href="#_6">Якщо бот працює в групі</a></li><li><a href="#_7">Де дивитися далі</a></li></ul></div><div class="en-text"><ul><li><a href="#how-to-add-a-teammate">How to add a teammate</a></li><li><a href="#access-levels">Access levels</a></li><li><a href="#personal-agents-models-and-logins">Personal agents, models and logins</a></li><li><a href="#own-folders-and-security">Own folders and security</a></li><li><a href="#control-and-limits">Control and limits</a></li><li><a href="#when-the-bot-works-in-a-group">When the bot works in a group</a></li><li><a href="#where-to-go-next">Where to go next</a></li></ul></div></aside>
+        </div>
+        <section class="b-related">
+            <h2 class="outfit-font"><span class="ru-text">Читайте также</span><span class="ua-text">Читайте також</span><span class="en-text">Related posts</span></h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <a href="../acpgram-agenty-i-git-v-telegram/" class="bento-glass group flex flex-col p-2 rounded-3xl" data-aos="fade-up" data-aos-delay="0">
+                    <div class="bento-content flex flex-col h-full">
+                    <div class="cover h-44 rounded-2xl"><div class="cover-fallback"><i class="fa-solid fa-feather-pointed text-5xl"></i></div><img src="../images/covers/acpgram-agenty-i-git-v-telegram.webp" alt="" loading="lazy" width="640" height="360" onerror="this.remove()"><div class="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/10 to-transparent"></div><div class="absolute top-3 left-3 text-[10px] font-mono font-bold uppercase tracking-wider px-2.5 py-1 rounded-lg backdrop-blur-md bg-slate-950/80 border border-white/10 text-purple-300"><span class="ru-text">дек. 2026</span><span class="ua-text">груд. 2026</span><span class="en-text">Dec 2026</span></div></div>
+                    <div class="px-3 pt-4 pb-3 flex flex-col flex-1">
+                        <div class="text-xs text-slate-400 mb-2 flex items-center gap-2"><i class="fa-regular fa-clock text-purple-400" aria-hidden="true"></i><span class="ru-text">2 мин чтения</span><span class="ua-text">2 хв читання</span><span class="en-text">2 min read</span><span class="b-lang" title="Русский, українська, English">RU · UA · EN</span></div>
+                        <h3 class="font-bold text-[17px] leading-snug text-slate-100 group-hover:text-purple-300 transition-colors outfit-font line-clamp-3 mb-2"><span class="ru-text">AcpGram: агенты и Git прямо в Telegram</span><span class="ua-text">AcpGram: агенти й Git прямо в Telegram</span><span class="en-text">AcpGram: agents and Git right inside Telegram</span></h3>
+                        <p class="text-sm text-slate-400 leading-relaxed line-clamp-3 flex-1"><span class="ru-text">Кодовые агенты на вашем ноутбуке или сервере под управлением из Telegram, встроенный Git без токенов в переписке и полный цикл работы над проектом в трёхминутном ролике.</span><span class="ua-text">Кодові агенти на вашому ноутбуці чи сервері під керуванням із Telegram, вбудований Git без токенів у переписці та повний цикл роботи над проєктом у трихвилинному ролику.</span><span class="en-text">Coding agents on your laptop or server controlled from Telegram, built-in Git without tokens in the chat and a full project workflow in a three-minute video.</span></p>
+                        <div class="mt-4 pt-3 border-t border-white/5 flex items-center justify-between gap-3">
+                            <div class="flex flex-wrap gap-1.5"><span class="px-2 py-0.5 rounded-md bg-white/5 border border-white/5 text-[11px] text-slate-400">AcpGram</span> <span class="px-2 py-0.5 rounded-md bg-white/5 border border-white/5 text-[11px] text-slate-400">AI</span></div>
+                            <i class="fa-solid fa-arrow-right text-xs text-slate-500 group-hover:text-purple-300 transition-colors shrink-0" aria-hidden="true"></i>
+                        </div>
+                    </div>
+                    </div>
+                </a>
+                <a href="../acpgram-1-40-chto-izmenilos-posle-1-30/" class="bento-glass group flex flex-col p-2 rounded-3xl" data-aos="fade-up" data-aos-delay="60">
+                    <div class="bento-content flex flex-col h-full">
+                    <div class="cover h-44 rounded-2xl"><div class="cover-fallback"><i class="fa-solid fa-feather-pointed text-5xl"></i></div><img src="../images/covers/acpgram-1-40-chto-izmenilos-posle-1-30.webp" alt="" loading="lazy" width="640" height="360" onerror="this.remove()"><div class="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/10 to-transparent"></div><div class="absolute top-3 left-3 text-[10px] font-mono font-bold uppercase tracking-wider px-2.5 py-1 rounded-lg backdrop-blur-md bg-slate-950/80 border border-white/10 text-purple-300"><span class="ru-text">дек. 2026</span><span class="ua-text">груд. 2026</span><span class="en-text">Dec 2026</span></div></div>
+                    <div class="px-3 pt-4 pb-3 flex flex-col flex-1">
+                        <div class="text-xs text-slate-400 mb-2 flex items-center gap-2"><i class="fa-regular fa-clock text-purple-400" aria-hidden="true"></i><span class="ru-text">12 мин чтения</span><span class="ua-text">12 хв читання</span><span class="en-text">12 min read</span><span class="b-lang" title="Русский, українська, English">RU · UA · EN</span></div>
+                        <h3 class="font-bold text-[17px] leading-snug text-slate-100 group-hover:text-purple-300 transition-colors outfit-font line-clamp-3 mb-2"><span class="ru-text">AcpGram 1.40: что изменилось после 1.30</span><span class="ua-text">AcpGram 1.40: що змінилося після 1.30</span><span class="en-text">AcpGram 1.40: what has changed since 1.30</span></h3>
+                        <p class="text-sm text-slate-400 leading-relaxed line-clamp-3 flex-1"><span class="ru-text">Что нового в AcpGram после версии 1.30: восемь движков вместо пяти, ключи API вне агента, расширенный Git в Telegram, кнопки и темы в диалоге, настройки безопасности для команды и…</span><span class="ua-text">Що нового в AcpGram після версії 1.30: вісім рушіїв замість п’яти, ключі API поза агентом, розширений Git у Telegram, кнопки і теми в діалозі, налаштування безпеки для команди та оновлення інсталятора.</span><span class="en-text">What is new in AcpGram after 1.30: eight engines instead of five, API keys kept away from the agent, an extended Git menu in Telegram, reply buttons and topics in the chat, security settings for teams and an updated installer.</span></p>
+                        <div class="mt-4 pt-3 border-t border-white/5 flex items-center justify-between gap-3">
+                            <div class="flex flex-wrap gap-1.5"><span class="px-2 py-0.5 rounded-md bg-white/5 border border-white/5 text-[11px] text-slate-400">AcpGram</span> <span class="px-2 py-0.5 rounded-md bg-white/5 border border-white/5 text-[11px] text-slate-400">AI</span></div>
+                            <i class="fa-solid fa-arrow-right text-xs text-slate-500 group-hover:text-purple-300 transition-colors shrink-0" aria-hidden="true"></i>
+                        </div>
+                    </div>
+                    </div>
+                </a>
+                <a href="../acpgram-proekty-fayly-i-sessii-s-telefona/" class="bento-glass group flex flex-col p-2 rounded-3xl" data-aos="fade-up" data-aos-delay="120">
+                    <div class="bento-content flex flex-col h-full">
+                    <div class="cover h-44 rounded-2xl"><div class="cover-fallback"><i class="fa-solid fa-feather-pointed text-5xl"></i></div><img src="../images/covers/acpgram-proekty-fayly-i-sessii-s-telefona.webp" alt="" loading="lazy" width="640" height="360" onerror="this.remove()"><div class="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/10 to-transparent"></div><div class="absolute top-3 left-3 text-[10px] font-mono font-bold uppercase tracking-wider px-2.5 py-1 rounded-lg backdrop-blur-md bg-slate-950/80 border border-white/10 text-purple-300"><span class="ru-text">нояб. 2026</span><span class="ua-text">листоп. 2026</span><span class="en-text">Nov 2026</span></div></div>
+                    <div class="px-3 pt-4 pb-3 flex flex-col flex-1">
+                        <div class="text-xs text-slate-400 mb-2 flex items-center gap-2"><i class="fa-regular fa-clock text-purple-400" aria-hidden="true"></i><span class="ru-text">1 мин чтения</span><span class="ua-text">1 хв читання</span><span class="en-text">1 min read</span><span class="b-lang" title="Русский">RU</span></div>
+                        <h3 class="font-bold text-[17px] leading-snug text-slate-100 group-hover:text-purple-300 transition-colors outfit-font line-clamp-3 mb-2">AcpGram: проекты, файлы и сессии код-агентов с телефона</h3>
+                        <p class="text-sm text-slate-400 leading-relaxed line-clamp-3 flex-1">Видеодемонстрация возможностей AcpGram: управление проектами и топиками, загрузка файлов и .env с телефона, смена агента и модели, сохранение сессий.</p>
+                        <div class="mt-4 pt-3 border-t border-white/5 flex items-center justify-between gap-3">
+                            <div class="flex flex-wrap gap-1.5"><span class="px-2 py-0.5 rounded-md bg-white/5 border border-white/5 text-[11px] text-slate-400">AcpGram</span> <span class="px-2 py-0.5 rounded-md bg-white/5 border border-white/5 text-[11px] text-slate-400">AI</span></div>
+                            <i class="fa-solid fa-arrow-right text-xs text-slate-500 group-hover:text-purple-300 transition-colors shrink-0" aria-hidden="true"></i>
+                        </div>
+                    </div>
+                    </div>
+                </a></div>
+        </section>
+        <a href="../" class="b-back"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i><span class="ru-text">Ко всем материалам</span><span class="ua-text">До всіх матеріалів</span><span class="en-text">All posts</span></a>
+    </main>
+
+    <section class="px-6 max-w-7xl mx-auto pb-24 relative z-10">
+        <div class="grid md:grid-cols-2 gap-6" data-aos="fade-up">
+            <a href="https://t.me/R4marketing" target="_blank" rel="noopener" class="bento-glass p-8 rounded-[2rem] flex items-center gap-6 group" style="background: linear-gradient(145deg, rgba(30, 41, 59, 0.4), rgba(59, 130, 246, 0.1));">
+                <div class="bento-content w-16 h-16 bg-blue-500/20 rounded-2xl flex items-center justify-center text-blue-400 text-3xl shrink-0 group-hover:scale-110 transition-transform"><i class="fa-brands fa-telegram"></i></div>
+                <div class="bento-content flex-1">
+                    <h3 class="text-xl font-bold text-white mb-1 outfit-font"><span class="ru-text">Telegram-канал R4marketing</span><span class="ua-text">Telegram-канал R4marketing</span><span class="en-text">R4marketing on Telegram</span></h3>
+                    <p class="text-slate-400 text-sm"><span class="ru-text">Новые статьи, видео и заметки по R — первыми.</span><span class="ua-text">Нові статті, відео та нотатки з R — першими.</span><span class="en-text">New articles, videos and R notes — first.</span></p>
+                </div>
+                <i class="bento-content fa-solid fa-arrow-right text-blue-400 group-hover:translate-x-1 transition-transform"></i>
+            </a>
+            <a href="https://www.youtube.com/R4marketing/?sub_confirmation=1" target="_blank" rel="noopener" class="bento-glass p-8 rounded-[2rem] flex items-center gap-6 group" style="background: linear-gradient(145deg, rgba(30, 41, 59, 0.4), rgba(239, 68, 68, 0.1));">
+                <div class="bento-content w-16 h-16 bg-red-500/20 rounded-2xl flex items-center justify-center text-red-500 text-3xl shrink-0 group-hover:scale-110 transition-transform"><i class="fa-brands fa-youtube"></i></div>
+                <div class="bento-content flex-1">
+                    <h3 class="text-xl font-bold text-white mb-1 outfit-font"><span class="ru-text">YouTube-канал R4marketing</span><span class="ua-text">YouTube-канал R4marketing</span><span class="en-text">R4marketing on YouTube</span></h3>
+                    <p class="text-slate-400 text-sm"><span class="ru-text">Видеоуроки по R, аналитике и AI-инструментам.</span><span class="ua-text">Відеоуроки з R, аналітики та AI-інструментів.</span><span class="en-text">Video lessons on R, analytics and AI tools.</span></p>
+                </div>
+                <i class="bento-content fa-solid fa-arrow-right text-red-400 group-hover:translate-x-1 transition-transform"></i>
+            </a>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="border-t border-white/5 bg-slate-950/80 backdrop-blur-md pt-16 pb-8 relative z-10">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-8">
+                <div class="sm:col-span-2 lg:col-span-4">
+                    <a href="../../" class="inline-flex items-center gap-3 group mb-5">
+                        <img src="../../logo.jpg" alt="Alexey Seleznev" class="w-10 h-10 rounded-xl object-cover border border-white/10 group-hover:border-purple-500/50 transition-colors">
+                        <span class="text-lg font-black tracking-tight uppercase outfit-font text-white">ALEXEY-SELEZNEV<span class="text-purple-500 lowercase">.pro</span></span>
+                    </a>
+                    <p class="text-sm text-slate-400 leading-relaxed max-w-sm mb-6"><span class="ru-text">Head of Analytics в Fractal (ex. Netpeak Group). Автор open source R-пакетов, бесплатных курсов по R и проекта R4marketing.</span><span class="ua-text">Head of Analytics у Fractal (ex. Netpeak Group). Автор open source R-пакетів, безкоштовних курсів з R та проєкту R4marketing.</span><span class="en-text">Head of Analytics at Fractal (ex. Netpeak Group). Author of open source R packages, free R courses and the R4marketing project.</span></p>
+                    <div class="flex flex-wrap gap-2">
+                        <a href="https://t.me/R4marketing" target="_blank" rel="noopener" aria-label="Telegram R4marketing" class="w-10 h-10 rounded-xl border border-white/10 bg-white/5 flex items-center justify-center text-slate-400 hover:text-blue-400 hover:border-blue-500/40 transition-all hover:-translate-y-0.5"><i class="fa-brands fa-telegram"></i></a>
+                        <a href="https://www.youtube.com/R4marketing" target="_blank" rel="noopener" aria-label="YouTube R4marketing" class="w-10 h-10 rounded-xl border border-white/10 bg-white/5 flex items-center justify-center text-slate-400 hover:text-red-500 hover:border-red-500/40 transition-all hover:-translate-y-0.5"><i class="fa-brands fa-youtube"></i></a>
+                        <a href="https://github.com/selesnow" target="_blank" rel="noopener" aria-label="GitHub" class="w-10 h-10 rounded-xl border border-white/10 bg-white/5 flex items-center justify-center text-slate-400 hover:text-white hover:border-white/30 transition-all hover:-translate-y-0.5"><i class="fa-brands fa-github"></i></a>
+                        <a href="https://linkedin.com/in/selesnow" target="_blank" rel="noopener" aria-label="LinkedIn" class="w-10 h-10 rounded-xl border border-white/10 bg-white/5 flex items-center justify-center text-slate-400 hover:text-blue-500 hover:border-blue-500/40 transition-all hover:-translate-y-0.5"><i class="fa-brands fa-linkedin"></i></a>
+                        <a href="https://facebook.com/selesnow" target="_blank" rel="noopener" aria-label="Facebook" class="w-10 h-10 rounded-xl border border-white/10 bg-white/5 flex items-center justify-center text-slate-400 hover:text-blue-600 hover:border-blue-600/40 transition-all hover:-translate-y-0.5"><i class="fa-brands fa-facebook"></i></a>
+                        <a href="https://www.instagram.com/alexey.selesnow" target="_blank" rel="noopener" aria-label="Instagram" class="w-10 h-10 rounded-xl border border-white/10 bg-white/5 flex items-center justify-center text-slate-400 hover:text-pink-500 hover:border-pink-500/40 transition-all hover:-translate-y-0.5"><i class="fa-brands fa-instagram"></i></a>
+                        <a href="https://habr.com/ru/users/selesnow/" target="_blank" rel="noopener" aria-label="Habr" class="w-10 h-10 rounded-xl border border-white/10 bg-white/5 flex items-center justify-center text-slate-400 hover:text-teal-400 hover:border-teal-400/40 transition-all hover:-translate-y-0.5"><i class="fa-solid fa-h"></i></a>
+                    </div>
+                </div>
+
+                <nav class="lg:col-span-2" aria-label="Site map">
+                    <h3 class="text-xs font-bold uppercase tracking-widest text-slate-500 mb-5 outfit-font"><span class="ru-text">Сайт</span><span class="ua-text">Сайт</span><span class="en-text">Site</span></h3>
+                    <ul class="space-y-3">
+                        <li><a href="../../" class="flex items-center gap-2.5 text-sm text-slate-400 hover:text-white transition-colors group/link"><i class="fa-solid fa-house w-4 text-center text-xs text-slate-600 group-hover/link:text-purple-400 transition-colors"></i><span class="ru-text">Главная</span><span class="ua-text">Головна</span><span class="en-text">Home</span></a></li>
+                        <li><a href="../../opensource/" class="flex items-center gap-2.5 text-sm text-slate-400 hover:text-white transition-colors group/link"><i class="fa-solid fa-code-branch w-4 text-center text-xs text-slate-600 group-hover/link:text-purple-400 transition-colors"></i><span class="ru-text">Open Source</span><span class="ua-text">Open Source</span><span class="en-text">Open Source</span></a></li>
+                        <li><a href="../../courses/" class="flex items-center gap-2.5 text-sm text-slate-400 hover:text-white transition-colors group/link"><i class="fa-solid fa-graduation-cap w-4 text-center text-xs text-slate-600 group-hover/link:text-purple-400 transition-colors"></i><span class="ru-text">Курсы</span><span class="ua-text">Курси</span><span class="en-text">Courses</span></a></li>
+                        <li><a href="../../videos/" class="flex items-center gap-2.5 text-sm text-slate-400 hover:text-white transition-colors group/link"><i class="fa-solid fa-circle-play w-4 text-center text-xs text-slate-600 group-hover/link:text-purple-400 transition-colors"></i><span class="ru-text">Видеоуроки</span><span class="ua-text">Відеоуроки</span><span class="en-text">Video Lessons</span></a></li>
+                        <li><a href="../../talks/" class="flex items-center gap-2.5 text-sm text-slate-400 hover:text-white transition-colors group/link"><i class="fa-solid fa-microphone-lines w-4 text-center text-xs text-slate-600 group-hover/link:text-purple-400 transition-colors"></i><span class="ru-text">Доклады и вебинары</span><span class="ua-text">Доповіді та вебінари</span><span class="en-text">Talks & Webinars</span></a></li>
+                        <li><a href="../../articles/" class="flex items-center gap-2.5 text-sm text-slate-400 hover:text-white transition-colors group/link"><i class="fa-solid fa-pen-nib w-4 text-center text-xs text-slate-600 group-hover/link:text-purple-400 transition-colors"></i><span class="ru-text">Статьи</span><span class="ua-text">Статті</span><span class="en-text">Articles</span></a></li>
+                        <li><a href="../../interviews/" class="flex items-center gap-2.5 text-sm text-slate-400 hover:text-white transition-colors group/link"><i class="fa-regular fa-newspaper w-4 text-center text-xs text-slate-600 group-hover/link:text-purple-400 transition-colors"></i><span class="ru-text">Интервью</span><span class="ua-text">Інтерв'ю</span><span class="en-text">Interviews</span></a></li>
+                        <li><a href="../../blog/" class="flex items-center gap-2.5 text-sm text-slate-400 hover:text-white transition-colors group/link"><i class="fa-solid fa-feather-pointed w-4 text-center text-xs text-slate-600 group-hover/link:text-purple-400 transition-colors"></i><span class="ru-text">Блог</span><span class="ua-text">Блог</span><span class="en-text">Blog</span></a></li>
+                    </ul>
+                </nav>
+
+                <div class="lg:col-span-3">
+                    <h3 class="text-xs font-bold uppercase tracking-widest text-slate-500 mb-5 outfit-font"><span class="ru-text">R4marketing и публикации</span><span class="ua-text">R4marketing і публікації</span><span class="en-text">R4marketing & writing</span></h3>
+                    <ul class="space-y-3">
+                        <li><a href="https://t.me/R4marketing" target="_blank" rel="noopener" class="flex items-center gap-2.5 text-sm text-slate-400 hover:text-white transition-colors group/link"><i class="fa-brands fa-telegram w-4 text-center text-xs text-slate-600 group-hover/link:text-purple-400 transition-colors"></i><span class="ru-text">Telegram-канал R4marketing</span><span class="ua-text">Telegram-канал R4marketing</span><span class="en-text">R4marketing Telegram</span></a></li>
+                        <li><a href="https://www.youtube.com/R4marketing" target="_blank" rel="noopener" class="flex items-center gap-2.5 text-sm text-slate-400 hover:text-white transition-colors group/link"><i class="fa-brands fa-youtube w-4 text-center text-xs text-slate-600 group-hover/link:text-purple-400 transition-colors"></i><span class="ru-text">YouTube-канал R4marketing</span><span class="ua-text">YouTube-канал R4marketing</span><span class="en-text">R4marketing YouTube</span></a></li>
+                        <li><a href="https://habr.com/ru/users/selesnow/" target="_blank" rel="noopener" class="flex items-center gap-2.5 text-sm text-slate-400 hover:text-white transition-colors group/link"><i class="fa-solid fa-h w-4 text-center text-xs text-slate-600 group-hover/link:text-purple-400 transition-colors"></i><span class="ru-text">Профиль на Хабре</span><span class="ua-text">Профіль на Хабрі</span><span class="en-text">Habr profile</span></a></li>
+                        <li><a href="https://alexey-seleznev.pro/publications/" target="_blank" rel="noopener" class="flex items-center gap-2.5 text-sm text-slate-400 hover:text-white transition-colors group/link"><i class="fa-solid fa-layer-group w-4 text-center text-xs text-slate-600 group-hover/link:text-purple-400 transition-colors"></i><span class="ru-text">Архив публикаций</span><span class="ua-text">Архів публікацій</span><span class="en-text">Publications archive</span></a></li>
+                        <li><a href="https://github.com/selesnow" target="_blank" rel="noopener" class="flex items-center gap-2.5 text-sm text-slate-400 hover:text-white transition-colors group/link"><i class="fa-brands fa-github w-4 text-center text-xs text-slate-600 group-hover/link:text-purple-400 transition-colors"></i><span class="ru-text">GitHub</span><span class="ua-text">GitHub</span><span class="en-text">GitHub</span></a></li>
+                    </ul>
+                </div>
+
+                <div class="lg:col-span-3">
+                    <h3 class="text-xs font-bold uppercase tracking-widest text-slate-500 mb-5 outfit-font"><span class="ru-text">Контакты</span><span class="ua-text">Контакти</span><span class="en-text">Contacts</span></h3>
+                    <ul class="space-y-4">
+                        <li><div class="text-[11px] uppercase tracking-widest text-slate-600 font-bold mb-1">Email</div><a href="mailto:me@alexey-seleznev.pro" class="text-sm text-slate-300 hover:text-purple-300 transition-colors break-all">me@alexey-seleznev.pro</a></li>
+                        <li><div class="text-[11px] uppercase tracking-widest text-slate-600 font-bold mb-1">Telegram</div><a href="https://t.me/AlexeySeleznev" target="_blank" rel="noopener" class="text-sm text-slate-300 hover:text-blue-300 transition-colors break-all">@AlexeySeleznev</a></li>
+                        <li><div class="text-[11px] uppercase tracking-widest text-slate-600 font-bold mb-1">LinkedIn</div><a href="https://linkedin.com/in/selesnow" target="_blank" rel="noopener" class="text-sm text-slate-300 hover:text-blue-300 transition-colors break-all">linkedin.com/in/selesnow</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="mt-14 pt-6 border-t border-white/5 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+                <p>© 2026 Alexey Seleznev. <span class="ru-text">Все права защищены.</span><span class="ua-text">Усі права захищені.</span><span class="en-text">All rights reserved.</span></p>
+                <a href="#" onclick="window.scrollTo({top: 0, behavior: 'smooth'}); return false;" class="inline-flex items-center gap-2 font-semibold hover:text-white transition-colors group"><span class="ru-text">Наверх</span><span class="ua-text">Нагору</span><span class="en-text">Back to top</span><span class="w-7 h-7 rounded-full border border-white/10 flex items-center justify-center group-hover:bg-purple-500 group-hover:border-purple-500 transition-all"><i class="fa-solid fa-arrow-up text-[10px]"></i></span></a>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/vanta@0.5.24/dist/vanta.net.min.js"></script>
+    <script src="../../assets/site.js"></script>
+    <script src="../../assets/motion.js"></script>
+
+    <script>
+    (function () {
+        // кнопка «Копировать» у блоков кода
+        document.querySelectorAll('.b-prose .codehilite').forEach(box => {
+            const btn = document.createElement('button');
+            btn.type = 'button'; btn.className = 'b-copy'; btn.setAttribute('aria-label', 'Copy code');
+            btn.innerHTML = '<i class="fa-regular fa-copy" aria-hidden="true"></i>';
+            btn.addEventListener('click', () => {
+                navigator.clipboard.writeText(box.querySelector('pre').innerText).then(() => {
+                    btn.innerHTML = '<i class="fa-solid fa-check" aria-hidden="true"></i>';
+                    setTimeout(() => btn.innerHTML = '<i class="fa-regular fa-copy" aria-hidden="true"></i>', 1500);
+                });
+            });
+            box.appendChild(btn);
+        });
+        // подсветка текущего раздела в оглавлении
+        const links = Array.from(document.querySelectorAll('.b-toc a'));
+        if (links.length && 'IntersectionObserver' in window) {
+            const map = new Map(links.map(a => [a.getAttribute('href').slice(1), a]));
+            const io = new IntersectionObserver(es => es.forEach(e => {
+                if (e.isIntersecting) { links.forEach(l => l.classList.remove('active')); const a = map.get(e.target.id); if (a) a.classList.add('active'); }
+            }), { rootMargin: '-80px 0px -70% 0px' });
+            map.forEach((_, id) => { const el = document.getElementById(id); if (el) io.observe(el); });
+        }
+    })();
+    </script>
+</body>
+</html>
